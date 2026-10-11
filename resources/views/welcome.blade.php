@@ -124,20 +124,22 @@
     </div>
   </header>
 
-  <!-- SECTION 1: HERO SECTION -->
-  <section class="relative w-full pt-24 sm:pt-28 md:pt-32 lg:pt-36 pb-12 sm:pb-16 lg:pb-24 px-4 sm:px-8 lg:px-12 overflow-hidden bg-gradient-to-b from-blue-50/30 via-white to-white">
+  <!-- SECTION 1: HERO SECTION DENGAN BACKGROUND BG.JPEG -->
+  <section class="relative w-full min-h-[580px] sm:min-h-[640px] lg:min-h-[700px] pt-24 sm:pt-28 md:pt-32 lg:pt-36 pb-14 sm:pb-18 lg:pb-24 px-4 sm:px-8 lg:px-12 overflow-hidden flex items-center">
     
-    <!-- Desktop Background Illustration (Hanya aktif pada Desktop >= 1024px, di sudut kanan bawah) -->
-    <div class="hidden lg:block absolute right-0 bottom-0 w-[48%] max-w-[660px] h-[85%] pointer-events-none select-none z-0">
+    <!-- Background Image Layer khusus Hero Section -->
+    <div class="absolute inset-0 pointer-events-none select-none z-0">
       <img 
         src="{{ asset('images/bg.jpeg') }}" 
         alt="Latar Belakang DPMPTSP Parepare" 
-        class="w-full h-full object-contain object-right-bottom drop-shadow-sm"
+        class="w-full h-full object-cover object-right-bottom"
       />
+      <!-- Gradient Overlay untuk menjaga kontras dan keterbacaan teks headline -->
+      <div class="absolute inset-0 bg-gradient-to-r from-white via-white/85 sm:via-white/75 lg:via-white/55 to-transparent"></div>
     </div>
 
     <!-- Hero Content Container -->
-    <div class="max-w-7xl mx-auto relative z-10">
+    <div class="max-w-7xl mx-auto w-full relative z-10">
       <div class="w-full lg:max-w-2xl xl:max-w-[620px] flex flex-col items-start text-left">
         
         <!-- Headline dengan teks responsif dan aksen kuning -->
@@ -208,17 +210,6 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>
           </a>
-        </div>
-
-        <!-- Mobile & Tablet Visual Asset (Opsi A: Ditaruh di bawah tombol CTA agar tidak menutupi teks) -->
-        <div class="lg:hidden mt-8 sm:mt-10 w-full max-w-lg mx-auto">
-          <div class="relative w-full rounded-2xl overflow-hidden shadow-sm border border-slate-100 bg-white/90">
-            <img 
-              src="{{ asset('images/bg.jpeg') }}" 
-              alt="Ilustrasi Layanan DPMPTSP Parepare" 
-              class="w-full h-auto max-h-[300px] object-cover object-bottom select-none"
-            />
-          </div>
         </div>
 
       </div>
