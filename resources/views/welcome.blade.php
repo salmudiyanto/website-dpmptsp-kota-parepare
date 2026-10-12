@@ -124,8 +124,8 @@
     </div>
   </header>
 
-  <!-- SECTION 1: HERO SECTION DENGAN BACKGROUND BG.WEBP (Memenuhi seluruh tampilan awal desktop) -->
-  <section class="relative w-full min-h-[580px] sm:min-h-[640px] lg:min-h-screen lg:h-screen pt-24 sm:pt-28 md:pt-32 lg:pt-20 pb-14 sm:pb-18 lg:pb-14 px-4 sm:px-8 lg:px-12 overflow-hidden flex items-center">
+  <!-- SECTION 1: HERO SECTION DENGAN BACKGROUND BG.WEBP & FEATURE CARDS TERPADU -->
+  <section class="relative w-full min-h-screen pt-24 sm:pt-28 lg:pt-24 pb-6 sm:pb-8 lg:pb-8 px-4 sm:px-8 lg:px-12 overflow-hidden flex flex-col justify-between">
     
     <!-- Background Image Layer khusus Hero Section (Full Cover & Mengisi Penuh Layar) -->
     <div class="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden">
@@ -138,8 +138,8 @@
       <div class="absolute inset-0 bg-gradient-to-r from-white via-white/85 sm:via-white/75 lg:via-white/20 to-transparent"></div>
     </div>
 
-    <!-- Hero Content Container -->
-    <div class="max-w-7xl mx-auto w-full relative z-10">
+    <!-- Hero Main Content Container (Headline, Search Bar, CTA) -->
+    <div class="max-w-7xl mx-auto w-full relative z-10 my-auto py-4 sm:py-6 lg:py-4">
       <div class="w-full lg:max-w-2xl xl:max-w-[620px] flex flex-col items-start text-left">
         
         <!-- Headline dengan teks responsif dan aksen kuning -->
@@ -161,7 +161,7 @@
         </p>
 
         <!-- Big Search Bar -->
-        <div class="mt-7 sm:mt-9 w-full max-w-lg bg-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-slate-100 p-2 sm:p-2.5 flex items-center gap-2.5 sm:gap-3.5 transition-all hover:shadow-[0_14px_35px_rgba(0,0,0,0.1)] focus-within:ring-2 focus-within:ring-blue-500">
+        <div class="mt-6 sm:mt-8 w-full max-w-lg bg-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-slate-100 p-2 sm:p-2.5 flex items-center gap-2.5 sm:gap-3.5 transition-all hover:shadow-[0_14px_35px_rgba(0,0,0,0.1)] focus-within:ring-2 focus-within:ring-blue-500">
           <!-- Icon Box -->
           <div class="w-11 h-11 sm:w-13 sm:h-13 rounded-xl bg-[#0B57D0] flex items-center justify-center shrink-0 text-white shadow-sm p-2.5">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -191,7 +191,7 @@
         </div>
 
         <!-- CTA Buttons -->
-        <div class="mt-6 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
+        <div class="mt-5 sm:mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
           <!-- CTA 1: Ajukan Perizinan Online -->
           <a href="#" class="inline-flex items-center justify-center gap-2.5 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-semibold text-sm sm:text-[15px] px-6 py-3.5 rounded-xl shadow-md hover:shadow-lg transition duration-200 group focus:outline-none focus:ring-2 focus:ring-blue-600">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -215,21 +215,9 @@
       </div>
     </div>
 
-    <!-- Indikator Scroll ke Bawah (Khusus Desktop) -->
-    <a href="#layanan" aria-label="Gulir ke konten berikutnya" class="hidden lg:inline-flex absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-1 text-slate-400 hover:text-blue-600 transition-colors group">
-      <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-400 group-hover:text-blue-600 transition-colors">Pelajari Lebih Lanjut</span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 group-hover:text-blue-600 animate-bounce transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-      </svg>
-    </a>
-  </section>
-
-  <!-- SECTION 2: CONTENT & BOTTOM FEATURE CARDS (Latar Belakang Putih/Jernih & Vertically Stacked di Mobile) -->
-  <section id="layanan" class="relative z-10 w-full bg-white border-t border-slate-100 py-12 sm:py-16 lg:py-20 px-4 sm:px-8 lg:px-12">
-    <div class="max-w-7xl mx-auto">
-      
-      <!-- Feature Card Container -->
-      <div class="bg-white/95 backdrop-blur-md rounded-2xl md:rounded-3xl p-5 sm:p-7 feature-card-shadow border border-slate-100">
+    <!-- FEATURE CARDS (Bagian Terintegrasi dari Hero Section, Berada di Atas Background Hero bg.webp) -->
+    <div id="layanan" class="max-w-7xl mx-auto w-full relative z-10 pt-2 pb-2 sm:pt-4">
+      <div class="bg-white/95 backdrop-blur-md rounded-2xl md:rounded-3xl p-5 sm:p-6 lg:p-7 feature-card-shadow border border-white/80 shadow-[0_15px_35px_rgba(0,0,0,0.07)]">
         
         <!-- Grid: Mobile 1 Kolom (Vertically Stacked), Tablet 2 Kolom, Desktop 4 Kolom -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7 divide-y sm:divide-y-0 lg:divide-x divide-slate-100">
