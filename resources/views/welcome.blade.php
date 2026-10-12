@@ -124,8 +124,8 @@
     </div>
   </header>
 
-  <!-- SECTION 1: HERO SECTION DENGAN BACKGROUND BG.JPEG -->
-  <section class="relative w-full min-h-[580px] sm:min-h-[640px] lg:min-h-[700px] pt-24 sm:pt-28 md:pt-32 lg:pt-36 pb-14 sm:pb-18 lg:pb-24 px-4 sm:px-8 lg:px-12 overflow-hidden flex items-center">
+  <!-- SECTION 1: HERO SECTION DENGAN BACKGROUND BG.JPEG (Memenuhi seluruh tampilan awal desktop) -->
+  <section class="relative w-full min-h-[580px] sm:min-h-[640px] lg:min-h-screen lg:h-screen pt-24 sm:pt-28 md:pt-32 lg:pt-20 pb-14 sm:pb-18 lg:pb-14 px-4 sm:px-8 lg:px-12 overflow-hidden flex items-center">
     
     <!-- Background Image Layer khusus Hero Section -->
     <div class="absolute inset-0 pointer-events-none select-none z-0">
@@ -214,10 +214,18 @@
 
       </div>
     </div>
+
+    <!-- Indikator Scroll ke Bawah (Khusus Desktop) -->
+    <a href="#layanan" aria-label="Gulir ke konten berikutnya" class="hidden lg:inline-flex absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-1 text-slate-400 hover:text-blue-600 transition-colors group">
+      <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-400 group-hover:text-blue-600 transition-colors">Pelajari Lebih Lanjut</span>
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 group-hover:text-blue-600 animate-bounce transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+      </svg>
+    </a>
   </section>
 
   <!-- SECTION 2: CONTENT & BOTTOM FEATURE CARDS (Latar Belakang Putih/Jernih & Vertically Stacked di Mobile) -->
-  <section class="relative z-10 w-full bg-white border-t border-slate-100 py-10 sm:py-14 lg:py-16 px-4 sm:px-8 lg:px-12">
+  <section id="layanan" class="relative z-10 w-full bg-white border-t border-slate-100 py-12 sm:py-16 lg:py-20 px-4 sm:px-8 lg:px-12">
     <div class="max-w-7xl mx-auto">
       
       <!-- Feature Card Container -->

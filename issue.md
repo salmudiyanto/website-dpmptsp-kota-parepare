@@ -16,8 +16,8 @@ Dokumen ini disusun sebagai panduan kerja *high-level* untuk programmer atau mod
 ### A. Tampilan Desktop (Large Screens: ≥ 1024px s/d 1920px+)
 - **Target:** Tampilan elegan, proporsional, dan nyaman dibaca tanpa terpotong batas viewport.
 - **Ketentuan Spesifikasi:**
-  - Halaman **diperbolehkan scroll vertikal alami** (tidak dipaksakan pas 100vh 1 layar).
-  - Background `bg.jpeg` dialokasikan khusus sebagai latar belakang **Hero Section** (posisi kanan-bawah).
+  - Hero Section **memenuhi 100% seluruh tampilan awal layar desktop (full viewport / 100vh)**, dengan alur scroll vertikal alami untuk mengakses section di bawahnya.
+  - Background `bg.jpeg` dialokasikan khusus sebagai latar belakang penuh **Hero Section** (posisi kanan-bawah).
   - Bagian di bawah Hero Section (area Feature Cards dan seterusnya) menggunakan latar belakang jernih atau putih bersih (`bg-white` / `bg-slate-50`).
   - Menu horizontal desktop aktif pada layar besar (≥ 1024px / breakpoint `lg`).
   - Header berstatus *fixed* di atas dengan efek fade/transparan saat di-scroll ke bawah.
