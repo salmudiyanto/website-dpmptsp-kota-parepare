@@ -128,14 +128,14 @@
   <section class="relative w-full min-h-[580px] sm:min-h-[640px] lg:min-h-screen lg:h-screen pt-24 sm:pt-28 md:pt-32 lg:pt-20 pb-14 sm:pb-18 lg:pb-14 px-4 sm:px-8 lg:px-12 overflow-hidden flex items-center">
     
     <!-- Background Image Layer khusus Hero Section -->
-    <div class="absolute inset-0 pointer-events-none select-none z-0">
+    <div class="absolute right-0 bottom-0 w-full h-full lg:h-[92%] pointer-events-none select-none z-0 overflow-hidden flex justify-end items-end">
       <img 
         src="{{ asset('images/bg.webp') }}" 
         alt="Latar Belakang DPMPTSP Parepare" 
-        class="w-full h-full object-cover object-right-bottom"
+        class="w-full h-full object-cover lg:object-contain object-right-bottom"
       />
       <!-- Gradient Overlay untuk menjaga kontras dan keterbacaan teks headline -->
-      <div class="absolute inset-0 bg-gradient-to-r from-white via-white/85 sm:via-white/75 lg:via-white/55 to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-white via-white/85 sm:via-white/75 lg:via-white/20 to-transparent"></div>
     </div>
 
     <!-- Hero Content Container -->
