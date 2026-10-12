@@ -55,8 +55,8 @@
 </head>
 <body class="bg-white text-slate-800 antialiased overflow-x-hidden selection:bg-blue-100 selection:text-blue-900">
 
-  <!-- HEADER NAVBAR (Fixed di atas dengan animasi transisi saat scroll) -->
-  <header id="mainHeader" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 pt-3 md:pt-5 pb-3 px-4 sm:px-8 lg:px-12 bg-white/95 backdrop-blur-md">
+  <!-- HEADER NAVBAR (Transparan di posisi atas menyatu dengan Hero, bertransisi saat di-scroll) -->
+  <header id="mainHeader" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 pt-3 md:pt-5 pb-3 px-4 sm:px-8 lg:px-12 bg-transparent">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
       
       <!-- Logo & Title -->
@@ -124,13 +124,13 @@
     </div>
   </header>
 
-  <!-- SECTION 1: HERO SECTION DENGAN BACKGROUND BG.JPEG (Memenuhi seluruh tampilan awal desktop) -->
+  <!-- SECTION 1: HERO SECTION DENGAN BACKGROUND BG.WEBP (Memenuhi seluruh tampilan awal desktop) -->
   <section class="relative w-full min-h-[580px] sm:min-h-[640px] lg:min-h-screen lg:h-screen pt-24 sm:pt-28 md:pt-32 lg:pt-20 pb-14 sm:pb-18 lg:pb-14 px-4 sm:px-8 lg:px-12 overflow-hidden flex items-center">
     
     <!-- Background Image Layer khusus Hero Section -->
     <div class="absolute inset-0 pointer-events-none select-none z-0">
       <img 
-        src="{{ asset('images/bg.jpeg') }}" 
+        src="{{ asset('images/bg.webp') }}" 
         alt="Latar Belakang DPMPTSP Parepare" 
         class="w-full h-full object-cover object-right-bottom"
       />
@@ -322,19 +322,21 @@
       });
     }
 
-    // 2. Header Fade to Transparent Glass on Scroll
+    // 2. Header: Transparan saat di atas menyatu dengan Hero, Glassmorphism saat di-scroll
     const header = document.getElementById('mainHeader');
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 40) {
-        // Efek fade lebih transparan/glassmorphism saat scroll ke bawah
-        header.classList.remove('bg-white/95', 'pt-3', 'md:pt-5');
-        header.classList.add('bg-white/75', 'backdrop-blur-md', 'shadow-sm', 'border-b', 'border-slate-100/70', 'py-2.5');
+    function handleHeaderScroll() {
+      if (window.scrollY > 30) {
+        // Terapkan latar belakang kaca/glassmorphism saat scroll ke bawah
+        header.classList.remove('bg-transparent', 'pt-3', 'md:pt-5');
+        header.classList.add('bg-white/85', 'backdrop-blur-md', 'shadow-sm', 'border-b', 'border-slate-100/80', 'py-2.5');
       } else {
-        // Kembali ke kondisi solid/bersih di paling atas
-        header.classList.remove('bg-white/75', 'shadow-sm', 'border-b', 'border-slate-100/70', 'py-2.5');
-        header.classList.add('bg-white/95', 'pt-3', 'md:pt-5', 'pb-3');
+        // Kembali menjadi transparan sepenuhnya di posisi atas menyatu dengan Hero
+        header.classList.remove('bg-white/85', 'backdrop-blur-md', 'shadow-sm', 'border-b', 'border-slate-100/80', 'py-2.5');
+        header.classList.add('bg-transparent', 'pt-3', 'md:pt-5', 'pb-3');
       }
-    });
+    }
+    window.addEventListener('scroll', handleHeaderScroll);
+    handleHeaderScroll(); // Cek status awal saat halaman dimuat
   </script>
 </body>
 </html>
