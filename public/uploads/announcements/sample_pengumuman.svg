@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="40%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0B57D0" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F9B219" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="800" fill="url(#bgGrad)"/>
+  
+  <!-- Decorative Circles -->
+  <circle cx="1050" cy="150" r="280" fill="#0B57D0" opacity="0.25"/>
+  <circle cx="150" cy="700" r="320" fill="#F9B219" opacity="0.12"/>
+
+  <!-- Content Box -->
+  <rect x="80" y="80" width="1040" height="640" rx="32" fill="#090d16" fill-opacity="0.75" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
+
+  <!-- Top Badge -->
+  <rect x="140" y="140" width="310" height="42" rx="21" fill="#F9B219" fill-opacity="0.15" stroke="#F9B219" stroke-opacity="0.4" stroke-width="1.5"/>
+  <circle cx="165" cy="161" r="6" fill="#F9B219"/>
+  <text x="185" y="167" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#F9B219" letter-spacing="2">PENGUMUMAN RESMI</text>
+
+  <!-- Main Title -->
+  <text x="140" y="240" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="800" fill="#ffffff" letter-spacing="-0.5">
+    Jadwal Pelayanan Terpadu &amp;
+  </text>
+  <text x="140" y="305" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="800" fill="#38bdf8" letter-spacing="-0.5">
+    Klinik Pendampingan OSS RBA
+  </text>
+
+  <!-- Subtitle / Information Paragraph -->
+  <text x="140" y="375" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="400" fill="#cbd5e1">
+    Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu Kota Parepare
+  </text>
+  <text x="140" y="410" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" fill="#94a3b8">
+    Menghimbau seluruh pelaku usaha dan masyarakat untuk memanfaatkan loket asistensi mandiri
+  </text>
+  <text x="140" y="438" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" fill="#94a3b8">
+    dan gerai perizinan terpadu di Gedung Mall Pelayanan Publik (MPP) Kota Parepare.
+  </text>
+
+  <!-- Highlights Box -->
+  <rect x="140" y="480" width="920" height="110" rx="18" fill="#1e293b" fill-opacity="0.8" stroke="#334155" stroke-width="1.5"/>
+  
+  <text x="175" y="525" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#38bdf8" letter-spacing="1">WAKTU OPERASIONAL LOKET</text>
+  <text x="175" y="560" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Senin – Kamis: 08.00 – 15.30 WITA | Jumat: 08.00 – 15.00 WITA</text>
+
+  <!-- Bottom Institution Text -->
+  <text x="140" y="660" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#64748b" letter-spacing="1">
+    PEMERINTAH KOTA PAREPARE • DPMPTSP KOTA PAREPARE
+  </text>
+</svg>
+

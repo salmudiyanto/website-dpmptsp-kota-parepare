@@ -1,93 +1,74 @@
-# ISSUE: Standarisasi & Optimasi Responsivitas Landing Page DPMPTSP Kota Parepare
+# Rancangan Pengembangan: Fitur Modal Pengumuman Besar (Gambar & Video) pada Halaman Utama & Admin CMS
 
-## 1. Ringkasan Eksekutif (Objective)
-Tampilan landing page saat ini sudah memiliki pondasi desain yang baik, namun memerlukan penyesuaian agar **tampilan visual seragam, proporsional, dan adaptif** di setiap kategori perangkat:
-- **Desktop:** Konsisten di berbagai ukuran monitor dan laptop (1366x768, 1440x900, 1920x1080 FHD, hingga ultrawide). Menggunakan alur scroll alami (tidak dipaksa 1 layar penuh), di mana gambar latar belakang difokuskan untuk area Hero Section, dan area di bawahnya transisi ke latar belakang jernih/putih.
-- **Tablet:** Menggunakan menu hamburger untuk menjaga kerapian header, dengan tata letak kartu fitur format 2x2.
-- **Mobile:** Rapi, mudah dibaca, gambar ditaruh di bawah blok teks Hero (Opsi A) agar tidak menutupi teks, serta 4 kartu fitur ditumpuk vertikal (*vertically stacked*) untuk penekanan informasi.
-- **Header:** Tetap berada di posisi atas (*fixed*) dengan efek transisi/fade transparan yang mulus saat pengguna menggulir halaman ke bawah.
-
-Dokumen ini disusun sebagai panduan kerja *high-level* untuk programmer atau model AI pelaksana agar implementasi terarah tanpa mengubah esensi desain utama.
+## 1. Tujuan Pengembangan
+Menambahkan fitur **Pop-up / Modal Pengumuman** berukuran besar (menutupi hampir seluruh layar) yang otomatis muncul saat pengunjung membuka **Halaman Utama (Beranda)** DPMPTSP Kota Parepare. Fitur ini dikelola sepenuhnya melalui menu khusus di **Admin CMS**, mendukung konten berupa **Gambar** maupun **Video (Upload MP4 / Link YouTube)**, dapat diaktifkan atau dinonaktifkan kapan saja, serta mendukung tampilan *slider/carousel* apabila terdapat lebih dari satu pengumuman yang aktif bersamaan.
 
 ---
 
-## 2. Kategori Standar Viewport & Target Tampilan
+## 2. Spesifikasi Tampilan & Perilaku di Halaman Utama (Publik)
 
-### A. Tampilan Desktop (Large Screens: ≥ 1024px s/d 1920px+)
-- **Target:** Tampilan elegan, proporsional, dan nyaman dibaca tanpa terpotong batas viewport.
-- **Ketentuan Spesifikasi:**
-  - Hero Section **memenuhi 100% seluruh tampilan awal layar desktop (full viewport / 100vh)**, dengan alur scroll vertikal alami untuk mengakses section di bawahnya.
-  - Background `bg.jpeg` dialokasikan khusus sebagai latar belakang penuh **Hero Section** (posisi kanan-bawah).
-  - Bagian di bawah Hero Section (area Feature Cards dan seterusnya) menggunakan latar belakang jernih atau putih bersih (`bg-white` / `bg-slate-50`).
-  - Menu horizontal desktop aktif pada layar besar (≥ 1024px / breakpoint `lg`).
-  - Header berstatus *fixed* di atas dengan efek fade/transparan saat di-scroll ke bawah.
+### A. Desain & Ukuran Modal Pengumuman
+- **Ukuran Layar**: Modal tampil di tengah layar dengan ukuran besar yang proporsional (**menutupi hampir seluruh layar / *near-fullscreen***, misalnya sekitar 85%–90% area pandang layar pada desktop maupun mobile) dengan latar belakang gelap transparan (*backdrop blur/overlay*).
+- **Konten Media Utama**:
+  - **Jika Berupa Gambar**: Menampilkan poster/spanduk pengumuman dengan resolusi penuh dan proporsional agar teks di dalam gambar tetap terbaca jelas.
+  - **Jika Berupa Video**: Menampilkan pemutar video (*video player*) untuk file `.mp4` yang diunggah atau pemutar *embed* YouTube yang responsif.
+- **Informasi & Navigasi Pendukung di Dalam Modal**:
+  - **Judul Pengumuman (Opsional)**: Ditampilkan secara rapi di bagian atas atau bawah media.
+  - **Tombol / Tautan Aksi (Opsional)**: Jika admin mengisi link tujuan, tersedia tombol aksi (misal: *"Lihat Selengkapnya"*) atau gambar dapat diklik langsung menuju halaman tersebut.
+  - **Mode Slider / Carousel**:
+    - Jika hanya ada **1 pengumuman aktif**, modal menampilkan pengumuman tersebut secara tunggal.
+    - Jika terdapat **lebih dari 1 pengumuman aktif**, modal otomatis menyediakan tombol navigasi **Sebelumnya / Selanjutnya (Panah Kiri-Kanan)** serta indikator titik (*dots*) agar pengunjung dapat menggeser dan melihat seluruh pengumuman yang aktif.
+    - Jika tidak ada pengumuman yang berstatus aktif, maka modal **tidak akan muncul** sama sekali di halaman utama.
 
-### B. Tampilan Tablet (Medium Screens: 768px s/d 1023px)
-- **Target:** Navigasi ringkas dan pembagian ruang yang lapang.
-- **Ketentuan Spesifikasi:**
-  - Menggunakan **menu hamburger** untuk navigasi (konsisten dengan mobile).
-  - Lebar form pencarian dan tombol CTA proporsional dan mudah disentuh.
-  - Feature Cards menggunakan format grid 2x2 yang simetris sebelum transisi ke mobile.
-
-### C. Tampilan Mobile (Small Screens: 360px s/d 767px)
-- **Target:** Fokus keterbacaan teks maksimal dan penonjolan fitur instansi.
-- **Ketentuan Spesifikasi:**
-  - **Penempatan Gambar (Opsi A):** Gambar `bg.jpeg` ditaruh di bawah teks Hero (di antara tombol CTA dan Feature Card) sebagai pemisah visual, sehingga teks 100% bebas dari tabrakan visual gambar.
-  - Form pencarian dan tombol CTA disusun vertikal penuh (*full-width*).
-  - **4 Feature Cards disusun bertumpuk vertikal (*vertically stacked*)** untuk menghighlight poin-poin keunggulan layanan secara jelas.
+### B. Kontrol Penutupan & Kenyamanan Pengunjung
+- **Tombol Tutup (X)**: Tombol tutup yang jelas dan mudah dijangkau di pojok kanan atas modal (atau klik di luar area modal) untuk menutup pengumuman. Saat modal ditutup atau berpindah slide, video yang sedang berjalan wajib berhenti (*pause*) otomatis agar suaranya tidak terus berbunyi di latar belakang.
+- **Opsi "Jangan Tampilkan Lagi Hari Ini"**:
+  - Di bagian bawah modal disediakan kotak centang (*checkbox*) bertuliskan **"Jangan tampilkan lagi hari ini"**.
+  - Selama opsi tersebut tidak dicentang, modal akan muncul setiap kali halaman utama dibuka. Namun jika pengunjung mencentangnya lalu menutup modal, sistem akan mengingat pilihan tersebut di browser pengunjung sehingga modal tidak muncul lagi hingga keesokan harinya.
 
 ---
 
-## 3. Rencana Kerja High-Level (Implementation Tasks)
+## 3. Rancangan Penyimpanan Data (Database)
 
-### Task 1: Restrukturisasi Kontainer Halaman & Alur Scroll
-- Ubah pembungkus utama dari `fixed` background seluruh layar menjadi kontainer alur vertikal bertingkat:
-  - **Section 1 (Hero Wrapper):** Memuat Header + Hero Content. Pada desktop, background `bg.jpeg` menempel di sudut kanan-bawah. Memiliki tinggi proporsional sesuai konten.
-  - **Section 2 (Features & Content Wrapper):** Menggunakan latar belakang jernih/putih (`bg-white`) yang mengalir secara vertikal alami.
-- Pastikan tidak ada scrollbar horizontal (*overflow-x: hidden* pada level root).
-
-### Task 2: Penanganan Gambar Hero Antar-Breakpoint
-- **Desktop (≥ 1024px):** Gambar `bg.jpeg` berada di background sisi kanan-bawah area Hero tanpa mendesak teks di kiri.
-- **Mobile (< 768px):** Gambar `bg.jpeg` dipindahkan menjadi elemen gambar di bawah tombol CTA (sebelum Feature Cards) dengan rasio aspek yang proporsional.
-
-### Task 3: Harmonisasi Tipografi & Elemen Hero
-- Atur skala ukuran font headline (*fluid typography* / responsif):
-  - Mobile: Ukuran ringkas dan rapat (misal: 28px – 32px) agar tidak memenuhi seluruh layar ponsel.
-  - Desktop: Ukuran tegas (44px – 54px) sesuai desain awal.
-- Standarisasi ukuran dan padding Search Bar serta tombol CTA agar konsisten di setiap kategori layar.
-
-### Task 4: Implementasi Vertically Stacked Feature Cards
-- Pada mobile: Tampilkan 4 kartu secara vertikal penuh (1 kolom) dengan padding, ikon, dan teks deskripsi yang mudah dibaca.
-- Pada tablet: Format 2 kolom x 2 baris yang seimbang.
-- Pada desktop: Format 4 kolom sejajar dengan garis pemisah (divider) elegan di atas latar belakang putih/jernih.
-
-### Task 5: Optimasi Header Sticky/Fixed & Animasi Fade saat Scroll
-- Jadikan header berada di posisi `fixed top-0` dengan z-index tinggi.
-- Tambahkan pendeteksi scroll ringan (JavaScript) untuk memberikan efek transisi/fade menjadi lebih transparan (atau latar kaca/glassmorphism) ketika pengguna menggulir halaman ke bawah.
-- Terapkan tombol menu hamburger untuk perangkat mobile dan tablet (< 1024px).
+Menyiapkan tabel penyimpanan baru di database khusus untuk menyimpan daftar pengumuman dengan atribut informasi berikut:
+- **Judul Pengumuman** (teks judul/keterangan singkat, boleh dikosongkan jika hanya ingin menampilkan poster/video murni).
+- **Tipe Media** (pilihan: *Gambar*, *Video Upload MP4*, atau *Video YouTube*).
+- **File Media / Tautan YouTube** (menyimpan lokasi file gambar/video yang diunggah, atau alamat URL YouTube).
+- **Tautan Tujuan / Link Aksi & Teks Tombol** (opsional, alamat URL jika pengumuman ingin diarahkan ke halaman tertentu).
+- **Urutan Tampil** (angka urutan prioritas tampil pada slider).
+- **Status Aktif (On/Off)** (penanda apakah pengumuman sedang ditayangkan atau disembunyikan).
+- **Waktu Dibuat & Diperbarui**.
 
 ---
 
-## 4. Kriteria Keberhasilan (Acceptance Criteria)
+## 4. Rancangan Menu Pengelolaan di Admin CMS
 
-1. **Bebas Horizontal Scroll:** Tidak ada elemen yang menyebabkan scrollbar horizontal di seluruh lebar layar (360px – 1920px+).
-2. **Scroll Vertikal Alami:** Halaman dapat digulir dengan nyaman; batas antara Hero dan konten bawah (background putih/jernih) terlihat rapi dan mulus.
-3. **Keterbacaan Teks Mutlak:** Di mobile dan tablet, tidak ada bagian teks yang tertumpuk atau tersamar oleh gambar latar belakang.
-4. **Header Fixed Adaptif:** Header tetap berada di atas saat di-scroll dengan efek animasi fade transparan yang halus.
-5. **Navigasi Tablet & Mobile Seragam:** Menu hamburger aktif konsisten di tablet (< 1024px) dan mobile.
-6. **Highlight Feature Card:** Keempat kartu fitur tampil kokoh dan terpisah jelas secara vertikal di perangkat ponsel.
+Menambahkan menu baru bernama **"Pengumuman"** pada bilah menu samping (*Sidebar*) di Admin CMS (pada kelompok menu *Publikasi & Media* atau *Utama*):
+
+### A. Halaman Daftar Pengumuman
+- Menampilkan tabel daftar seluruh pengumuman yang pernah dibuat oleh Admin.
+- Setiap baris menampilkan: Pratinjau Singkat (Thumbnail Gambar / Ikon Video), Judul Pengumuman, Jenis Media (*Gambar / Video MP4 / YouTube*), Urutan Tampil, serta **Status Tayang (Aktif / Nonaktif)**.
+- **Tombol Sakelar Cepat (Toggle Aktif / Nonaktif)**:
+  - Admin dapat langsung mengaktifkan atau menonaktifkan pengumuman dengan mudah dari halaman daftar maupun dari halaman edit.
+- Menyediakan tombol **Tambah Pengumuman Baru**, **Edit**, dan **Hapus**.
+
+### B. Formulir Tambah & Edit Pengumuman
+Formulir dibuat sederhana dan menyesuaikan isian berdasarkan jenis media yang dipilih Admin:
+1. **Judul Pengumuman** (Opsional).
+2. **Pilih Jenis Media Pengumuman**:
+   - **Gambar**: Menampilkan kolom unggah (*upload*) file gambar (JPG/PNG/WEBP).
+   - **Video Upload (File Lokal)**: Menampilkan kolom unggah (*upload*) file video (`.mp4`).
+   - **Video YouTube**: Menampilkan kolom isian tautan/URL video YouTube.
+3. **Tautan Tujuan & Label Tombol (Opsional)**: Diisi apabila Admin ingin menyertakan tombol tautan menuju halaman/situs tertentu.
+4. **Urutan Tampil**: Mengatur pengumuman mana yang tampil lebih dulu jika ada beberapa pengumuman aktif.
+5. **Status Pengumuman**: Pilihan **Aktifkan (Tampilkan di Halaman Utama)** atau **Nonaktifkan (Sembunyikan)**.
 
 ---
 
-## 5. Status Keputusan & Klarifikasi (Semua Keputusan Final)
-
-Seluruh poin desain dan arsitektur telah terkonfirmasi secara lengkap:
-1. **Perilaku Scroll:** ✅ Halaman menggunakan scroll vertikal alami (tidak dipaksa 1 layar/100vh).
-2. **Latar Belakang:** ✅ Gambar latar belakang khusus untuk Hero Section, section bawahnya menggunakan warna jernih/putih.
-3. **Navigasi Tablet:** ✅ Menggunakan menu hamburger untuk tablet (< 1024px).
-4. **Feature Cards Mobile:** ✅ Disusun bertumpuk vertikal (*vertically stacked*) untuk menonjolkan fitur.
-5. **Perilaku Header:** ✅ Fixed di bagian atas dengan animasi fade transparan saat pengguna menggulir halaman ke bawah.
-6. **Penempatan Gambar di Mobile:** ✅ Menggunakan Opsi A (gambar diposisikan di bawah tombol CTA, sebelum Feature Card).
-
-> **Status Dokumen:** **SIAP DIEKSEKUSI (READY FOR IMPLEMENTATION)**  
-> *Tidak ada pertanyaan baru yang tersisa. Seluruh persyaratan teknis dan visual telah lengkap dan jelas.*
+## 5. Kriteria Selesai (Acceptance Criteria)
+1. [ ] Tersedia menu **"Pengumuman"** pada sidebar Admin CMS untuk menambah, mengubah, menghapus, serta mengaktifkan/menonaktifkan pengumuman.
+2. [ ] Admin dapat membuat pengumuman berjenis **Gambar**, **Upload Video (.mp4)**, maupun **Tautan YouTube**, lengkap dengan opsi Judul dan Link Tujuan.
+3. [ ] Saat ada minimal 1 pengumuman berstatus **Aktif**, Halaman Utama (`/`) otomatis menampilkan **Modal Pengumuman berukuran hampir satu layar penuh** ketika dibuka.
+4. [ ] Jika terdapat lebih dari 1 pengumuman berstatus **Aktif**, modal dapat menampilkan pengumuman-pengumuman tersebut secara bergantian menggunakan navigasi **Slider / Carousel**.
+5. [ ] Jika seluruh pengumuman berstatus **Nonaktif** di Admin CMS, maka Halaman Utama tidak menampilkan modal apa pun.
+6. [ ] Modal dilengkapi tombol **Tutup (X)** dan opsi centang **"Jangan tampilkan lagi hari ini"** yang berfungsi dengan baik, serta menghentikan pemutaran video saat modal ditutup.

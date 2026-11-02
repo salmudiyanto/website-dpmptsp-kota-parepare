@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg-oss" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B57D0"/>
+      <stop offset="100%" stop-color="#062E6F"/>
+    </linearGradient>
+    <linearGradient id="accent-oss" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F9B219"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg-oss)"/>
+  <circle cx="700" cy="80" r="180" fill="#ffffff" fill-opacity="0.06"/>
+  <circle cx="100" cy="390" r="140" fill="#F9B219" fill-opacity="0.08"/>
+  <!-- Browser Mockup Card -->
+  <rect x="130" y="70" width="540" height="310" rx="18" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2"/>
+  <rect x="130" y="70" width="540" height="38" rx="18" fill="#ffffff" fill-opacity="0.15"/>
+  <circle cx="158" cy="89" r="6" fill="#F87171"/>
+  <circle cx="178" cy="89" r="6" fill="#FBBF24"/>
+  <circle cx="198" cy="89" r="6" fill="#34D399"/>
+  <!-- Content inside mockup -->
+  <rect x="170" y="138" width="120" height="120" rx="22" fill="#ffffff" fill-opacity="0.95"/>
+  <!-- Building / NIB Icon -->
+  <path d="M210 175h40v60h-40z" fill="#0B57D0" opacity="0.2"/>
+  <path d="M206 235h48M214 173h32v62h-32v-62zm8 12h6v6h-6v-6zm10 0h6v6h-6v-6zm-10 12h6v6h-6v-6zm10 0h6v6h-6v-6zm-10 12h6v6h-6v-6zm10 0h6v6h-6v-6z" stroke="#0B57D0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Text & Skeleton Bars -->
+  <rect x="315" y="145" width="110" height="22" rx="11" fill="url(#accent-oss)"/>
+  <text x="370" y="160" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="800" fill="#0F172A" text-anchor="middle">PORTAL NASIONAL</text>
+  <text x="315" y="205" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffffff">OSS RBA</text>
+  <text x="315" y="232" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="#DBEAFE">Online Single Submission Berbasis Risiko</text>
+  <rect x="315" y="250" width="240" height="8" rx="4" fill="#ffffff" fill-opacity="0.25"/>
+  <rect x="315" y="266" width="170" height="8" rx="4" fill="#ffffff" fill-opacity="0.18"/>
+  <!-- Bottom dummy notice -->
+  <rect x="260" y="332" width="280" height="26" rx="13" fill="#0F172A" fill-opacity="0.45"/>
+  <text x="400" y="349" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#E2E8F0" text-anchor="middle">GAMBAR DUMMY — SIAP DIGANTI (800x450)</text>
+</svg>
+
