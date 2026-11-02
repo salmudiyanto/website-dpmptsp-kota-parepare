@@ -41,21 +41,21 @@ Dokumen ini adalah pedoman baku dan kontrak teknis selama proses pengembangan si
 
 ### 2.4. Vue.js (Interactive Non-SEO Components)
 - **Peran:** Komponen interaktif di sisi klien (Client-Side Reactive Components).
-- **Versi Terpilih:** Vue 2 (`vue@^2.6` + `vue-template-compiler`) untuk kompatibilitas maksimal dan stabil dengan Laravel Mix 5 / Webpack 4 pada PHP 7.3.
+- **Versi Terpilih:** Vue 2 (`vue@^2.6` + `vue-template-compiler`) dikompilasi melalui **Laravel Mix 6** (`laravel-mix@^6.0` / Webpack 5) menggunakan `mix.vue({ version: 2 })` untuk performa build cepat dan kompatibilitas stabil.
 - **Ketentuan Penggunaan:**
   - HANYA digunakan pada bagian/widget yang TIDAK membutuhkan SEO, misalnya:
-    - Simulasi / Kalkulator Retribusi & Investasi
-    - Widget Tracking Status Berkas / Pengaduan secara realtime
-    - Filter dinamis / Modal interaktif / Accordion data dinamis
-    - Formulir interaktif dengan validasi realtime klien
-
+    - Pengecek Persyaratan Izin interaktif (filter dinamis & search)
+    - Peta Potensi Investasi interaktif (Leaflet + OpenStreetMap lazy loaded)
+    - Modal interaktif / Accordion data dinamis
+    - Simulasi / Kalkulator & form reaktif
 
 ### 2.5. Bootstrap + Tailwind CSS (Hybrid Frontend)
-- **Peran:** Styling dan perancangan antarmuka antarmuka responsif.
+- **Peran:** Styling dan perancangan antarmuka responsif.
+- **Metode Kompilasi:** Tailwind CSS dikompilasi secara lokal via PostCSS dan Laravel Mix 6 (`mix.postCss()`) ke `public/css/app.css` menggantikan penggunaan script CDN browser.
 - **Strategi Koeksistensi (Menghindari Konflik CSS):**
-  - Bootstrap digunakan untuk komponen struktur dasar atau grid jika diperlukan.
+  - Bootstrap dapat digunakan untuk komponen struktur dasar atau grid jika diperlukan.
   - Tailwind CSS digunakan untuk utilitas styling, modern typography, glassmorphism, spasing, dan detail micro-interactions.
-  - Untuk mencegah `Preflight` Tailwind mereset atau merusak styling elemen bawaan Bootstrap, konfigurasi Tailwind wajib menonaktifkan preflight (`preflight: false`) atau menggunakan teknik scoping / prefix jika ditemukan tabrakan class.
+  - Untuk mencegah `Preflight` Tailwind mereset atau merusak styling elemen bawaan Bootstrap, konfigurasi Tailwind wajib menonaktifkan preflight (`corePlugins: { preflight: false }`) atau menerapkan prefix/scoping jika ditemukan tabrakan class.
 
 ### 2.6. Database MySQL
 - **Peran:** Penyimpanan persisten data landing page.

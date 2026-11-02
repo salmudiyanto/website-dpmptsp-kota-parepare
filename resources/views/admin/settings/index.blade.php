@@ -1,0 +1,273 @@
+@extends('layouts.admin')
+
+@section('title', 'Pengaturan Website')
+@section('page-title', 'Pengaturan Konten Tunggal Website')
+
+@section('content')
+<div class="max-w-5xl">
+    <form action="{{ route('admin.settings.update') }}" method="POST" class="space-y-8">
+        @csrf
+        @method('PUT')
+
+        <!-- Group 1: Identitas Instansi & Kontak -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                    </svg>
+                    <span>1. Identitas Instansi & Informasi Kontak</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Digunakan pada header, footer, meta tag SEO, dan halaman kontak.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Nama Instansi</label>
+                    <input type="text" name="instansi_nama" value="{{ optional($settings->get('instansi_nama'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Pemerintah Daerah</label>
+                    <input type="text" name="instansi_pemerintah" value="{{ optional($settings->get('instansi_pemerintah'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Nama Lengkap Instansi</label>
+                    <input type="text" name="instansi_nama_lengkap" value="{{ optional($settings->get('instansi_nama_lengkap'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Tagline Utama</label>
+                    <input type="text" name="instansi_tagline" value="{{ optional($settings->get('instansi_tagline'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Alamat Kantor / MPP</label>
+                    <textarea name="instansi_alamat" rows="2"
+                              class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">{{ optional($settings->get('instansi_alamat'))->value }}</textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Nomor Telepon Kantor</label>
+                    <input type="text" name="instansi_telepon" value="{{ optional($settings->get('instansi_telepon'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Alamat Email Kedinasan</label>
+                    <input type="email" name="instansi_email" value="{{ optional($settings->get('instansi_email'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Nomor WhatsApp Pelayanan</label>
+                    <input type="text" name="instansi_whatsapp" value="{{ optional($settings->get('instansi_whatsapp'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">URL WhatsApp Konsultasi</label>
+                    <input type="text" name="instansi_whatsapp_url" value="{{ optional($settings->get('instansi_whatsapp_url'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+        </div>
+
+        @php
+            $jamLayanan = \App\Models\SiteSetting::get('instansi_jam_layanan', config('landing.instansi.jam_layanan'));
+        @endphp
+
+        <!-- Group 2: Jam Operasional Pelayanan MPP -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>2. Jam Operasional Pelayanan MPP Parepare</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Mengatur jadwal operasional loket pelayanan tatap muka yang tampil di halaman beranda, halaman kontak, dan footer website.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Pelayanan Senin – Kamis</label>
+                    <input type="text" name="instansi_jam_layanan[senin_kamis]" 
+                           value="{{ str_replace(['Senin – Kamis: ', 'Senin - Kamis: '], '', $jamLayanan['senin_kamis'] ?? '08.00 – 15.30 WITA') }}" 
+                           placeholder="08.00 – 15.30 WITA"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+                    <p class="text-[11px] text-slate-400 mt-1">Format: 08.00 – 15.30 WITA</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Pelayanan Hari Jumat</label>
+                    <input type="text" name="instansi_jam_layanan[jumat]" 
+                           value="{{ str_replace(['Jumat: ', 'Jum\'at: '], '', $jamLayanan['jumat'] ?? '08.00 – 15.00 WITA') }}" 
+                           placeholder="08.00 – 15.00 WITA"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+                    <p class="text-[11px] text-slate-400 mt-1">Format: 08.00 – 15.00 WITA</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Waktu Istirahat / Ishoma</label>
+                    <input type="text" name="instansi_jam_layanan[istirahat]" 
+                           value="{{ str_replace('Istirahat: ', '', $jamLayanan['istirahat'] ?? '12.00 – 13.00 WITA (Khusus Jumat: 11.30 – 13.00 WITA)') }}" 
+                           placeholder="12.00 – 13.00 WITA (Khusus Jumat: 11.30 – 13.00 WITA)"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+                    <p class="text-[11px] text-slate-400 mt-1">Keterangan jam istirahat petugas loket.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Hari Sabtu & Minggu</label>
+                    <input type="text" name="instansi_jam_layanan[sabtu_minggu]" 
+                           value="{{ str_replace(['Sabtu & Minggu: ', 'Sabtu - Minggu: '], '', $jamLayanan['sabtu_minggu'] ?? 'Libur Pelayanan Tatap Muka') }}" 
+                           placeholder="Libur Pelayanan Tatap Muka"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+                    <p class="text-[11px] text-slate-400 mt-1">Keterangan status pelayanan di akhir pekan.</p>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Catatan Tambahan Jam Pelayanan (Opsional)</label>
+                    <input type="text" name="instansi_jam_layanan[keterangan]" 
+                           value="{{ $jamLayanan['keterangan'] ?? 'Pengambilan nomor antrean loket ditutup 30 menit sebelum jam layanan berakhir.' }}" 
+                           placeholder="Pengambilan nomor antrean loket ditutup 30 menit sebelum jam layanan berakhir."
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- Group 3: Hero Section -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                    </svg>
+                    <span>3. Konten Hero Banner (Halaman Depan)</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Mengubah teks pembuka utama saat portal pertama kali diakses masyarakat.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Lencana Badge Hero</label>
+                    <input type="text" name="hero_badge" value="{{ optional($settings->get('hero_badge'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Judul Utama (Headline)</label>
+                    <input type="text" name="hero_headline" value="{{ optional($settings->get('hero_headline'))->value }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Uraian Ringkas (Subheadline)</label>
+                    <textarea name="hero_subheadline" rows="3"
+                              class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">{{ optional($settings->get('hero_subheadline'))->value }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        @php
+            $videoData = \App\Models\SiteSetting::get('video_profil_data', config('landing.video_profil'));
+            $skmData = \App\Models\SiteSetting::get('skm_data', config('landing.skm'));
+        @endphp
+
+        <!-- Group 4: Video Profil YouTube -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                    <span>4. Video Profil YouTube Resmi</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Mengatur video profil kedinasan pada Section 10 Video & Galeri.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">YouTube Video ID</label>
+                    <input type="text" name="video_profil_data[youtube_id]" value="{{ $videoData['youtube_id'] ?? '' }}" placeholder="kXh8a_4h5q0"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Durasi Video</label>
+                    <input type="text" name="video_profil_data[durasi]" value="{{ $videoData['durasi'] ?? '04:15 Menit' }}" placeholder="04:15 Menit"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Judul Video Profil</label>
+                    <input type="text" name="video_profil_data[judul]" value="{{ $videoData['judul'] ?? '' }}" placeholder="Video Profil Pelayanan & Investasi DPMPTSP"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Deskripsi Video</label>
+                    <textarea name="video_profil_data[deskripsi]" rows="2"
+                              class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">{{ $videoData['deskripsi'] ?? '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Group 5: Indeks Kepuasan Masyarakat (SKM) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>5. Capaian Survei Kepuasan Masyarakat (SKM)</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Mengubah nilai Indeks Kepuasan Masyarakat (IKM) pada Section SKM.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Nilai IKM (Skala 100)</label>
+                    <input type="text" name="skm_data[nilai_ikm]" value="{{ $skmData['nilai_ikm'] ?? '88.65' }}" placeholder="88.65"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-emerald-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Predikat Mutu</label>
+                    <input type="text" name="skm_data[predikat]" value="{{ $skmData['predikat'] ?? 'Mutu Pelayanan: A (Sangat Baik)' }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Periode Penilaian</label>
+                    <input type="text" name="skm_data[periode]" value="{{ $skmData['periode'] ?? 'Semester I – 2025' }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="sm:col-span-3">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">URL Tautan Form SKM</label>
+                    <input type="url" name="skm_data[url]" value="{{ $skmData['url'] ?? 'https://pareparekota.go.id/skm' }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex justify-end gap-4">
+            <button type="submit"
+                    class="px-6 py-3 rounded-xl font-bold text-sm text-white bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>Simpan Semua Perubahan</span>
+            </button>
+        </div>
+    </form>
+</div>
+@endsection
+

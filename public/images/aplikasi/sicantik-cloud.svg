@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg-sicantik" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="accent-sicantik" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg-sicantik)"/>
+  <circle cx="680" cy="90" r="170" fill="#818CF8" fill-opacity="0.12"/>
+  <circle cx="110" cy="380" r="150" fill="#38BDF8" fill-opacity="0.1"/>
+  <!-- Browser Mockup Card -->
+  <rect x="130" y="70" width="540" height="310" rx="18" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+  <rect x="130" y="70" width="540" height="38" rx="18" fill="#ffffff" fill-opacity="0.14"/>
+  <circle cx="158" cy="89" r="6" fill="#F87171"/>
+  <circle cx="178" cy="89" r="6" fill="#FBBF24"/>
+  <circle cx="198" cy="89" r="6" fill="#34D399"/>
+  <!-- Icon Box -->
+  <rect x="170" y="138" width="120" height="120" rx="22" fill="#ffffff" fill-opacity="0.95"/>
+  <path d="M214 172h24l12 12v44a4 4 0 01-4 4h-32a4 4 0 01-4-4v-52a4 4 0 014-4z" stroke="#4338CA" stroke-width="3.5" fill="#EEF2FF"/>
+  <path d="M220 204l8 8 16-16" stroke="#4338CA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Text & Skeleton Bars -->
+  <rect x="315" y="145" width="128" height="22" rx="11" fill="url(#accent-sicantik)"/>
+  <text x="379" y="160" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="800" fill="#0F172A" text-anchor="middle">IZIN NON-BERUSAHA</text>
+  <text x="315" y="205" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="32" font-weight="800" fill="#ffffff">La-SIAP Online</text>
+  <text x="315" y="232" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="#E0E7FF">Sistem Informasi Perizinan Parepare</text>
+  <rect x="315" y="250" width="240" height="8" rx="4" fill="#ffffff" fill-opacity="0.25"/>
+  <rect x="315" y="266" width="180" height="8" rx="4" fill="#ffffff" fill-opacity="0.18"/>
+  <!-- Bottom dummy notice -->
+  <rect x="260" y="332" width="280" height="26" rx="13" fill="#0F172A" fill-opacity="0.45"/>
+  <text x="400" y="349" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#E2E8F0" text-anchor="middle">GAMBAR DUMMY — SIAP DIGANTI (800x450)</text>
+</svg>
+

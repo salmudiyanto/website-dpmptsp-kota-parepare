@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B57D0"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="goldAcc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F9B219"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="400" fill="url(#bgGrad)"/>
+  <circle cx="200" cy="200" r="170" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="8,6"/>
+
+  <!-- Bust Silhouette (Formal Uniform Silhouette) -->
+  <!-- Collar / Tie -->
+  <path d="M 130 400 L 145 310 L 180 320 L 200 370 L 220 320 L 255 310 L 270 400 Z" fill="#3B82F6" opacity="0.3"/>
+  <path d="M 150 400 L 160 320 L 200 365 L 240 320 L 250 400 Z" fill="#1E293B"/>
+  <!-- Suit Body -->
+  <path d="M 70 400 C 70 320, 120 280, 160 270 L 200 310 L 240 270 C 280 280, 330 320, 330 400 Z" fill="#1E3A8A"/>
+  <!-- Tie Gold -->
+  <polygon points="195,310 205,310 210,380 200,395 190,380" fill="url(#goldAcc)"/>
+  <!-- Shirt Collar V -->
+  <polygon points="180,270 200,310 220,270 205,260 195,260" fill="#F8FAFC"/>
+
+  <!-- Neck -->
+  <rect x="182" y="220" width="36" height="55" fill="#E2E8F0" rx="6"/>
+  <!-- Head -->
+  <ellipse cx="200" cy="180" rx="55" ry="65" fill="#F1F5F9"/>
+  <!-- Hair Silhouette -->
+  <path d="M 142 175 C 142 120, 165 105, 200 105 C 235 105, 258 120, 258 175 C 258 160, 248 140, 235 135 C 215 130, 185 130, 165 140 C 150 148, 142 165, 142 175 Z" fill="#0F172A"/>
+
+  <!-- Emblem / Badge Lapel -->
+  <circle cx="160" cy="335" r="7" fill="url(#goldAcc)"/>
+</svg>
+
