@@ -1,13 +1,13 @@
 @php
-  $beritaFeatured = class_exists(\App\Models\NewsArticle::class) ? \App\Models\NewsArticle::featured()->first() : null;
-  if (!$beritaFeatured) {
-      $beritaFeatured = config('landing.berita.featured');
-  }
-  $beritaList = class_exists(\App\Models\NewsArticle::class) ? \App\Models\NewsArticle::published()->where('is_featured', 0)->take(3)->get() : null;
-  if (!$beritaList || $beritaList->isEmpty()) {
-      $beritaList = config('landing.berita.items');
+  // Hanya berita dari database; tanpa berita terbit, section tidak ditampilkan
+  $beritaFeatured = \App\Models\NewsArticle::featured()->first() ?: \App\Models\NewsArticle::published()->first();
+  $beritaList = collect();
+  if ($beritaFeatured) {
+      $beritaList = \App\Models\NewsArticle::published()->where('id', '!=', $beritaFeatured->id)->take(3)->get();
   }
 @endphp
+
+@if($beritaFeatured)
 
 <!-- SECTION 11: BERITA & PENGUMUMAN (Layout Majalah Featured + List) -->
 <section id="berita" class="py-16 sm:py-24 bg-white relative">
@@ -117,4 +117,4 @@
 
   </div>
 </section>
-
+@endif

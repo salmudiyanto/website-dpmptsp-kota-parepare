@@ -9,6 +9,29 @@ class ServiceApp extends Model
 {
     use HasFactory;
 
+    /**
+     * Pilihan kategori aplikasi layanan (dipakai form admin, validasi, dan filter halaman publik).
+     */
+    const KATEGORI = [
+        'Perizinan',
+        'Investasi',
+        'Pengaduan',
+        'Konsultasi',
+    ];
+
+    /**
+     * Pilihan lencana (badge) aplikasi layanan.
+     */
+    const BADGE = [
+        'Wajib Usaha',
+        'Non-Berusaha',
+        'Izin Daerah',
+        'Tata Bangunan',
+        'Katalog Investasi',
+        'Pengaduan Resmi',
+        'Bantuan Langsung',
+    ];
+
     protected $fillable = [
         'nama',
         'pengelola',

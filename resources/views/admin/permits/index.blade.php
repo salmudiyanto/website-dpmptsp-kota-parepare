@@ -14,11 +14,11 @@
     </div>
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-        <table class="w-full text-left border-collapse text-sm">
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm">
             <thead>
                 <tr class="border-b border-slate-800 bg-slate-900/60 text-xs font-semibold uppercase tracking-wider text-slate-400">
                     <th class="py-3.5 px-4">Nama Perizinan</th>
-                    <th class="py-3.5 px-4">Kategori</th>
+                    <th class="py-3.5 px-4">OPD</th>
                     <th class="py-3.5 px-4">Biaya & SLA</th>
                     <th class="py-3.5 px-4 text-center">Jumlah Syarat</th>
                     <th class="py-3.5 px-4 text-center">Status</th>
@@ -33,7 +33,7 @@
                             <div class="text-xs font-normal text-slate-400 truncate max-w-sm">{{ $p->dasar_hukum }}</div>
                         </td>
                         <td class="py-3.5 px-4">
-                            <span class="inline-block px-2.5 py-0.5 rounded text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">{{ $p->kategori }}</span>
+                            <span class="inline-block px-2.5 py-0.5 rounded text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">{{ $p->nama_opd ?: '-' }}</span>
                         </td>
                         <td class="py-3.5 px-4 text-xs">
                             <span class="text-emerald-400 font-semibold">{{ $p->biaya }}</span>
@@ -66,7 +66,7 @@
                     </tr>
                 @endforelse
             </tbody>
-        </table>
+        </table></div>
     </div>
 </div>
 @endsection

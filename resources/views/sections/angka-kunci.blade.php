@@ -16,7 +16,7 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
     
     <x-section-header 
-      badge="{{ $angkaKunci['periode'] }}" 
+      :badge="$angkaKunci['periode']" 
       badgeColor="white"
       title="Capaian Kinerja & Kredibilitas Pelayanan"
       subtitle="Komitmen nyata transparansi pelayanan perizinan terpadu dan pertumbuhan iklim investasi Kota Parepare."

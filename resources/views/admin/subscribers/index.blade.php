@@ -10,7 +10,7 @@
     </div>
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl max-w-3xl">
-        <table class="w-full text-left border-collapse text-sm">
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm">
             <thead>
                 <tr class="border-b border-slate-800 bg-slate-900/60 text-xs font-semibold uppercase tracking-wider text-slate-400">
                     <th class="py-3.5 px-4 w-12 text-center">No</th>
@@ -39,7 +39,7 @@
                     </tr>
                 @endforelse
             </tbody>
-        </table>
+        </table></div>
 
         @if($subscribers->hasPages())
             <div class="p-4 border-t border-slate-800">

@@ -77,9 +77,14 @@ export default {
     }
   },
   computed: {
+    // Hanya titik dengan koordinat valid yang dipakai (peta, filter, dan hitungan)
+    validPoints() {
+      const angka = v => v !== null && v !== undefined && v !== '' && isFinite(Number(v));
+      return this.points.filter(p => p && angka(p.lat) && angka(p.lng));
+    },
     sektorList() {
       const list = ['Semua'];
-      this.points.forEach(p => {
+      this.validPoints.forEach(p => {
         if (!list.includes(p.sektor)) {
           list.push(p.sektor);
         }
@@ -135,8 +140,8 @@ export default {
       this.markers = [];
 
       const filtered = this.activeSektor === 'Semua' 
-        ? this.points 
-        : this.points.filter(p => p.sektor === this.activeSektor);
+        ? this.validPoints 
+        : this.validPoints.filter(p => p.sektor === this.activeSektor);
 
       filtered.forEach(point => {
         const marker = L.circleMarker([point.lat, point.lng], {
@@ -178,8 +183,8 @@ export default {
       this.renderMarkers();
     },
     getCount(sektor) {
-      if (sektor === 'Semua') return this.points.length;
-      return this.points.filter(p => p.sektor === sektor).length;
+      if (sektor === 'Semua') return this.validPoints.length;
+      return this.validPoints.filter(p => p.sektor === sektor).length;
     }
   }
 }

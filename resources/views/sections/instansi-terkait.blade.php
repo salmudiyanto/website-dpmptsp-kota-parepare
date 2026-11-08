@@ -24,9 +24,13 @@
           title="{{ $mitra['nama'] }} — {{ $mitra['deskripsi'] }}"
           class="group flex items-center gap-2.5 grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300 py-2 px-3 rounded-xl hover:bg-white hover:shadow-sm"
         >
-          <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs border border-blue-200/50 group-hover:bg-[#0B57D0] group-hover:text-white transition-colors">
-            {{ strtoupper(substr($mitra['nama'], 0, 2)) }}
-          </div>
+          @if(!empty($mitra['logo']))
+            <img src="{{ asset($mitra['logo']) }}" alt="Logo {{ $mitra['nama'] }}" class="h-10 w-auto max-w-[96px] object-contain shrink-0" loading="lazy">
+          @else
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs border border-blue-200/50 group-hover:bg-[#0B57D0] group-hover:text-white transition-colors">
+              {{ strtoupper(substr($mitra['nama'], 0, 2)) }}
+            </div>
+          @endif
           <div class="text-left">
             <span class="block text-xs sm:text-sm font-bold text-slate-700 group-hover:text-blue-700 transition-colors">
               {{ $mitra['nama'] }}

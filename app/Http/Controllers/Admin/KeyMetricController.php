@@ -31,7 +31,7 @@ class KeyMetricController extends Controller
         ]);
 
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         KeyMetric::create($validated);
 
@@ -55,7 +55,7 @@ class KeyMetricController extends Controller
         ]);
 
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         $key_metric->update($validated);
 

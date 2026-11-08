@@ -1,8 +1,9 @@
 @php
   $peta = config('landing.peta_potensi');
-  $pointsDb = class_exists(\App\Models\InvestmentProject::class) ? \App\Models\InvestmentProject::forMap()->get() : null;
-  if ($pointsDb && $pointsDb->isNotEmpty()) {
-      $peta['titik'] = $pointsDb;
+  // Titik kantor selalu tampil, ditambah proyek investasi dari database
+  $titik = [$peta['kantor']];
+  foreach (\App\Models\InvestmentProject::forMap()->get() as $proyek) {
+      $titik[] = $proyek;
   }
 @endphp
 
@@ -31,7 +32,7 @@
     <!-- Vue Component Mounting Container -->
     <div data-reveal="fade-up" class="mt-4">
       <peta-potensi 
-        :points="{{ json_encode($peta['titik']) }}"
+        :points="{{ json_encode($titik) }}"
         :center="{{ json_encode($peta['center']) }}"
         :zoom="{{ $peta['zoom'] }}"
       ></peta-potensi>

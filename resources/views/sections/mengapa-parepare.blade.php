@@ -1,7 +1,8 @@
 @php
   $mengapa = config('landing.mengapa_parepare');
   $factorsDb = class_exists(\App\Models\InvestmentFactor::class) ? \App\Models\InvestmentFactor::active()->get() : null;
-  $poin = ($factorsDb && $factorsDb->isNotEmpty()) ? $factorsDb : ($mengapa['poin_keunggulan'] ?? []);
+  // Hanya data dari database (menu Faktor Keunggulan); tidak ada data contoh (dummy) saat kosong.
+  $poin = $factorsDb ?: collect();
 @endphp
 
 <!-- SECTION 7: MENGAPA PAREPARE (Persuasi Calon Investor - 5 Pilar Faktor Investasi) -->
@@ -9,12 +10,13 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
     
     <x-section-header 
-      badge="{{ $mengapa['badge'] ?? 'Daya Tarik & Keunggulan' }}" 
+      :badge="$mengapa['badge'] ?? 'Daya Tarik & Keunggulan'" 
       badgeColor="amber"
-      title="{{ $mengapa['headline'] ?? 'Mengapa Memilih Berinvestasi di Kota Parepare?' }}"
-      subtitle="{{ $mengapa['subheadline'] ?? 'Simpul logistik utama di pesisir Selat Makassar dengan ekosistem pelabuhan lengkap dan iklim investasi yang kondusif.' }}"
+      :title="$mengapa['headline'] ?? 'Mengapa Memilih Berinvestasi di Kota Parepare?'"
+      :subtitle="$mengapa['subheadline'] ?? 'Simpul logistik utama di pesisir Selat Makassar dengan ekosistem pelabuhan lengkap dan iklim investasi yang kondusif.'"
     />
 
+    @if(count($poin) > 0)
     <!-- Main Grid Container: 4 Kartu Pilar (2x2 di Tablet/Desktop) + 1 Kartu Highlight Bawah -->
     <div class="mt-12 space-y-6 sm:space-y-7">
       
@@ -245,6 +247,12 @@
       @endif
 
     </div>
+    @else
+    <div data-reveal="fade-up" class="mt-12 py-14 px-6 text-center bg-slate-50 border border-dashed border-slate-200 rounded-3xl">
+      <p class="text-sm font-semibold text-slate-600">Belum ada data faktor keunggulan.</p>
+      <p class="mt-1 text-xs text-slate-400">Informasi keunggulan investasi Kota Parepare akan ditampilkan di sini setelah tersedia.</p>
+    </div>
+    @endif
 
   </div>
 </section>

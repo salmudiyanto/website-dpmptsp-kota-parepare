@@ -33,8 +33,21 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Kategori</label>
-                    <input type="text" name="kategori" value="{{ old('kategori', $app->kategori) }}" required placeholder="Perizinan / Investasi / Pengaduan"
-                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    @php
+                        $kategoriTerpilih = old('kategori', $app->kategori);
+                        $kategoriOpsi = \App\Models\ServiceApp::KATEGORI;
+                        // Pertahankan nilai lama yang tidak ada di daftar agar tidak hilang saat edit
+                        if ($kategoriTerpilih && !in_array($kategoriTerpilih, $kategoriOpsi, true)) {
+                            $kategoriOpsi[] = $kategoriTerpilih;
+                        }
+                    @endphp
+                    <select name="kategori" required
+                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="" disabled {{ $kategoriTerpilih ? '' : 'selected' }}>— Pilih kategori —</option>
+                        @foreach($kategoriOpsi as $opsi)
+                            <option value="{{ $opsi }}" {{ $kategoriTerpilih === $opsi ? 'selected' : '' }}>{{ $opsi }}</option>
+                        @endforeach
+                    </select>
                     @error('kategori')
                         <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
                     @enderror
@@ -42,8 +55,20 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Lencana Badge</label>
-                    <input type="text" name="badge" value="{{ old('badge', $app->badge) }}" placeholder="Wajib Usaha / Non-Berusaha"
-                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    @php
+                        $badgeTerpilih = old('badge', $app->badge);
+                        $badgeOpsi = \App\Models\ServiceApp::BADGE;
+                        if ($badgeTerpilih && !in_array($badgeTerpilih, $badgeOpsi, true)) {
+                            $badgeOpsi[] = $badgeTerpilih;
+                        }
+                    @endphp
+                    <select name="badge"
+                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="" {{ $badgeTerpilih ? '' : 'selected' }}>— Tanpa lencana —</option>
+                        @foreach($badgeOpsi as $opsi)
+                            <option value="{{ $opsi }}" {{ $badgeTerpilih === $opsi ? 'selected' : '' }}>{{ $opsi }}</option>
+                        @endforeach
+                    </select>
                     @error('badge')
                         <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
                     @enderror
@@ -76,12 +101,13 @@
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
                         <!-- Box Preview Gambar -->
                         <div class="w-36 h-24 rounded-xl border-2 border-dashed border-slate-700 bg-slate-900/90 flex items-center justify-center p-2 overflow-hidden shrink-0 shadow-inner">
-                            <img id="imagePreview" 
-                                 src="{{ $app->gambar_url }}" 
-                                 alt="Pratinjau Logo" 
-                                 class="max-w-full max-h-full object-contain"
-                                 onerror="this.onerror=null; this.src='{{ asset('images/aplikasi/oss-rba.svg') }}';"
+                            <img id="imagePreview"
+                                 @if($app->gambar) src="{{ $app->gambar_url }}" @endif
+                                 alt="Pratinjau Logo"
+                                 class="max-w-full max-h-full object-contain {{ $app->gambar ? '' : 'hidden' }}"
+                                 onerror="this.classList.add('hidden'); document.getElementById('imagePlaceholder').classList.remove('hidden');"
                             >
+                            <span id="imagePlaceholder" class="text-[11px] text-slate-500 text-center {{ $app->gambar ? 'hidden' : '' }}">Belum ada gambar</span>
                         </div>
 
                         <!-- Opsi Upload File & Path -->
@@ -138,6 +164,14 @@
         var fileInput = document.getElementById('gambarFileInput');
         var preview = document.getElementById('imagePreview');
         var textInput = document.getElementById('gambarTextInput');
+        var placeholder = document.getElementById('imagePlaceholder');
+
+        function showPreview(src) {
+            if (!preview) return;
+            if (placeholder) placeholder.classList.add('hidden');
+            preview.classList.remove('hidden');
+            preview.src = src;
+        }
 
         if (fileInput && preview) {
             fileInput.addEventListener('change', function () {
@@ -145,7 +179,7 @@
                 if (file) {
                     var reader = new FileReader();
                     reader.onload = function (e) {
-                        preview.src = e.target.result;
+                        showPreview(e.target.result);
                     };
                     reader.readAsDataURL(file);
                 }
@@ -157,9 +191,9 @@
                 var val = textInput.value.trim();
                 if (val && (!fileInput.files || fileInput.files.length === 0)) {
                     if (val.startsWith('http://') || val.startsWith('https://')) {
-                        preview.src = val;
+                        showPreview(val);
                     } else {
-                        preview.src = '{{ asset('') }}' + val.replace(/^\/+/, '');
+                        showPreview('{{ asset('') }}' + val.replace(/^\/+/, ''));
                     }
                 }
             });

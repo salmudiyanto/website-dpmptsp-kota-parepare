@@ -1,5 +1,5 @@
 @php
-  $faqs = isset($faqs) && $faqs->isNotEmpty() ? $faqs : (class_exists(\App\Models\Faq::class) ? \App\Models\Faq::active()->get() : config('landing.faq'));
+  $faqs = isset($faqs) && is_countable($faqs) && count($faqs) > 0 ? $faqs : (class_exists(\App\Models\Faq::class) ? \App\Models\Faq::active()->get() : config('landing.faq'));
 @endphp
 
 <!-- SECTION 12: FAQ (Accordion Native <details>/<summary> & Schema JSON-LD) -->

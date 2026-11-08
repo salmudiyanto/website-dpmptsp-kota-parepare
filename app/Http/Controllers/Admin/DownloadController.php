@@ -46,11 +46,11 @@ class DownloadController extends Controller
             $validated['ukuran_file'] = $sizeStr;
         }
 
-        $validated['tipe_file'] = $validated['tipe_file'] ?: 'PDF';
-        $validated['ukuran_file'] = $validated['ukuran_file'] ?: '1.2 MB';
-        $validated['file_path'] = $validated['file_path'] ?: '#';
+        $validated['tipe_file'] = ($validated['tipe_file'] ?? null) ?: 'PDF';
+        $validated['ukuran_file'] = ($validated['ukuran_file'] ?? null) ?: '1.2 MB';
+        $validated['file_path'] = ($validated['file_path'] ?? null) ?: '#';
         $validated['is_active'] = $request->has('is_active');
-        $validated['unduh_count'] = $validated['unduh_count'] ?: 0;
+        $validated['unduh_count'] = ($validated['unduh_count'] ?? null) ?: 0;
 
         Download::create($validated);
 
@@ -87,6 +87,13 @@ class DownloadController extends Controller
             $validated['file_path'] = 'uploads/downloads/' . $fileName;
             $validated['tipe_file'] = $ext ?: 'PDF';
             $validated['ukuran_file'] = $sizeStr;
+        }
+
+        // Field kosong tidak menimpa nilai lama (kolom ini tidak boleh null)
+        foreach (['tipe_file', 'ukuran_file', 'file_path', 'unduh_count'] as $kolom) {
+            if (!isset($validated[$kolom]) || $validated[$kolom] === '') {
+                unset($validated[$kolom]);
+            }
         }
 
         $validated['is_active'] = $request->has('is_active');

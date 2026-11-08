@@ -6,6 +6,7 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   
   <title>@yield('title', 'DPMPTSP Kota Parepare - Melayani Perizinan, Mendorong Investasi, Membangun Parepare')</title>
+  <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
   
   <!-- SEO & Meta Tags -->
   <meta name="description" content="@yield('meta_description', 'Portal Resmi Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu (DPMPTSP) Kota Parepare. Melayani perizinan cepat, transparan, dan mendorong kemudahan investasi.')">

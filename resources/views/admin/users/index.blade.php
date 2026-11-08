@@ -14,7 +14,7 @@
     </div>
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-        <table class="w-full text-left border-collapse text-sm">
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm">
             <thead>
                 <tr class="border-b border-slate-800 bg-slate-900/60 text-xs font-semibold uppercase tracking-wider text-slate-400">
                     <th class="py-3.5 px-4">Nama Lengkap</th>
@@ -38,8 +38,17 @@
                         </td>
                         <td class="py-3.5 px-4 text-xs font-mono text-slate-300">{{ $u->email }}</td>
                         <td class="py-3.5 px-4 text-center">
-                            <span class="inline-block px-2 py-0.5 rounded text-xs font-bold uppercase {{ $u->role === 'superadmin' ? 'bg-amber-500/20 text-amber-400' : 'bg-blue-500/20 text-blue-400' }}">
-                                {{ $u->role }}
+                            @php
+                                $roleBadgeClasses = [
+                                    'superadmin' => 'bg-amber-500/20 text-amber-400 border border-amber-500/30',
+                                    'pengaduan' => 'bg-rose-500/20 text-rose-400 border border-rose-500/30',
+                                    'perizinan' => 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
+                                    'penanaman_modal' => 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
+                                ];
+                                $badgeClass = $roleBadgeClasses[$u->role] ?? 'bg-slate-500/20 text-slate-400 border border-slate-500/30';
+                            @endphp
+                            <span class="inline-block px-2.5 py-0.5 rounded text-xs font-bold {{ $badgeClass }}">
+                                {{ $u->role_label }}
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-center">
@@ -66,7 +75,7 @@
                     </tr>
                 @endforelse
             </tbody>
-        </table>
+        </table></div>
     </div>
 </div>
 @endsection

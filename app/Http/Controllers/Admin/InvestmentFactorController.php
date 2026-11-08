@@ -44,7 +44,7 @@ class InvestmentFactorController extends Controller
         $validated['badges'] = $badges;
         $validated['is_highlight_full'] = $request->has('is_highlight_full');
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         InvestmentFactor::create($validated);
 
@@ -82,7 +82,7 @@ class InvestmentFactorController extends Controller
         $validated['badges'] = $badges;
         $validated['is_highlight_full'] = $request->has('is_highlight_full');
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         $investment_factor->update($validated);
 

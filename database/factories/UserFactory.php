@@ -27,7 +27,23 @@ class UserFactory extends Factory
             'email' => $this->faker->unique()->safeEmail,
             'email_verified_at' => now(),
             'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
+            'role' => 'superadmin',
+            'is_active' => true,
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public function role($role)
+    {
+        return $this->state(function () use ($role) {
+            return ['role' => $role];
+        });
+    }
+
+    public function nonaktif()
+    {
+        return $this->state(function () {
+            return ['is_active' => false];
+        });
     }
 }

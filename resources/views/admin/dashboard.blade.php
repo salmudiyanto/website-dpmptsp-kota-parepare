@@ -91,11 +91,13 @@
 
     <!-- Tables Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <!-- Recent News -->
+        <!-- Recent News (Superadmin only or Read-only view) -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
             <div class="p-5 border-b border-slate-800 flex items-center justify-between">
                 <h3 class="text-sm font-bold text-white uppercase tracking-wider">Warta Berita Terbaru</h3>
-                <a href="{{ route('admin.news.index') }}" class="text-xs font-semibold text-blue-400 hover:text-blue-300">Lihat Semua &rarr;</a>
+                @if(Auth::user() && Auth::user()->role === 'superadmin')
+                    <a href="{{ route('admin.news.index') }}" class="text-xs font-semibold text-blue-400 hover:text-blue-300">Lihat Semua &rarr;</a>
+                @endif
             </div>
             <div class="divide-y divide-slate-800/80">
                 @forelse($recentNews as $news)
@@ -107,9 +109,11 @@
                                 <span>{{ $news->published_at ? $news->published_at->format('d M Y') : 'Draft' }}</span>
                             </div>
                         </div>
-                        <a href="{{ route('admin.news.edit', $news->id) }}" class="text-xs font-medium text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">
-                            Edit
-                        </a>
+                        @if(Auth::user() && Auth::user()->role === 'superadmin')
+                            <a href="{{ route('admin.news.edit', $news->id) }}" class="text-xs font-medium text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">
+                                Edit
+                            </a>
+                        @endif
                     </div>
                 @empty
                     <div class="p-6 text-center text-xs text-slate-400">Belum ada warta berita.</div>
@@ -121,7 +125,9 @@
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
             <div class="p-5 border-b border-slate-800 flex items-center justify-between">
                 <h3 class="text-sm font-bold text-white uppercase tracking-wider">Dokumen Paling Sering Diunduh</h3>
-                <a href="{{ route('admin.downloads.index') }}" class="text-xs font-semibold text-blue-400 hover:text-blue-300">Lihat Semua &rarr;</a>
+                @if(Auth::user() && in_array(Auth::user()->role, ['superadmin', 'perizinan']))
+                    <a href="{{ route('admin.downloads.index') }}" class="text-xs font-semibold text-blue-400 hover:text-blue-300">Lihat Semua &rarr;</a>
+                @endif
             </div>
             <div class="divide-y divide-slate-800/80">
                 @forelse($topDownloads as $doc)
@@ -133,9 +139,11 @@
                                 <span class="text-emerald-400 font-medium">{{ number_format($doc->unduh_count) }} kali diunduh</span>
                             </div>
                         </div>
-                        <a href="{{ route('admin.downloads.edit', $doc->id) }}" class="text-xs font-medium text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">
-                            Edit
-                        </a>
+                        @if(Auth::user() && in_array(Auth::user()->role, ['superadmin', 'perizinan']))
+                            <a href="{{ route('admin.downloads.edit', $doc->id) }}" class="text-xs font-medium text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">
+                                Edit
+                            </a>
+                        @endif
                     </div>
                 @empty
                     <div class="p-6 text-center text-xs text-slate-400">Belum ada dokumen unduhan.</div>

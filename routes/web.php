@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\AboutController;
 use App\Http\Controllers\Admin\ServiceAppController;
 use App\Http\Controllers\Admin\PermitStepController;
 use App\Http\Controllers\Admin\PermitController;
+use App\Http\Controllers\Admin\OpdController;
 use App\Http\Controllers\Admin\DownloadController;
 use App\Http\Controllers\Admin\InvestmentFactorController;
 use App\Http\Controllers\Admin\InvestmentProjectController;
@@ -59,9 +60,6 @@ Route::get('/tentang-kami', function () {
 
 Route::get('/layanan', function () {
     $aplikasi = ServiceApp::active()->get();
-    if ($aplikasi->isEmpty()) {
-        $aplikasi = config('landing.layanan_aplikasi');
-    }
     return view('pages.layanan', compact('aplikasi'));
 })->name('layanan');
 
@@ -74,7 +72,7 @@ Route::get('/alur-perizinan', function () {
 })->name('alur-perizinan');
 
 Route::get('/cek-persyaratan', function () {
-    $persyaratan = PermitType::active()->with('requirements')->get();
+    $persyaratan = PermitType::active()->with('requirements', 'opd')->get();
     if ($persyaratan->isEmpty()) {
         $persyaratan = config('landing.persyaratan');
     }
@@ -82,11 +80,10 @@ Route::get('/cek-persyaratan', function () {
 })->name('cek-persyaratan');
 
 Route::get('/unduhan', function () {
-    $unduhan = Download::active()->get();
-    if ($unduhan->isEmpty()) {
-        $unduhan = config('landing.unduhan');
-    }
-    return view('pages.unduhan', compact('unduhan'));
+    // Regulasi Daerah punya blok tersendiri di bawah daftar dokumen
+    $unduhan = Download::active()->where('kategori', '!=', 'Regulasi Daerah')->get();
+    $regulasi = Download::active()->where('kategori', 'Regulasi Daerah')->get();
+    return view('pages.unduhan', compact('unduhan', 'regulasi'));
 })->name('unduhan');
 
 Route::get('/unduhan/{id}/download', function ($id) {
@@ -107,23 +104,11 @@ Route::get('/unduhan/{id}/download', function ($id) {
 
 Route::get('/investasi', function () {
     $peluang = InvestmentProject::active()->get();
-    if ($peluang->isEmpty()) {
-        $peluang = config('landing.peluang_investasi');
-    }
     return view('pages.investasi', compact('peluang'));
 })->name('investasi');
 
 Route::get('/investasi/{slug}', function ($slug) {
     $proyek = InvestmentProject::where('slug', $slug)->first();
-    if (!$proyek) {
-        $peluang = config('landing.peluang_investasi');
-        foreach ($peluang as $p) {
-            if ($p['slug'] === $slug) {
-                $proyek = $p;
-                break;
-            }
-        }
-    }
     if (!$proyek) {
         abort(404, 'Proyek investasi tidak ditemukan');
     }
@@ -136,27 +121,11 @@ Route::get('/berita', function () {
 })->name('berita');
 
 Route::get('/berita/{slug}', function ($slug) {
-    $artikel = NewsArticle::where('slug', $slug)->first();
-    if ($artikel) {
-        $artikel->increment('views_count');
-    } else {
-        $featured = config('landing.berita.featured');
-        $items = config('landing.berita.items');
-        if ($featured['slug'] === $slug) {
-            $artikel = $featured;
-        } else {
-            foreach ($items as $item) {
-                if ($item['slug'] === $slug) {
-                    $artikel = $item;
-                    break;
-                }
-            }
-        }
-    }
-
+    $artikel = NewsArticle::published()->where('slug', $slug)->first();
     if (!$artikel) {
         abort(404, 'Artikel berita tidak ditemukan');
     }
+    $artikel->increment('views_count');
 
     return view('pages.berita-detail', compact('artikel'));
 })->name('berita.detail');
@@ -171,9 +140,6 @@ Route::get('/faq', function () {
 
 Route::get('/galeri', function () {
     $galeri = Gallery::active()->get();
-    if ($galeri->isEmpty()) {
-        $galeri = config('landing.galeri');
-    }
     return view('pages.galeri', compact('galeri'));
 })->name('galeri');
 
@@ -207,7 +173,7 @@ Route::post('/newsletter/subscribe', function (Request $request) {
 // ==========================================
 
 Route::get('/api/persyaratan', function () {
-    $data = PermitType::active()->with('requirements')->get();
+    $data = PermitType::active()->with('requirements', 'opd')->get();
     return response()->json($data);
 });
 
@@ -229,7 +195,7 @@ Route::post('/admin/login', [AuthController::class, 'login'])->middleware('throt
 Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
 // ==========================================
-// 4. ADMIN CMS MANAGEMENT (Protected by Auth)
+// 4. ADMIN CMS MANAGEMENT (Protected by Auth & Role)
 // ==========================================
 
 Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () {
@@ -238,48 +204,64 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         return redirect()->route('admin.dashboard');
     });
 
-    // Dashboard
+    // Dashboard: Dapat diakses seluruh peran
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Pengaturan Web
-    Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
-    Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+    // ==========================================
+    // MENU ROLE: PENGADUAN & SUPERADMIN
+    // ==========================================
+    Route::middleware(['role:pengaduan'])->group(function () {
+        Route::get('/complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');
+        Route::get('/complaints/{complaint}', [AdminComplaintController::class, 'show'])->name('complaints.show');
+        Route::post('/complaints/{complaint}/reply', [AdminComplaintController::class, 'reply'])->name('complaints.reply');
+        Route::delete('/complaints/{complaint}', [AdminComplaintController::class, 'destroy'])->name('complaints.destroy');
+    });
 
-    // Modul Profil & Tentang Kami
-    Route::get('/about', [AboutController::class, 'index'])->name('about.index');
-    Route::put('/about', [AboutController::class, 'update'])->name('about.update');
+    // ==========================================
+    // MENU ROLE: PERIZINAN & SUPERADMIN
+    // ==========================================
+    Route::middleware(['role:perizinan'])->group(function () {
+        Route::resource('service-apps', ServiceAppController::class)->except(['show']);
+        Route::resource('permit-steps', PermitStepController::class)->except(['show']);
+        Route::resource('opds', OpdController::class)->except(['show']);
+        Route::resource('permits', PermitController::class)->except(['show']);
+        Route::resource('downloads', DownloadController::class)->except(['show']);
+    });
 
-    // Modul Layanan & Perizinan
-    Route::resource('service-apps', ServiceAppController::class)->except(['show']);
-    Route::resource('permit-steps', PermitStepController::class)->except(['show']);
-    Route::resource('permits', PermitController::class)->except(['show']);
-    Route::resource('downloads', DownloadController::class)->except(['show']);
+    // ==========================================
+    // MENU ROLE: PENANAMAN MODAL & SUPERADMIN
+    // ==========================================
+    Route::middleware(['role:penanaman_modal'])->group(function () {
+        Route::resource('investment-factors', InvestmentFactorController::class)->except(['show']);
+        Route::resource('investment-projects', InvestmentProjectController::class)->except(['show']);
+    });
 
-    // Modul Investasi & Kinerja
-    Route::resource('investment-factors', InvestmentFactorController::class)->except(['show']);
-    Route::resource('investment-projects', InvestmentProjectController::class)->except(['show']);
-    Route::resource('key-metrics', KeyMetricController::class)->except(['show']);
+    // ==========================================
+    // MENU KHUSUS: SUPERADMIN
+    // ==========================================
+    Route::middleware(['role:superadmin'])->group(function () {
+        // Pengaturan Web & Jam Layanan
+        Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
 
-    // Modul Media & Informasi
-    Route::resource('news', NewsController::class)->except(['show']);
-    Route::resource('galleries', GalleryController::class)->except(['show']);
-    Route::resource('faqs', FaqController::class)->except(['show']);
-    Route::resource('partners', PartnerController::class)->except(['show']);
+        // Profil & Tentang Kami
+        Route::get('/about', [AboutController::class, 'index'])->name('about.index');
+        Route::put('/about', [AboutController::class, 'update'])->name('about.update');
 
-    // Modul Pengguna Operator
-    Route::resource('users', UserController::class)->except(['show']);
+        // Indikator Capaian
+        Route::resource('key-metrics', KeyMetricController::class)->except(['show']);
 
-    // Modul Pengaduan & Aspirasi Masyarakat
-    Route::get('/complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');
-    Route::get('/complaints/{complaint}', [AdminComplaintController::class, 'show'])->name('complaints.show');
-    Route::post('/complaints/{complaint}/reply', [AdminComplaintController::class, 'reply'])->name('complaints.reply');
-    Route::delete('/complaints/{complaint}', [AdminComplaintController::class, 'destroy'])->name('complaints.destroy');
+        // Media, Berita, Galeri, Pengumuman, FAQ & Mitra
+        Route::resource('announcements', AnnouncementController::class)->except(['show']);
+        Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
+        Route::resource('news', NewsController::class)->except(['show']);
+        Route::resource('galleries', GalleryController::class)->except(['show']);
+        Route::resource('faqs', FaqController::class)->except(['show']);
+        Route::resource('partners', PartnerController::class)->except(['show']);
+        Route::get('/subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
+        Route::delete('/subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
 
-    // Modul Pengumuman Layanan (Modal Popup Beranda)
-    Route::resource('announcements', AnnouncementController::class)->except(['show']);
-    Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
-
-    // Modul Pelanggan Buletin
-    Route::get('/subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
-    Route::delete('/subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
+        // Manajemen Pengguna & Operator
+        Route::resource('users', UserController::class)->except(['show']);
+    });
 });
