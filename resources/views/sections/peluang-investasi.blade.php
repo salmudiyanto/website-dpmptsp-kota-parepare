@@ -1,5 +1,8 @@
 @php
-  $peluang = isset($peluang) && $peluang->isNotEmpty() ? $peluang : (class_exists(\App\Models\InvestmentProject::class) ? \App\Models\InvestmentProject::featured()->take(3)->get() : config('landing.peluang_investasi'));
+  // Hanya data dari database; tidak ada data contoh (dummy) saat kosong.
+  $peluang = isset($peluang) && is_countable($peluang)
+    ? $peluang
+    : \App\Models\InvestmentProject::featured()->take(3)->get();
 @endphp
 
 <!-- SECTION 8: PELUANG & SEKTOR INVESTASI (3 Proyek Unggulan Teratas) -->
@@ -26,7 +29,7 @@
 
     <!-- Grid 3 Kartu Proyek -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8">
-      @foreach($peluang as $index => $proyek)
+      @forelse($peluang as $index => $proyek)
         <div data-reveal="fade-up" data-reveal-delay="{{ $index * 120 }}" class="spotlight-card group bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-blue-300 transition-all duration-300 flex flex-col justify-between">
           
           <div>
@@ -106,7 +109,12 @@
           </div>
 
         </div>
-      @endforeach
+      @empty
+        <div class="col-span-full py-14 px-6 text-center bg-white border border-dashed border-slate-200 rounded-3xl">
+          <p class="text-sm font-semibold text-slate-600">Belum ada data peluang investasi.</p>
+          <p class="mt-1 text-xs text-slate-400">Proyek dan sektor investasi unggulan akan ditampilkan di sini setelah tersedia.</p>
+        </div>
+      @endforelse
     </div>
 
   </div>

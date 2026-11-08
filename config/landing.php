@@ -460,47 +460,18 @@ return [
         ],
     ],
 
-    // 9. Peta Potensi (Data Koordinat Proyek)
+    // 9. Peta Potensi: titik kantor selalu tampil; titik proyek diambil dari database (InvestmentProject::forMap)
     'peta_potensi' => [
         'center' => [-4.0104, 119.6251],
         'zoom' => 13,
-        'titik' => [
-            [
-                'id' => 1,
-                'nama' => 'Kawasan Industri & Logistik Terpadu',
-                'sektor' => 'Industri & Logistik',
-                'nilai' => 'Rp 450 Miliar',
-                'lat' => -4.0185,
-                'lng' => 119.6450,
-                'warna' => '#0B57D0',
-            ],
-            [
-                'id' => 2,
-                'nama' => 'Waterfront Tourism Mattirotasi',
-                'sektor' => 'Pariwisata & Jasa',
-                'nilai' => 'Rp 120 Miliar',
-                'lat' => -4.0042,
-                'lng' => 119.6178,
-                'warna' => '#F9B219',
-            ],
-            [
-                'id' => 3,
-                'nama' => 'Cold Storage Perikanan Cappa Ujung',
-                'sektor' => 'Kelautan & Perikanan',
-                'lat' => -3.9920,
-                'lng' => 119.6210,
-                'nilai' => 'Rp 85 Miliar',
-                'warna' => '#10B981',
-            ],
-            [
-                'id' => 4,
-                'nama' => 'Mall Pelayanan Publik (MPP) / Kantor DPMPTSP',
-                'sektor' => 'Pusat Pelayanan Terpadu',
-                'lat' => -4.0104,
-                'lng' => 119.6251,
-                'nilai' => 'Fasilitas Publik',
-                'warna' => '#6366F1',
-            ],
+        'kantor' => [
+            'id' => 'kantor-dpmptsp',
+            'nama' => 'Mall Pelayanan Publik (MPP) / Kantor DPMPTSP',
+            'sektor' => 'Pusat Pelayanan Terpadu',
+            'lat' => -4.0104,
+            'lng' => 119.6251,
+            'nilai' => 'Fasilitas Publik',
+            'warna' => '#6366F1',
         ],
     ],
 

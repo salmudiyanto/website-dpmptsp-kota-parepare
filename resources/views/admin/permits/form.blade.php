@@ -27,9 +27,24 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Kategori Izin</label>
-                    <input type="text" name="kategori" value="{{ old('kategori', $permit->kategori) }}" required placeholder="Kesehatan / Tata Bangunan & Konstruksi / Promosi"
-                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">OPD Penanggung Jawab</label>
+                    @if($opds->isEmpty())
+                        <div class="px-4 py-2.5 bg-slate-950 border border-amber-500/40 rounded-xl text-xs text-amber-400">
+                            Belum ada data OPD.
+                            <a href="{{ route('admin.opds.create') }}" class="underline font-semibold hover:text-amber-300">Tambah OPD terlebih dahulu</a>.
+                        </div>
+                    @else
+                        <select name="opd_id" required
+                                class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="" disabled {{ old('opd_id', $permit->opd_id) ? '' : 'selected' }}>— Pilih OPD —</option>
+                            @foreach($opds as $opd)
+                                <option value="{{ $opd->id }}" {{ (string) old('opd_id', $permit->opd_id) === (string) $opd->id ? 'selected' : '' }}>{{ $opd->nama_dinas }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+                    @error('opd_id')
+                        <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>

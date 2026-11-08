@@ -1,5 +1,7 @@
 @php
   $skm = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('skm_data', config('landing.skm')) : config('landing.skm');
+  // Data dari database bisa berisi null/kosong; nilai kosong diganti default dari config.
+  $skm = array_merge(config('landing.skm'), array_filter(is_array($skm) ? $skm : []));
 @endphp
 
 <!-- SECTION 14: SURVEI KEPUASAN MASYARAKAT (SKM) ONLINE (Section Mandiri) -->

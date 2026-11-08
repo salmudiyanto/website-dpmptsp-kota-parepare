@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="max-w-5xl">
-    <form action="{{ route('admin.settings.update') }}" method="POST" class="space-y-8">
+    <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data" class="space-y-8">
         @csrf
         @method('PUT')
 
@@ -175,7 +175,7 @@
         </div>
 
         @php
-            $videoData = \App\Models\SiteSetting::get('video_profil_data', config('landing.video_profil'));
+            $videoData = \App\Models\SiteSetting::get('video_profil_data', []);
             $skmData = \App\Models\SiteSetting::get('skm_data', config('landing.skm'));
         @endphp
 
@@ -200,7 +200,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Durasi Video</label>
-                    <input type="text" name="video_profil_data[durasi]" value="{{ $videoData['durasi'] ?? '04:15 Menit' }}" placeholder="04:15 Menit"
+                    <input type="text" name="video_profil_data[durasi]" value="{{ $videoData['durasi'] ?? '' }}" placeholder="04:15 Menit"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
@@ -253,6 +253,70 @@
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">URL Tautan Form SKM</label>
                     <input type="url" name="skm_data[url]" value="{{ $skmData['url'] ?? 'https://pareparekota.go.id/skm' }}"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+        </div>
+
+        @php
+            $maklumatData = \App\Models\SiteSetting::get('maklumat_pelayanan_data', []);
+            $maklumatData = is_array($maklumatData) ? $maklumatData : [];
+        @endphp
+
+        <!-- Group 6: Maklumat Pelayanan -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+                    </svg>
+                    <span>6. Maklumat Pelayanan</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Banner Maklumat Pelayanan pada halaman /layanan. Jika judul dan deskripsi dikosongkan, banner tidak ditampilkan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Kutipan Judul Maklumat</label>
+                    <input type="text" name="maklumat_pelayanan_data[judul]" value="{{ old('maklumat_pelayanan_data.judul', $maklumatData['judul'] ?? '') }}" maxlength="200"
+                           placeholder="Contoh: &quot;Melayani dengan Hati, Cepat, Tepat, dan Berintegritas&quot;"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    @error('maklumat_pelayanan_data.judul')
+                        <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Deskripsi Maklumat</label>
+                    <textarea name="maklumat_pelayanan_data[deskripsi]" rows="3" maxlength="1000"
+                              placeholder="Pernyataan kesanggupan menyelenggarakan pelayanan sesuai standar..."
+                              class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed">{{ old('maklumat_pelayanan_data.deskripsi', $maklumatData['deskripsi'] ?? '') }}</textarea>
+                    @error('maklumat_pelayanan_data.deskripsi')
+                        <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">File PDF SK Standar Pelayanan</label>
+                    @php
+                        $maklumatFile = !empty($maklumatData['file']) ? $maklumatData['file'] : null;
+                    @endphp
+                    @if($maklumatFile)
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-3 px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl">
+                            <a href="{{ asset($maklumatFile) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-400 hover:text-blue-300 break-all">
+                                {{ basename($maklumatFile) }}
+                            </a>
+                            <label class="flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" name="hapus_maklumat_file" value="1" class="w-4 h-4 rounded bg-slate-950 border-slate-800 text-rose-600 focus:ring-rose-500">
+                                <span class="text-xs text-rose-400 font-semibold">Hapus file ini</span>
+                            </label>
+                        </div>
+                    @endif
+                    <input type="file" name="maklumat_pelayanan_file" accept=".pdf,application/pdf"
+                           class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-500 file:cursor-pointer cursor-pointer border border-slate-800 rounded-xl bg-slate-950 p-1 focus:outline-none">
+                    <span class="text-[11px] text-slate-500 mt-1 block">Format PDF, maksimal 10 MB. {{ $maklumatFile ? 'Mengunggah file baru akan menggantikan file saat ini.' : '' }} Jika belum ada file, tombol "Unduh SK Standar Pelayanan" tidak ditampilkan.</span>
+                    @error('maklumat_pelayanan_file')
+                        <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
         </div>

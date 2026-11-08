@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Dashboard') — CMS DPMPTSP Kota Parepare</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo/logo-parepare.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,7 +38,15 @@
 
             <!-- Navigation Links -->
             <div class="flex-1 overflow-y-auto sidebar-scroll py-4 px-3 space-y-6">
-                <!-- Group: Utama -->
+                @php
+                    $user = Auth::user();
+                    $isSuperadmin = $user && $user->role === 'superadmin';
+                    $isPengaduan = $user && ($user->role === 'pengaduan' || $isSuperadmin);
+                    $isPerizinan = $user && ($user->role === 'perizinan' || $isSuperadmin);
+                    $isPenanamanModal = $user && ($user->role === 'penanaman_modal' || $isSuperadmin);
+                @endphp
+
+                <!-- Group: Utama (Semua Role) -->
                 <div>
                     <div class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Utama</div>
                     <nav class="space-y-1">
@@ -49,6 +57,8 @@
                             </svg>
                             <span>Dashboard</span>
                         </a>
+
+                        @if($isSuperadmin)
                         <a href="{{ route('admin.settings.index') }}"
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.settings.*') ? 'bg-blue-600 text-white font-semibold shadow-md shadow-blue-600/20' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,6 +74,9 @@
                             </svg>
                             <span>Tentang Kami</span>
                         </a>
+                        @endif
+
+                        @if($isPengaduan)
                         <a href="{{ route('admin.complaints.index') }}"
                            class="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.complaints.*') ? 'bg-blue-600 text-white font-semibold shadow-md shadow-blue-600/20' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             <div class="flex items-center gap-3">
@@ -79,10 +92,12 @@
                                 <span class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-500 text-white">{{ $pendingComplaintCount }}</span>
                             @endif
                         </a>
+                        @endif
                     </nav>
                 </div>
 
-                <!-- Group: Layanan & Perizinan -->
+                <!-- Group: Layanan & Perizinan (Superadmin & Operator Perizinan) -->
+                @if($isPerizinan)
                 <div>
                     <div class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Layanan & Perizinan</div>
                     <nav class="space-y-1">
@@ -100,6 +115,13 @@
                             </svg>
                             <span>Alur Perizinan</span>
                         </a>
+                        <a href="{{ route('admin.opds.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.opds.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                            </svg>
+                            <span>OPD</span>
+                        </a>
                         <a href="{{ route('admin.permits.index') }}"
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.permits.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -116,8 +138,10 @@
                         </a>
                     </nav>
                 </div>
+                @endif
 
-                <!-- Group: Investasi -->
+                <!-- Group: Investasi (Superadmin & Operator Penanaman Modal) -->
+                @if($isPenanamanModal)
                 <div>
                     <div class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Investasi & Kinerja</div>
                     <nav class="space-y-1">
@@ -136,6 +160,7 @@
                             </svg>
                             <span>Proyek & Peta Potensi</span>
                         </a>
+                        @if($isSuperadmin)
                         <a href="{{ route('admin.key-metrics.index') }}"
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.key-metrics.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,10 +168,13 @@
                             </svg>
                             <span>Angka Capaian</span>
                         </a>
+                        @endif
                     </nav>
                 </div>
+                @endif
 
-                <!-- Group: Informasi & Publikasi -->
+                <!-- Group: Informasi & Publikasi (Khusus Superadmin) -->
+                @if($isSuperadmin)
                 <div>
                     <div class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Publikasi & Media</div>
                     <nav class="space-y-1">
@@ -194,8 +222,10 @@
                         </a>
                     </nav>
                 </div>
+                @endif
 
-                <!-- Group: Pengguna -->
+                <!-- Group: Pengguna (Khusus Superadmin) -->
+                @if($isSuperadmin)
                 <div>
                     <div class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Sistem</div>
                     <nav class="space-y-1">
@@ -208,6 +238,7 @@
                         </a>
                     </nav>
                 </div>
+                @endif
             </div>
 
             <!-- Sidebar Footer (User Info & Portal Link) -->
@@ -233,8 +264,18 @@
                     <div class="flex items-center gap-3">
                         <div class="text-right hidden sm:block">
                             <p class="text-xs font-bold text-white">{{ Auth::user() ? Auth::user()->name : 'Admin' }}</p>
-                            <span class="inline-block px-1.5 py-0.5 text-[10px] uppercase font-bold rounded {{ Auth::user() && Auth::user()->role === 'superadmin' ? 'bg-amber-500/20 text-amber-400' : 'bg-blue-500/20 text-blue-400' }}">
-                                {{ Auth::user() ? Auth::user()->role : 'admin' }}
+                            @php
+                                $roleBadgeMap = [
+                                    'superadmin' => 'bg-amber-500/20 text-amber-400 border border-amber-500/30',
+                                    'pengaduan' => 'bg-rose-500/20 text-rose-400 border border-rose-500/30',
+                                    'perizinan' => 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
+                                    'penanaman_modal' => 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
+                                ];
+                                $userRole = Auth::user() ? Auth::user()->role : 'admin';
+                                $currentBadgeClass = $roleBadgeMap[$userRole] ?? 'bg-blue-500/20 text-blue-400';
+                            @endphp
+                            <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded {{ $currentBadgeClass }}">
+                                {{ Auth::user() ? Auth::user()->role_label : 'Admin' }}
                             </span>
                         </div>
                         <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-sm font-bold text-white">

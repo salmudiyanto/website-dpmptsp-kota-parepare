@@ -1,5 +1,5 @@
 @php
-  $alur = isset($alur) && $alur->isNotEmpty() ? $alur : (class_exists(\App\Models\PermitStep::class) ? \App\Models\PermitStep::active()->get() : config('landing.alur_perizinan'));
+  $alur = isset($alur) && is_countable($alur) && count($alur) > 0 ? $alur : (class_exists(\App\Models\PermitStep::class) ? \App\Models\PermitStep::active()->get() : config('landing.alur_perizinan'));
 @endphp
 
 <!-- SECTION 3: ALUR PERIZINAN (Stepper 5 Langkah Ringkas dengan Progressive Line) -->

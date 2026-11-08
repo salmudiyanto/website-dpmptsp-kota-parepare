@@ -1,5 +1,8 @@
 @php
-  $unduhan = isset($unduhan) && $unduhan->isNotEmpty() ? $unduhan : (class_exists(\App\Models\Download::class) ? \App\Models\Download::active()->get() : config('landing.unduhan'));
+  // Hanya data dari database; tidak ada data contoh (dummy) saat kosong.
+  $unduhan = isset($unduhan) && is_countable($unduhan)
+    ? $unduhan
+    : \App\Models\Download::active()->where('kategori', '!=', 'Regulasi Daerah')->get();
 @endphp
 
 <!-- SECTION 5: PUSAT UNDUHAN (Formulir, SOP & Standar Pelayanan) -->
@@ -27,7 +30,7 @@
     <!-- Table/List Kartu Unduhan -->
     <div data-reveal="fade-up" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
       <div class="divide-y divide-slate-100">
-        @foreach($unduhan as $index => $doc)
+        @forelse($unduhan as $index => $doc)
           <div data-reveal="fade-up" data-reveal-delay="{{ ($index % 6) * 60 }}" class="p-5 sm:p-6 hover:bg-blue-50/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             
             <div class="flex items-start sm:items-center gap-4">
@@ -73,7 +76,12 @@
             </div>
 
           </div>
-        @endforeach
+        @empty
+          <div class="py-14 px-6 text-center">
+            <p class="text-sm font-semibold text-slate-600">Belum ada data dokumen unduhan.</p>
+            <p class="mt-1 text-xs text-slate-400">Formulir, SOP, dan panduan akan ditampilkan di sini setelah tersedia.</p>
+          </div>
+        @endforelse
       </div>
     </div>
 

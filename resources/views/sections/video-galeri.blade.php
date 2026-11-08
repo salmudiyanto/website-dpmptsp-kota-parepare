@@ -1,8 +1,19 @@
 @php
-  $video = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('video_profil_data', config('landing.video_profil')) : config('landing.video_profil');
-  $galeriDb = class_exists(\App\Models\Gallery::class) ? \App\Models\Gallery::active()->get() : null;
-  $galeri = ($galeriDb && $galeriDb->isNotEmpty()) ? $galeriDb : config('landing.galeri');
+  // Hanya data dari database; video tanpa YouTube ID dan galeri kosong tidak ditampilkan
+  $video = \App\Models\SiteSetting::get('video_profil_data', []);
+  $video = array_merge(
+    ['youtube_id' => '', 'judul' => '', 'durasi' => '', 'thumbnail' => '', 'deskripsi' => ''],
+    array_filter(is_array($video) ? $video : [])
+  );
+  $adaVideo = !empty($video['youtube_id']);
+  $galeri = \App\Models\Gallery::active()->get();
+  $adaGaleri = $galeri->isNotEmpty();
+  $kolomVideo = $adaGaleri ? 'lg:col-span-5' : 'lg:col-span-12 max-w-3xl mx-auto w-full';
+  $kolomGaleri = $adaVideo ? 'lg:col-span-7' : 'lg:col-span-12';
+  $gridGaleri = $adaVideo ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4';
 @endphp
+
+@if($adaVideo || $adaGaleri)
 
 <!-- SECTION 10: VIDEO PROFIL & GALERI (Teknik Facade YouTube + Lightbox Galeri) -->
 <section id="video-galeri" class="py-16 sm:py-24 bg-slate-50 relative border-t border-slate-100">
@@ -17,20 +28,23 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 mt-12 items-start">
       
+      @if($adaVideo)
       <!-- Video Profil dengan Facade (5 Kolom pada LG) -->
-      <div data-reveal="fade-right" class="lg:col-span-5 flex flex-col justify-between h-full">
+      <div data-reveal="fade-right" class="{{ $kolomVideo }} flex flex-col justify-between h-full">
         <div class="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm p-5 sm:p-6">
           <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Video Profil Resmi</span>
           <h3 class="text-lg font-bold text-slate-900 mb-4">{{ $video['judul'] }}</h3>
           
           <!-- Facade Container -->
           <div id="videoFacadeContainer" class="relative rounded-2xl overflow-hidden aspect-video bg-slate-900 group cursor-pointer shadow-md">
-            <img 
-              src="{{ $video['thumbnail'] }}" 
-              alt="{{ $video['judul'] }}" 
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90"
-              loading="lazy"
-            />
+            @if(!empty($video['thumbnail']))
+              <img
+                src="{{ $video['thumbnail'] }}"
+                alt="{{ $video['judul'] }}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90"
+                loading="lazy"
+              />
+            @endif
             
             <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/20 transition-colors">
               <button 
@@ -53,14 +67,17 @@
         </div>
       </div>
 
+      @endif
+
+      @if($adaGaleri)
       <!-- Galeri Foto (7 Kolom pada LG) -->
-      <div data-reveal="fade-left" class="lg:col-span-7">
+      <div data-reveal="fade-left" class="{{ $kolomGaleri }}">
         <div class="flex items-center justify-between mb-4">
           <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Dokumentasi Pelayanan Terpadu</span>
           <a href="{{ url('/galeri') }}" class="text-xs font-bold text-blue-700 hover:underline">Lihat Semua Foto →</a>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
+        <div class="grid {{ $gridGaleri }} gap-3.5 sm:gap-4">
           @foreach($galeri as $idx => $foto)
             <div 
               data-reveal="zoom-in"
@@ -83,6 +100,7 @@
           @endforeach
         </div>
       </div>
+      @endif
 
     </div>
 
@@ -136,4 +154,4 @@
     }
   }
 </script>
-
+@endif

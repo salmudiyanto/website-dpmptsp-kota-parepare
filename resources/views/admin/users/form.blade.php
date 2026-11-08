@@ -36,8 +36,10 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Peran & Hak Akses (Role)</label>
                     <select name="role" required class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="editor" {{ old('role', $user->role) === 'editor' ? 'selected' : '' }}>Editor (Kelola Konten & Publikasi)</option>
-                        <option value="superadmin" {{ old('role', $user->role) === 'superadmin' ? 'selected' : '' }}>Superadmin (Akses Penuh Seluruh Sistem)</option>
+                        <option value="superadmin" {{ old('role', $user->role) === 'superadmin' ? 'selected' : '' }}>Superadmin (Akses Penuh Seluruh Sistem & Kelola Operator)</option>
+                        <option value="pengaduan" {{ old('role', $user->role) === 'pengaduan' ? 'selected' : '' }}>Operator Pengaduan (Khusus Menu Pengaduan Masyarakat)</option>
+                        <option value="perizinan" {{ old('role', $user->role) === 'perizinan' ? 'selected' : '' }}>Operator Perizinan (Aplikasi Layanan, Alur, Master Izin & Syarat, Unduhan)</option>
+                        <option value="penanaman_modal" {{ old('role', $user->role) === 'penanaman_modal' ? 'selected' : '' }}>Operator Penanaman Modal (Faktor Keunggulan, Proyek & Peta Potensi)</option>
                     </select>
                 </div>
 

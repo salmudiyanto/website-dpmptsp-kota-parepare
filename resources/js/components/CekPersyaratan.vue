@@ -62,7 +62,7 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="text-[10px] font-bold text-blue-700 bg-blue-100/60 px-2 py-0.5 rounded uppercase">
-                  {{ item.kategori }}
+                  {{ getKategori(item) }}
                 </span>
                 <span class="text-[11px] font-medium text-slate-400">
                   ⏱ {{ item.durasi }}
@@ -203,18 +203,19 @@ export default {
     categories() {
       const cats = ['Semua'];
       this.items.forEach(item => {
-        if (!cats.includes(item.kategori)) {
-          cats.push(item.kategori);
+        const kategori = this.getKategori(item);
+        if (kategori && !cats.includes(kategori)) {
+          cats.push(kategori);
         }
       });
       return cats;
     },
     filteredItems() {
       return this.items.filter(item => {
-        const matchesCat = this.selectedCategory === 'Semua' || item.kategori === this.selectedCategory;
+        const matchesCat = this.selectedCategory === 'Semua' || this.getKategori(item) === this.selectedCategory;
         const matchesQuery = this.searchQuery === '' || 
           item.nama.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-          item.kategori.toLowerCase().includes(this.searchQuery.toLowerCase());
+          this.getKategori(item).toLowerCase().includes(this.searchQuery.toLowerCase());
         return matchesCat && matchesQuery;
       });
     },
@@ -242,6 +243,10 @@ export default {
     }
   },
   methods: {
+    // Label kategori = nama dinas OPD; fallback ke kategori teks untuk data cadangan config/landing.php
+    getKategori(item) {
+      return item.nama_opd || item.kategori || '';
+    },
     selectItem(item) {
       this.selectedItem = item;
     }

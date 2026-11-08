@@ -34,9 +34,9 @@ class NewsController extends Controller
             'status' => 'required|in:draft,published',
         ]);
 
-        $validated['slug'] = $validated['slug'] ?: Str::slug($validated['judul']);
-        $validated['penulis'] = $validated['penulis'] ?: 'Humas DPMPTSP';
-        $validated['published_at'] = $validated['published_at'] ?: now();
+        $validated['slug'] = ($validated['slug'] ?? null) ?: Str::slug($validated['judul']);
+        $validated['penulis'] = ($validated['penulis'] ?? null) ?: 'Humas DPMPTSP';
+        $validated['published_at'] = ($validated['published_at'] ?? null) ?: now();
         $validated['is_featured'] = $request->has('is_featured');
 
         // If featured, optionally unfeature others

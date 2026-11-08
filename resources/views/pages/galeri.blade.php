@@ -16,6 +16,14 @@
       
       @include('sections.video-galeri')
 
+      @php
+        $dataVideo = \App\Models\SiteSetting::get('video_profil_data', []);
+        $adaVideoHalaman = is_array($dataVideo) && !empty($dataVideo['youtube_id']);
+      @endphp
+      @if($galeri->isEmpty() && !$adaVideoHalaman)
+        <p class="text-center text-slate-500 py-16">Belum ada video atau foto kegiatan.</p>
+      @endif
+
     </div>
   </div>
 

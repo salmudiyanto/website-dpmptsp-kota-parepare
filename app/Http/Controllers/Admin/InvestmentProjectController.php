@@ -40,12 +40,12 @@ class InvestmentProjectController extends Controller
             'urutan' => 'nullable|integer',
         ]);
 
-        $validated['slug'] = $validated['slug'] ?: Str::slug($validated['judul']);
-        $validated['warna_marker'] = $validated['warna_marker'] ?: '#0B57D0';
+        $validated['slug'] = ($validated['slug'] ?? null) ?: Str::slug($validated['judul']);
+        $validated['warna_marker'] = ($validated['warna_marker'] ?? null) ?: '#0B57D0';
         $validated['tampil_di_peta'] = $request->has('tampil_di_peta');
         $validated['is_featured'] = $request->has('is_featured');
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         InvestmentProject::create($validated);
 
@@ -80,7 +80,7 @@ class InvestmentProjectController extends Controller
         $validated['tampil_di_peta'] = $request->has('tampil_di_peta');
         $validated['is_featured'] = $request->has('is_featured');
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         $investment_project->update($validated);
 

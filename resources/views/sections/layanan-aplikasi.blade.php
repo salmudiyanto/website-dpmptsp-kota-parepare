@@ -1,5 +1,9 @@
 @php
-  $aplikasi = isset($aplikasi) && $aplikasi->isNotEmpty() ? $aplikasi : (class_exists(\App\Models\ServiceApp::class) ? \App\Models\ServiceApp::active()->get() : config('landing.layanan_aplikasi'));
+  // Hanya data dari database; tidak ada data contoh (dummy) saat kosong.
+  $aplikasi = isset($aplikasi) && is_countable($aplikasi) && count($aplikasi) > 0 ? $aplikasi : \App\Models\ServiceApp::active()->get();
+  $adaAplikasi = count($aplikasi) > 0;
+  // Tautan "Lihat Semua" hanya untuk beranda; halaman /layanan mengirim showMoreLink = false
+  $tampilkanLinkSemua = $showMoreLink ?? true;
 @endphp
 
 <!-- SECTION 2: LAYANAN & APLIKASI (Portal Aplikasi Resmi & Pengelola) -->
@@ -17,6 +21,7 @@
         />
       </div>
       
+      @if($adaAplikasi)
       <!-- Filter Tabs (Smooth Animated Filter) -->
       <div data-reveal="fade-left" class="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/80 shrink-0 self-start md:self-auto">
         <button type="button" onclick="filterAplikasi('all', this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-blue-700 shadow-sm">
@@ -32,11 +37,12 @@
           Pengaduan
         </button>
       </div>
+      @endif
     </div>
 
     <!-- Grid Aplikasi -->
     <div id="aplikasiGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-      @foreach($aplikasi as $item)
+      @forelse($aplikasi as $item)
         @php
           $itemImg = is_object($item) ? $item->gambar_url : (isset($item['gambar']) && strpos($item['gambar'], 'http') === 0 ? $item['gambar'] : asset($item['gambar'] ?? 'images/aplikasi/oss-rba.svg'));
         @endphp
@@ -112,9 +118,15 @@
           </div>
 
         </div>
-      @endforeach
+      @empty
+        <div class="col-span-full py-14 text-center bg-slate-50 border border-dashed border-slate-200 rounded-3xl">
+          <p class="text-sm font-semibold text-slate-600">Belum ada aplikasi layanan yang tersedia.</p>
+          <p class="mt-1 text-xs text-slate-400">Silakan kembali lagi nanti atau hubungi kami untuk informasi layanan.</p>
+        </div>
+      @endforelse
     </div>
 
+    @if($tampilkanLinkSemua && $adaAplikasi)
     <!-- More Info Link -->
     <div data-reveal="fade-up" class="mt-10 text-center">
       <a href="{{ url('/layanan') }}" class="inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:text-blue-800 hover:underline">
@@ -122,6 +134,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
       </a>
     </div>
+    @endif
 
   </div>
 </section>

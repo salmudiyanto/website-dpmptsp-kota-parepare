@@ -28,7 +28,7 @@ class FaqController extends Controller
         ]);
 
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         Faq::create($validated);
 
@@ -49,7 +49,7 @@ class FaqController extends Controller
         ]);
 
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         $faq->update($validated);
 

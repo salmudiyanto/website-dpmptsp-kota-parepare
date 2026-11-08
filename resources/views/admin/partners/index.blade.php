@@ -14,7 +14,7 @@
     </div>
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-        <table class="w-full text-left border-collapse text-sm">
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm">
             <thead>
                 <tr class="border-b border-slate-800 bg-slate-900/60 text-xs font-semibold uppercase tracking-wider text-slate-400">
                     <th class="py-3.5 px-4 w-12 text-center">Urutan</th>
@@ -29,8 +29,12 @@
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-3.5 px-4 text-center font-mono text-xs text-slate-400">{{ $p->urutan }}</td>
                         <td class="py-3.5 px-4 font-bold text-white flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 font-bold text-xs flex items-center justify-center">
-                                {{ $p->singkatan ?: substr($p->nama, 0, 2) }}
+                            <span class="w-12 h-10 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center p-1 overflow-hidden shrink-0">
+                                @if($p->logo)
+                                    <img src="{{ asset($p->logo) }}" alt="Logo {{ $p->nama }}" class="max-w-full max-h-full object-contain">
+                                @else
+                                    <span class="text-blue-400 font-bold text-xs">{{ $p->singkatan ?: substr($p->nama, 0, 2) }}</span>
+                                @endif
                             </span>
                             <div>
                                 {{ $p->nama }}
@@ -60,7 +64,7 @@
                     </tr>
                 @endforelse
             </tbody>
-        </table>
+        </table></div>
     </div>
 </div>
 @endsection

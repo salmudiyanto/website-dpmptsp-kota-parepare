@@ -11,7 +11,7 @@ class PermitType extends Model
 
     protected $fillable = [
         'slug',
-        'kategori',
+        'opd_id',
         'nama',
         'durasi',
         'biaya',
@@ -28,7 +28,21 @@ class PermitType extends Model
 
     protected $appends = [
         'syarat',
+        'nama_opd',
     ];
+
+    public function opd()
+    {
+        return $this->belongsTo(Opd::class, 'opd_id');
+    }
+
+    /**
+     * Nama dinas OPD penanggung jawab (dikirim ke halaman publik Cek Persyaratan).
+     */
+    public function getNamaOpdAttribute()
+    {
+        return $this->opd ? $this->opd->nama_dinas : null;
+    }
 
     public function getSyaratAttribute()
     {

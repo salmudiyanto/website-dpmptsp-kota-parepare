@@ -17,34 +17,38 @@
       <!-- List Unduhan Lengkap -->
       @include('sections.unduhan')
 
-      <!-- Kategori Tambahan Dokumen Regulasi -->
+      @php
+        $regulasi = isset($regulasi) && is_countable($regulasi) ? $regulasi : collect();
+      @endphp
+
+      <!-- Regulasi & Produk Hukum Daerah (dari menu Unduhan Formulir, kategori Regulasi Daerah) -->
       <div data-reveal="fade-up" class="mt-16 bg-slate-50 rounded-3xl p-8 border border-slate-200">
         <h3 class="text-xl font-bold text-slate-900 mb-6">
           Regulasi & Produk Hukum Daerah Terkait Penanaman Modal
         </h3>
 
         <div class="space-y-3">
-          <div class="p-4 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">PDF</span>
-              <div>
-                <h4 class="text-xs sm:text-sm font-bold text-slate-900">Peraturan Daerah Kota Parepare tentang Pemberian Insentif dan Kemudahan Penanaman Modal</h4>
-                <span class="text-[11px] text-slate-400">Perda No. 3 Tahun 2023 • 840 KB</span>
+          @forelse($regulasi as $reg)
+            <div class="p-4 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">{{ $reg->tipe_file ?: 'PDF' }}</span>
+                <div>
+                  <h4 class="text-xs sm:text-sm font-bold text-slate-900">{{ $reg->judul }}</h4>
+                  @php
+                    $metaReg = array_filter([$reg->nomor_regulasi, $reg->ukuran_file]);
+                  @endphp
+                  @if(count($metaReg) > 0)
+                    <span class="text-[11px] text-slate-400">{{ implode(' • ', $metaReg) }}</span>
+                  @endif
+                </div>
               </div>
+              <a href="{{ $reg->file_url }}" download class="px-4 py-2 bg-slate-100 hover:bg-blue-50 text-blue-700 rounded-xl text-xs font-bold transition shrink-0">Unduh</a>
             </div>
-            <a href="#" class="px-4 py-2 bg-slate-100 hover:bg-blue-50 text-blue-700 rounded-xl text-xs font-bold transition">Unduh</a>
-          </div>
-
-          <div class="p-4 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">PDF</span>
-              <div>
-                <h4 class="text-xs sm:text-sm font-bold text-slate-900">Peraturan Walikota Parepare tentang Pendelegasian Wewenang Pelayanan Perizinan ke DPMPTSP</h4>
-                <span class="text-[11px] text-slate-400">Perwali No. 18 Tahun 2022 • 610 KB</span>
-              </div>
+          @empty
+            <div class="py-10 text-center bg-white rounded-2xl border border-dashed border-slate-200">
+              <p class="text-sm font-semibold text-slate-600">Belum ada data regulasi.</p>
             </div>
-            <a href="#" class="px-4 py-2 bg-slate-100 hover:bg-blue-50 text-blue-700 rounded-xl text-xs font-bold transition">Unduh</a>
-          </div>
+          @endforelse
         </div>
       </div>
 

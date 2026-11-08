@@ -7,18 +7,20 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\PermitType;
 use App\Models\PermitRequirement;
+use App\Models\Opd;
 
 class PermitController extends Controller
 {
     public function index()
     {
-        $permits = PermitType::with('requirements')->orderBy('urutan', 'asc')->get();
+        $permits = PermitType::with('requirements', 'opd')->orderBy('urutan', 'asc')->get();
         return view('admin.permits.index', compact('permits'));
     }
 
     public function create()
     {
-        return view('admin.permits.form', ['permit' => new PermitType(), 'syaratText' => '']);
+        $opds = Opd::orderBy('nama_dinas', 'asc')->get();
+        return view('admin.permits.form', ['permit' => new PermitType(), 'syaratText' => '', 'opds' => $opds]);
     }
 
     public function store(Request $request)
@@ -26,7 +28,7 @@ class PermitController extends Controller
         $validated = $request->validate([
             'nama' => 'required|string|max:150',
             'slug' => 'nullable|string|max:120|unique:permit_types,slug',
-            'kategori' => 'required|string|max:50',
+            'opd_id' => 'required|exists:opds,id',
             'durasi' => 'required|string|max:50',
             'biaya' => 'required|string|max:100',
             'dasar_hukum' => 'required|string|max:255',
@@ -35,9 +37,9 @@ class PermitController extends Controller
             'syarat_list' => 'nullable|string',
         ]);
 
-        $validated['slug'] = $validated['slug'] ?: Str::slug($validated['nama']);
+        $validated['slug'] = ($validated['slug'] ?? null) ?: Str::slug($validated['nama']);
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         $permit = PermitType::create($validated);
 
@@ -63,7 +65,8 @@ class PermitController extends Controller
     public function edit(PermitType $permit)
     {
         $syaratText = $permit->requirements->pluck('nama_syarat')->implode("\n");
-        return view('admin.permits.form', compact('permit', 'syaratText'));
+        $opds = Opd::orderBy('nama_dinas', 'asc')->get();
+        return view('admin.permits.form', compact('permit', 'syaratText', 'opds'));
     }
 
     public function update(Request $request, PermitType $permit)
@@ -71,7 +74,7 @@ class PermitController extends Controller
         $validated = $request->validate([
             'nama' => 'required|string|max:150',
             'slug' => 'required|string|max:120|unique:permit_types,slug,' . $permit->id,
-            'kategori' => 'required|string|max:50',
+            'opd_id' => 'required|exists:opds,id',
             'durasi' => 'required|string|max:50',
             'biaya' => 'required|string|max:100',
             'dasar_hukum' => 'required|string|max:255',
@@ -81,7 +84,7 @@ class PermitController extends Controller
         ]);
 
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         $permit->update($validated);
 

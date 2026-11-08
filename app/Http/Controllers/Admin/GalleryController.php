@@ -30,7 +30,7 @@ class GalleryController extends Controller
         ]);
 
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         Gallery::create($validated);
 
@@ -53,7 +53,7 @@ class GalleryController extends Controller
         ]);
 
         $validated['is_active'] = $request->has('is_active');
-        $validated['urutan'] = $validated['urutan'] ?: 0;
+        $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         $gallery->update($validated);
 

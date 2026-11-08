@@ -10,6 +10,7 @@ use App\Models\ServiceApp;
 use App\Models\PermitStep;
 use App\Models\PermitType;
 use App\Models\PermitRequirement;
+use App\Models\Opd;
 use App\Models\Download;
 use App\Models\KeyMetric;
 use App\Models\InvestmentFactor;
@@ -28,7 +29,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        // 1. Superadmin Users
+        // 1. Multi-role Admin Users (Superadmin, Pengaduan, Perizinan, Penanaman Modal)
         User::firstOrCreate(
             ['email' => 'admin@pareparekota.go.id'],
             [
@@ -45,6 +46,39 @@ class DatabaseSeeder extends Seeder
                 'name' => 'adminpare',
                 'password' => Hash::make('MppLasiap#123'),
                 'role' => 'superadmin',
+                'is_active' => true,
+            ]
+        );
+
+        // Operator Pengaduan
+        User::firstOrCreate(
+            ['email' => 'pengaduan@pareparekota.go.id'],
+            [
+                'name' => 'Operator Pengaduan',
+                'password' => Hash::make('pengaduan123'),
+                'role' => 'pengaduan',
+                'is_active' => true,
+            ]
+        );
+
+        // Operator Perizinan
+        User::firstOrCreate(
+            ['email' => 'perizinan@pareparekota.go.id'],
+            [
+                'name' => 'Operator Perizinan',
+                'password' => Hash::make('perizinan123'),
+                'role' => 'perizinan',
+                'is_active' => true,
+            ]
+        );
+
+        // Operator Penanaman Modal
+        User::firstOrCreate(
+            ['email' => 'penanamanmodal@pareparekota.go.id'],
+            [
+                'name' => 'Operator Penanaman Modal',
+                'password' => Hash::make('investasi123'),
+                'role' => 'penanaman_modal',
                 'is_active' => true,
             ]
         );
@@ -265,10 +299,12 @@ class DatabaseSeeder extends Seeder
         // 5. Permit Types & Requirements
         if (isset($landing['persyaratan'])) {
             foreach ($landing['persyaratan'] as $idx => $item) {
+                $opd = Opd::firstOrCreate(['nama_dinas' => $item['kategori']]);
+
                 $permit = PermitType::updateOrCreate(
                     ['slug' => $item['id']],
                     [
-                        'kategori' => $item['kategori'],
+                        'opd_id' => $opd->id,
                         'nama' => $item['nama'],
                         'durasi' => $item['durasi'],
                         'biaya' => $item['biaya'],

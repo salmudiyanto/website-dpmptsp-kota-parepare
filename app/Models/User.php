@@ -52,4 +52,41 @@ class User extends Authenticatable
     {
         return $this->role === 'superadmin';
     }
+
+    /**
+     * Check if user has specific role or is superadmin.
+     *
+     * @param string|array $roles
+     * @return bool
+     */
+    public function hasRole($roles)
+    {
+        if ($this->role === 'superadmin') {
+            return true;
+        }
+
+        if (is_array($roles)) {
+            return in_array($this->role, $roles, true);
+        }
+
+        return $this->role === $roles;
+    }
+
+    /**
+     * Get label for user role.
+     *
+     * @return string
+     */
+    public function getRoleLabelAttribute()
+    {
+        $labels = [
+            'superadmin' => 'Superadmin',
+            'pengaduan' => 'Pengaduan',
+            'perizinan' => 'Perizinan',
+            'penanaman_modal' => 'Penanaman Modal',
+            'editor' => 'Editor',
+        ];
+
+        return $labels[$this->role] ?? ucfirst($this->role);
+    }
 }
