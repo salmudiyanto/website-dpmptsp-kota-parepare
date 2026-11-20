@@ -1,5 +1,11 @@
 <template>
   <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-9">
+    <!-- Pesan kosong saat belum ada data izin di database -->
+    <div v-if="items.length === 0" class="py-10 text-center text-sm text-slate-500">
+      Belum ada data persyaratan izin.
+    </div>
+
+    <template v-else>
     <!-- Header Filter & Search -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
       <!-- Search Input -->
@@ -179,6 +185,7 @@
       </div>
 
     </div>
+    </template>
   </div>
 </template>
 
@@ -249,7 +256,7 @@ export default {
     }
   },
   methods: {
-    // Label kategori = nama dinas OPD; fallback ke kategori teks untuk data cadangan config/landing.php
+    // Label kategori = nama dinas OPD (fallback ke field kategori jika ada)
     getKategori(item) {
       return item.nama_opd || item.kategori || '';
     },

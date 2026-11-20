@@ -1,5 +1,5 @@
 @php
-  $persyaratan = isset($persyaratan) && is_countable($persyaratan) && count($persyaratan) > 0 ? $persyaratan : (class_exists(\App\Models\PermitType::class) ? \App\Models\PermitType::active()->with('requirements', 'opd')->get() : config('landing.persyaratan'));
+  $persyaratan = isset($persyaratan) && is_countable($persyaratan) && count($persyaratan) > 0 ? $persyaratan : \App\Models\PermitType::active()->with('requirements', 'opd')->get();
 @endphp
 
 <!-- SECTION 4: CEK PERSYARATAN (Komponen Vue 2 Interaktif) -->

@@ -1,8 +1,6 @@
 @php
-  $instansiTerkait = class_exists(\App\Models\Partner::class) ? \App\Models\Partner::active()->get() : null;
-  if (!$instansiTerkait || $instansiTerkait->isEmpty()) {
-      $instansiTerkait = config('landing.instansi_terkait');
-  }
+  // Hanya data dari database (menu Mitra & Instansi)
+  $instansiTerkait = \App\Models\Partner::active()->get();
 @endphp
 
 <!-- SECTION 16: INSTANSI TERKAIT & MITRA STRATEGIS (Strip Logo Grayscale to Color) -->
@@ -14,7 +12,7 @@
     </span>
 
     <div class="flex flex-wrap items-center justify-center gap-8 sm:gap-12 lg:gap-16">
-      @foreach($instansiTerkait as $index => $mitra)
+      @forelse($instansiTerkait as $index => $mitra)
         <a 
           data-reveal="fade-up"
           data-reveal-delay="{{ $index * 70 }}"
@@ -40,7 +38,9 @@
             </span>
           </div>
         </a>
-      @endforeach
+      @empty
+        <p class="text-sm text-slate-400">Belum ada data instansi terkait.</p>
+      @endforelse
     </div>
 
   </div>

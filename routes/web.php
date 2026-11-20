@@ -65,17 +65,11 @@ Route::get('/layanan', function () {
 
 Route::get('/alur-perizinan', function () {
     $alur = PermitStep::active()->get();
-    if ($alur->isEmpty()) {
-        $alur = config('landing.alur_perizinan');
-    }
     return view('pages.alur-perizinan', compact('alur'));
 })->name('alur-perizinan');
 
 Route::get('/cek-persyaratan', function () {
     $persyaratan = PermitType::active()->with('requirements', 'opd')->get();
-    if ($persyaratan->isEmpty()) {
-        $persyaratan = config('landing.persyaratan');
-    }
     return view('pages.cek-persyaratan', compact('persyaratan'));
 })->name('cek-persyaratan');
 
@@ -132,9 +126,6 @@ Route::get('/berita/{slug}', function ($slug) {
 
 Route::get('/faq', function () {
     $faqs = Faq::active()->get();
-    if ($faqs->isEmpty()) {
-        $faqs = config('landing.faq');
-    }
     return view('pages.faq', compact('faqs'));
 })->name('faq');
 

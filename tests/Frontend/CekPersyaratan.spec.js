@@ -15,10 +15,10 @@ function pasang(items) {
 }
 
 describe('CekPersyaratan.vue', () => {
-  test('data kosong menampilkan pesan tidak ditemukan dan petunjuk memilih izin', () => {
+  test('data kosong menampilkan pesan belum ada data tanpa panel pencarian', () => {
     const w = pasang([]);
-    expect(w.text()).toContain('Tidak ditemukan izin yang cocok');
-    expect(w.text()).toContain('Pilih salah satu izin');
+    expect(w.text()).toContain('Belum ada data persyaratan izin.');
+    expect(w.find('input[type="text"]').exists()).toBe(false);
     expect(w.vm.selectedItem).toBeNull();
   });
 

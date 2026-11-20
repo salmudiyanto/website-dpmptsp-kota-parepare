@@ -1,5 +1,6 @@
 @php
-  $alur = isset($alur) && is_countable($alur) && count($alur) > 0 ? $alur : (class_exists(\App\Models\PermitStep::class) ? \App\Models\PermitStep::active()->get() : config('landing.alur_perizinan'));
+  // Hanya data dari database; saat kosong tampil pesan kosong
+  $alur = isset($alur) && is_countable($alur) && count($alur) > 0 ? $alur : \App\Models\PermitStep::active()->get();
 @endphp
 
 <!-- SECTION 3: ALUR PERIZINAN (Stepper 5 Langkah Ringkas dengan Progressive Line) -->
@@ -17,12 +18,14 @@
     <div class="relative mt-12">
       
       <!-- Garis Penghubung Desktop Progresif (Hanya muncul di lg:grid) -->
+      @if(count($alur) > 0)
       <div class="hidden lg:block absolute top-1/4 left-12 right-12 h-1.5 bg-slate-200/90 rounded-full -z-0 transform -translate-y-1/2 overflow-hidden">
         <div class="stepper-line-fill h-full bg-gradient-to-r from-[#0B57D0] via-indigo-600 to-emerald-500 w-full rounded-full"></div>
       </div>
+      @endif
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-7 relative z-10">
-        @foreach($alur as $index => $step)
+        @forelse($alur as $index => $step)
           <div 
             data-reveal="fade-up" 
             data-reveal-delay="{{ $index * 110 }}"
@@ -55,7 +58,11 @@
               <span>Langkah {{ $index + 1 }} dari {{ count($alur) }}</span>
             </div>
           </div>
-        @endforeach
+        @empty
+          <div class="col-span-full py-14 text-center bg-white border border-dashed border-slate-200 rounded-3xl">
+            <p class="text-sm font-semibold text-slate-600">Belum ada data alur perizinan.</p>
+          </div>
+        @endforelse
       </div>
 
     </div>
