@@ -28,7 +28,7 @@ class FaqTest extends CrudAdminTestCase
 
     protected function role()
     {
-        return 'superadmin';
+        return 'editor';
     }
 
     protected function punyaIsActive()

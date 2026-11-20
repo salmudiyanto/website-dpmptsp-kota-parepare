@@ -237,6 +237,17 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     });
 
     // ==========================================
+    // MENU ROLE: EDITOR & SUPERADMIN (Konten: Pengumuman, Berita, Galeri, FAQ)
+    // ==========================================
+    Route::middleware(['role:editor'])->group(function () {
+        Route::resource('announcements', AnnouncementController::class)->except(['show']);
+        Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
+        Route::resource('news', NewsController::class)->except(['show']);
+        Route::resource('galleries', GalleryController::class)->except(['show']);
+        Route::resource('faqs', FaqController::class)->except(['show']);
+    });
+
+    // ==========================================
     // MENU KHUSUS: SUPERADMIN
     // ==========================================
     Route::middleware(['role:superadmin'])->group(function () {
@@ -251,12 +262,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         // Indikator Capaian
         Route::resource('key-metrics', KeyMetricController::class)->except(['show']);
 
-        // Media, Berita, Galeri, Pengumuman, FAQ & Mitra
-        Route::resource('announcements', AnnouncementController::class)->except(['show']);
-        Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
-        Route::resource('news', NewsController::class)->except(['show']);
-        Route::resource('galleries', GalleryController::class)->except(['show']);
-        Route::resource('faqs', FaqController::class)->except(['show']);
+        // Mitra & Langganan Warta
         Route::resource('partners', PartnerController::class)->except(['show']);
         Route::get('/subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
         Route::delete('/subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
