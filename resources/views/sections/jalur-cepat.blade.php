@@ -1,6 +1,18 @@
 @php
   $jalurIzin = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('jalur_cepat_perizinan', config('landing.jalur_cepat.perizinan')) : config('landing.jalur_cepat.perizinan');
   $jalurInvestasi = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('jalur_cepat_investasi', config('landing.jalur_cepat.investasi')) : config('landing.jalur_cepat.investasi');
+
+  // Tautan WhatsApp selalu memakai nomor dari Settings admin; tautan WA disembunyikan jika nomor kosong
+  foreach (['jalurIzin', 'jalurInvestasi'] as $nama) {
+      $tautan = [];
+      foreach (${$nama}['tautan_cepat'] as $link) {
+          $link['url'] = \App\Models\SiteSetting::resolveWhatsappUrl($link['url']);
+          if ($link['url']) {
+              $tautan[] = $link;
+          }
+      }
+      ${$nama}['tautan_cepat'] = $tautan;
+  }
 @endphp
 
 <!-- SECTION 1: JALUR CEPAT (Memisahkan Audiens Pemohon Izin & Investor, Menyatu Mulus dari Hero) -->

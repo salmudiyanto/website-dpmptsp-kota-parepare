@@ -97,15 +97,18 @@
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
             
-            <a 
-              href="https://wa.me/6281234567890?text=Halo%20DPMPTSP%20Parepare,%20saya%20tertarik%20proyek%20{{ urlencode($proyek['judul']) }}" 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            @php $waMinat = \App\Models\SiteSetting::whatsappLink('Halo DPMPTSP Parepare, saya tertarik proyek ' . $proyek['judul']); @endphp
+            @if($waMinat)
+            <a
+              href="{{ $waMinat }}"
+              target="_blank"
+              rel="noopener noreferrer"
               class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition text-xs font-semibold"
               title="Konsultasi Proyek"
             >
               Minat
             </a>
+            @endif
           </div>
 
         </div>

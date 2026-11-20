@@ -7,7 +7,6 @@
           if (isset($settings['instansi_telepon'])) $instansi['telepon'] = $settings['instansi_telepon'];
           if (isset($settings['instansi_email'])) $instansi['email'] = $settings['instansi_email'];
           if (isset($settings['instansi_whatsapp'])) $instansi['whatsapp'] = $settings['instansi_whatsapp'];
-          if (isset($settings['instansi_whatsapp_url'])) $instansi['whatsapp_url'] = $settings['instansi_whatsapp_url'];
           if (isset($settings['instansi_jam_layanan']) && is_array($settings['instansi_jam_layanan'])) $instansi['jam_layanan'] = $settings['instansi_jam_layanan'];
       }
   }

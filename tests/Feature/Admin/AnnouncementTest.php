@@ -13,7 +13,7 @@ class AnnouncementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->loginSebagai('superadmin');
+        $this->loginSebagai('editor');
     }
 
     private function dataGambar(array $ubah = [])

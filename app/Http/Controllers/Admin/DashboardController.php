@@ -29,9 +29,8 @@ class DashboardController extends Controller
 
         $recentNews = NewsArticle::orderBy('created_at', 'desc')->take(5)->get();
         $topDownloads = Download::orderBy('unduh_count', 'desc')->take(5)->get();
-        $latestSubscribers = NewsletterSubscriber::orderBy('created_at', 'desc')->take(5)->get();
 
-        return view('admin.dashboard', compact('stats', 'recentNews', 'topDownloads', 'latestSubscribers'));
+        return view('admin.dashboard', compact('stats', 'recentNews', 'topDownloads'));
     }
 }
 

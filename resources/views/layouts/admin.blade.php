@@ -44,6 +44,7 @@
                     $isPengaduan = $user && ($user->role === 'pengaduan' || $isSuperadmin);
                     $isPerizinan = $user && ($user->role === 'perizinan' || $isSuperadmin);
                     $isPenanamanModal = $user && ($user->role === 'penanaman_modal' || $isSuperadmin);
+                    $isEditor = $user && ($user->role === 'editor' || $isSuperadmin);
                 @endphp
 
                 <!-- Group: Utama (Semua Role) -->
@@ -173,8 +174,8 @@
                 </div>
                 @endif
 
-                <!-- Group: Informasi & Publikasi (Khusus Superadmin) -->
-                @if($isSuperadmin)
+                <!-- Group: Informasi & Publikasi (Superadmin & Editor) -->
+                @if($isEditor)
                 <div>
                     <div class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Publikasi & Media</div>
                     <nav class="space-y-1">
@@ -206,6 +207,7 @@
                             </svg>
                             <span>Tanya Jawab FAQ</span>
                         </a>
+                        @if($isSuperadmin)
                         <a href="{{ route('admin.partners.index') }}"
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.partners.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -220,6 +222,7 @@
                             </svg>
                             <span>Langganan Warta</span>
                         </a>
+                        @endif
                     </nav>
                 </div>
                 @endif
@@ -270,6 +273,7 @@
                                     'pengaduan' => 'bg-rose-500/20 text-rose-400 border border-rose-500/30',
                                     'perizinan' => 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
                                     'penanaman_modal' => 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
+                                    'editor' => 'bg-violet-500/20 text-violet-400 border border-violet-500/30',
                                 ];
                                 $userRole = Auth::user() ? Auth::user()->role : 'admin';
                                 $currentBadgeClass = $roleBadgeMap[$userRole] ?? 'bg-blue-500/20 text-blue-400';

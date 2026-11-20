@@ -65,17 +65,11 @@ Route::get('/layanan', function () {
 
 Route::get('/alur-perizinan', function () {
     $alur = PermitStep::active()->get();
-    if ($alur->isEmpty()) {
-        $alur = config('landing.alur_perizinan');
-    }
     return view('pages.alur-perizinan', compact('alur'));
 })->name('alur-perizinan');
 
 Route::get('/cek-persyaratan', function () {
     $persyaratan = PermitType::active()->with('requirements', 'opd')->get();
-    if ($persyaratan->isEmpty()) {
-        $persyaratan = config('landing.persyaratan');
-    }
     return view('pages.cek-persyaratan', compact('persyaratan'));
 })->name('cek-persyaratan');
 
@@ -132,9 +126,6 @@ Route::get('/berita/{slug}', function ($slug) {
 
 Route::get('/faq', function () {
     $faqs = Faq::active()->get();
-    if ($faqs->isEmpty()) {
-        $faqs = config('landing.faq');
-    }
     return view('pages.faq', compact('faqs'));
 })->name('faq');
 
@@ -237,6 +228,17 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     });
 
     // ==========================================
+    // MENU ROLE: EDITOR & SUPERADMIN (Konten: Pengumuman, Berita, Galeri, FAQ)
+    // ==========================================
+    Route::middleware(['role:editor'])->group(function () {
+        Route::resource('announcements', AnnouncementController::class)->except(['show']);
+        Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
+        Route::resource('news', NewsController::class)->except(['show']);
+        Route::resource('galleries', GalleryController::class)->except(['show']);
+        Route::resource('faqs', FaqController::class)->except(['show']);
+    });
+
+    // ==========================================
     // MENU KHUSUS: SUPERADMIN
     // ==========================================
     Route::middleware(['role:superadmin'])->group(function () {
@@ -251,12 +253,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         // Indikator Capaian
         Route::resource('key-metrics', KeyMetricController::class)->except(['show']);
 
-        // Media, Berita, Galeri, Pengumuman, FAQ & Mitra
-        Route::resource('announcements', AnnouncementController::class)->except(['show']);
-        Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
-        Route::resource('news', NewsController::class)->except(['show']);
-        Route::resource('galleries', GalleryController::class)->except(['show']);
-        Route::resource('faqs', FaqController::class)->except(['show']);
+        // Mitra & Langganan Warta
         Route::resource('partners', PartnerController::class)->except(['show']);
         Route::get('/subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
         Route::delete('/subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');

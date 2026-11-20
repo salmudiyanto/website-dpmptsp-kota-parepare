@@ -73,9 +73,11 @@
 
   <!-- FLOATING QUICK-ACTION & BACK-TO-TOP INDICATOR -->
   <div id="floatingActionGroup" class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5 opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
-    <!-- Quick WhatsApp Helpdesk Pill -->
-    <a 
-      href="{{ config('landing.instansi.whatsapp_url', 'https://wa.me/6281234567890') }}" 
+    <!-- Quick WhatsApp Helpdesk Pill (tampil hanya jika nomor WA sudah diisi di Settings admin) -->
+    @php $waHelpdesk = \App\Models\SiteSetting::whatsappLink('Halo Admin DPMPTSP Kota Parepare, saya ingin konsultasi layanan perizinan'); @endphp
+    @if($waHelpdesk)
+    <a
+      href="{{ $waHelpdesk }}"
       target="_blank" 
       rel="noopener noreferrer"
       aria-label="Konsultasi WhatsApp"
@@ -86,6 +88,7 @@
       </svg>
       <span class="hidden sm:inline text-xs font-bold pr-1">Helpdesk WA</span>
     </a>
+    @endif
 
     <!-- Back-to-Top Button with SVG Progress Ring -->
     <a 

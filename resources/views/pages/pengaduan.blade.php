@@ -265,11 +265,12 @@
                 Untuk pertanyaan teknis perizinan berusaha atau panduan aplikasi, Anda dapat chat langsung dengan petugas loket informasi MPP Parepare.
               </p>
               @php
-                $waNumber = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('instansi_whatsapp', '081234567890') : '081234567890';
-                $waUrl = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('instansi_whatsapp_url', 'https://wa.me/6281234567890') : 'https://wa.me/6281234567890';
+                $waNumber = \App\Models\SiteSetting::get('instansi_whatsapp');
+                $waUrl = \App\Models\SiteSetting::whatsappLink();
               @endphp
-              <a 
-                href="{{ $waUrl }}" 
+              @if($waUrl)
+              <a
+                href="{{ $waUrl }}"
                 target="_blank" 
                 rel="noopener noreferrer" 
                 class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline"
@@ -277,6 +278,7 @@
                 <span>Chat Petugas Hotline ({{ $waNumber }})</span>
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </a>
+              @endif
             </div>
 
           </div>

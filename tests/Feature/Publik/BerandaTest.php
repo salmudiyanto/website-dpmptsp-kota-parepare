@@ -23,6 +23,35 @@ class BerandaTest extends TestCase
         $response->assertSee('Belum ada data dokumen unduhan.');
     }
 
+    public function test_beranda_kosong_tidak_memakai_data_contoh_dari_config()
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('Belum ada data alur perizinan.')
+            ->assertSee('Belum ada pertanyaan yang tersedia.')
+            ->assertSee('Belum ada data capaian kinerja.')
+            ->assertSee('Belum ada data instansi terkait.')
+            ->assertDontSee(config('landing.alur_perizinan.0.judul'))
+            ->assertDontSee(config('landing.persyaratan.0.nama'))
+            ->assertDontSee(config('landing.faq.0.pertanyaan'))
+            ->assertDontSee(config('landing.angka_kunci.items.0.label'));
+    }
+
+    public function test_beranda_menampilkan_data_database_untuk_section_yang_dulu_punya_contoh()
+    {
+        \App\Models\PermitStep::factory()->create(['judul' => 'LangkahBerandaXyz']);
+        \App\Models\Faq::factory()->create(['pertanyaan' => 'FaqBerandaXyz']);
+        \App\Models\KeyMetric::factory()->create(['label' => 'MetrikBerandaXyz']);
+        \App\Models\Partner::factory()->create(['nama' => 'MitraBerandaXyz']);
+
+        $this->get('/')->assertOk()
+            ->assertSee('LangkahBerandaXyz')
+            ->assertSee('FaqBerandaXyz')
+            ->assertSee('MetrikBerandaXyz')
+            ->assertSee('MitraBerandaXyz')
+            ->assertDontSee('Belum ada data alur perizinan.')
+            ->assertDontSee('Belum ada data capaian kinerja.');
+    }
+
     public function test_beranda_menampilkan_aplikasi_aktif_saja()
     {
         ServiceApp::factory()->create(['nama' => 'AplikasiAktifXyz']);

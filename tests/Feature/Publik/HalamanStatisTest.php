@@ -24,9 +24,11 @@ class HalamanStatisTest extends TestCase
         $this->get('/tentang-kami')->assertOk();
     }
 
-    public function test_alur_perizinan_kosong_memakai_fallback_config()
+    public function test_alur_perizinan_kosong_menampilkan_pesan_tanpa_data_contoh()
     {
-        $this->get('/alur-perizinan')->assertOk()->assertDontSee('Undefined');
+        $this->get('/alur-perizinan')->assertOk()
+            ->assertSee('Belum ada data alur perizinan.')
+            ->assertDontSee(config('landing.alur_perizinan.0.judul'));
     }
 
     public function test_alur_perizinan_menampilkan_data_aktif_saja()
@@ -37,9 +39,10 @@ class HalamanStatisTest extends TestCase
         $this->get('/alur-perizinan')->assertSee('LangkahAktifXyz')->assertDontSee('LangkahMatiXyz');
     }
 
-    public function test_cek_persyaratan_kosong_memakai_fallback_config()
+    public function test_cek_persyaratan_kosong_tidak_memakai_data_contoh()
     {
-        $this->get('/cek-persyaratan')->assertOk()->assertDontSee('Undefined');
+        $this->get('/cek-persyaratan')->assertOk()
+            ->assertDontSee(config('landing.persyaratan.0.nama'));
     }
 
     public function test_cek_persyaratan_menampilkan_izin_aktif_dengan_nama_opd()
@@ -55,9 +58,11 @@ class HalamanStatisTest extends TestCase
             ->assertDontSee('IzinMatiXyz');
     }
 
-    public function test_faq_kosong_memakai_fallback_config()
+    public function test_faq_kosong_menampilkan_pesan_tanpa_data_contoh()
     {
-        $this->get('/faq')->assertOk();
+        $this->get('/faq')->assertOk()
+            ->assertSee('Belum ada pertanyaan yang tersedia.')
+            ->assertDontSee(config('landing.faq.0.pertanyaan'));
     }
 
     public function test_faq_menampilkan_aktif_saja()
