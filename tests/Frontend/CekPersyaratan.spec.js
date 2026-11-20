@@ -22,6 +22,18 @@ describe('CekPersyaratan.vue', () => {
     expect(w.vm.selectedItem).toBeNull();
   });
 
+  test('tautan WhatsApp memakai prop waUrl', () => {
+    const w = mount(CekPersyaratan, { propsData: { items: buatItems(), waUrl: 'https://wa.me/628111?text=Halo' } });
+    const tautan = w.findAll('a').filter(a => a.attributes('href') === 'https://wa.me/628111?text=Halo');
+    expect(tautan).toHaveLength(1);
+  });
+
+  test('tautan WhatsApp disembunyikan jika waUrl kosong', () => {
+    const w = pasang(buatItems());
+    expect(w.html()).not.toContain('wa.me');
+    expect(w.text()).not.toContain('Tanya Petugas via WA');
+  });
+
   test('data berisi menampilkan semua izin dan memilih izin pertama otomatis', () => {
     const w = pasang(buatItems());
     expect(w.text()).toContain('Izin Praktik Dokter');

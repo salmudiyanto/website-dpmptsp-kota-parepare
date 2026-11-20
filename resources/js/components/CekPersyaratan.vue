@@ -159,9 +159,10 @@
                 <span>Akses Berkas / Formulir Terkait</span>
               </a>
 
-              <a 
-                href="https://wa.me/6281234567890?text=Halo%20Admin%20DPMPTSP,%20saya%20ingin%20tanya%20syarat%20izin" 
-                target="_blank" 
+              <a
+                v-if="waUrl"
+                :href="waUrl"
+                target="_blank"
                 rel="noopener noreferrer" 
                 class="text-xs font-semibold text-slate-600 hover:text-blue-700 transition"
               >
@@ -189,6 +190,11 @@ export default {
       type: Array,
       required: true,
       default: () => []
+    },
+    // Tautan WhatsApp helpdesk (dari Settings admin). Kosong = tautan disembunyikan.
+    waUrl: {
+      type: String,
+      default: ''
     }
   },
   data() {

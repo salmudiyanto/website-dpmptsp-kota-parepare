@@ -72,15 +72,18 @@
             </div>
 
             <div class="mt-8 space-y-3">
-              <a 
-                href="https://wa.me/6281234567890?text=Halo%20Tim%20Promosi%20DPMPTSP,%20saya%20tertarik%20diskusi%20tentang%20proyek%20{{ urlencode($proyek['judul']) }}" 
-                target="_blank" 
-                rel="noopener noreferrer" 
+              @php $waProyek = \App\Models\SiteSetting::whatsappLink('Halo Tim Promosi DPMPTSP, saya tertarik diskusi tentang proyek ' . $proyek['judul']); @endphp
+              @if($waProyek)
+              <a
+                href="{{ $waProyek }}"
+                target="_blank"
+                rel="noopener noreferrer"
                 class="btn-sheen w-full inline-flex items-center justify-center gap-2 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-bold text-sm py-3.5 rounded-xl shadow transition"
               >
                 <span>Konsultasi Proyek (WA)</span>
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </a>
+              @endif
 
               <a 
                 href="#" 

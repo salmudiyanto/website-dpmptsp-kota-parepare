@@ -66,14 +66,9 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Nomor WhatsApp Pelayanan</label>
-                    <input type="text" name="instansi_whatsapp" value="{{ optional($settings->get('instansi_whatsapp'))->value }}"
+                    <input type="text" name="instansi_whatsapp" value="{{ optional($settings->get('instansi_whatsapp'))->value }}" placeholder="Contoh: 0812xxxxxxxx"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">URL WhatsApp Konsultasi</label>
-                    <input type="text" name="instansi_whatsapp_url" value="{{ optional($settings->get('instansi_whatsapp_url'))->value }}"
-                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="mt-1.5 text-[11px] text-slate-500">Dipakai untuk semua tombol/tautan WhatsApp di portal. Jika dikosongkan, tombol WhatsApp tidak ditampilkan.</p>
                 </div>
             </div>
         </div>

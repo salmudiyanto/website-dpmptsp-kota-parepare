@@ -6,6 +6,9 @@
       if ($pData && is_array($pData)) { $aduan['pengaduan'] = $pData; }
       if ($kData && is_array($kData)) { $aduan['konsultasi'] = $kData; }
   }
+  // Nomor WA selalu dari Settings admin; tombol disembunyikan jika belum diisi
+  $waKonsultasi = \App\Models\SiteSetting::resolveWhatsappUrl($aduan['konsultasi']['url'] ?? null);
+  $waNomorTampil = \App\Models\SiteSetting::get('instansi_whatsapp');
 @endphp
 
 <!-- SECTION 13: PENGADUAN & KONSULTASI (SP4N-LAPOR! & WhatsApp Resmi) -->
@@ -78,17 +81,19 @@
           </p>
         </div>
 
+        @if($waKonsultasi)
         <div class="mt-8 pt-4">
-          <a 
-            href="{{ $aduan['konsultasi']['url'] }}" 
-            target="_blank" 
-            rel="noopener noreferrer" 
+          <a
+            href="{{ $waKonsultasi }}"
+            target="_blank"
+            rel="noopener noreferrer"
             class="btn-sheen inline-flex items-center justify-center gap-2.5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-6 py-3.5 rounded-xl shadow-md transition"
           >
-            <span>{{ $aduan['konsultasi']['cta'] }} ({{ $aduan['konsultasi']['nomor'] }})</span>
+            <span>{{ $aduan['konsultasi']['cta'] }}@if($waNomorTampil) ({{ $waNomorTampil }})@endif</span>
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           </a>
         </div>
+        @endif
       </div>
 
     </div>

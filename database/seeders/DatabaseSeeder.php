@@ -97,7 +97,6 @@ class DatabaseSeeder extends Seeder
                 ['group' => 'general', 'key' => 'instansi_alamat', 'value' => $instansi['alamat'], 'type' => 'textarea', 'label' => 'Alamat Kantor'],
                 ['group' => 'general', 'key' => 'instansi_telepon', 'value' => $instansi['telepon'], 'type' => 'text', 'label' => 'Nomor Telepon'],
                 ['group' => 'general', 'key' => 'instansi_whatsapp', 'value' => $instansi['whatsapp'], 'type' => 'text', 'label' => 'Nomor WhatsApp'],
-                ['group' => 'general', 'key' => 'instansi_whatsapp_url', 'value' => $instansi['whatsapp_url'], 'type' => 'text', 'label' => 'Tautan WhatsApp'],
                 ['group' => 'general', 'key' => 'instansi_email', 'value' => $instansi['email'], 'type' => 'text', 'label' => 'Email Resmi'],
                 ['group' => 'general', 'key' => 'instansi_jam_layanan', 'value' => json_encode($instansi['jam_layanan']), 'type' => 'json', 'label' => 'Jam Layanan Operasional'],
                 ['group' => 'general', 'key' => 'instansi_koordinat', 'value' => json_encode($instansi['koordinat']), 'type' => 'json', 'label' => 'Koordinat Peta Kantor'],

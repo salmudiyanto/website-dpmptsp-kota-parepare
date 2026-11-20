@@ -15,7 +15,10 @@
 
     <!-- Vue Component Mounting Container -->
     <div data-reveal="fade-up" data-reveal-delay="100" class="mt-10">
-      <cek-persyaratan :items="{{ json_encode($persyaratan) }}"></cek-persyaratan>
+      <cek-persyaratan
+        :items="{{ json_encode($persyaratan) }}"
+        wa-url="{{ \App\Models\SiteSetting::whatsappLink('Halo Admin DPMPTSP, saya ingin tanya syarat izin') }}"
+      ></cek-persyaratan>
     </div>
 
   </div>

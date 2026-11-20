@@ -50,12 +50,15 @@
       </nav>
 
       <!-- Quick Action Right (Hidden on mobile) -->
+      @php $waHelpdesk = \App\Models\SiteSetting::whatsappLink(); @endphp
+      @if($waHelpdesk)
       <div class="hidden xl:flex items-center gap-3 shrink-0">
-        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-full border border-emerald-200 transition">
+        <a href="{{ $waHelpdesk }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-full border border-emerald-200 transition">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span>Helpdesk WhatsApp</span>
         </a>
       </div>
+      @endif
 
     </div>
   </div>
