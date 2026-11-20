@@ -18,5 +18,5 @@ Test ditulis mengikuti perilaku kode saat ini:
 - **Berita/Mitra:** gambar sampul/logo berupa **teks path**, bukan upload. Yang diuji: validasi field teks.
 - **Login dengan username:** dicari lewat kolom `name` dahulu, lalu awalan email `@pareparekota.go.id`. Keduanya diuji.
 - **`CekPersyaratan.vue`:** tidak ada aksi "klik lagi untuk menutup" dan tidak memakai axios (data dari props). Yang diuji: pencarian, filter OPD, pemilihan izin, centang, progres.
-- **Dashboard** tidak menampilkan daftar pelanggan buletin (data `$latestSubscribers` dikirim tetapi tidak dipakai).
+- **Dashboard** tidak menampilkan daftar pelanggan buletin. Sudah diperbaiki: `$latestSubscribers` tidak lagi dikirim ke view (angka `total_subscribers` tetap dikirim, tetapi belum ditampilkan).
 - **Folder `tests/Feature/Publik`** (bukan `Public`), karena `Public` kata terlarang untuk namespace di PHP 7.

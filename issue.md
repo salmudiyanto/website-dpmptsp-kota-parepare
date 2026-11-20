@@ -1,21 +1,21 @@
-# Rencana Perbaikan Temuan Test (tests/TEMUAN.md)
+﻿# Rencana Perbaikan: Role Editor, Nomor WhatsApp, Data Contoh, dan Dashboard
 
-> Dokumen ini adalah rencana tingkat tinggi untuk memperbaiki 5 temuan di `tests/TEMUAN.md`.
-> Rencana test yang sudah selesai dipindahkan ke `tests/RENCANA-TEST.md`.
+> Dokumen ini adalah rencana tingkat tinggi. Rencana sebelumnya (perbaikan temuan test) sudah selesai dan tersimpan di riwayat git (commit `7f3d86a`).
 
 ## 1. Tujuan
 
-- Memperbaiki 5 bug/kekurangan yang ditemukan saat menulis test.
-- Menghapus data contoh (dummy) berita dan peta potensi yang masih tampil di portal publik.
-- Mengaktifkan kembali test yang saat ini di-*skip* karena temuan tersebut, dan memastikan semua test lolos.
+1. Role `editor` bisa memakai menu konten di admin.
+2. Semua tautan WhatsApp di portal publik memakai nomor dari menu Settings admin, bukan nomor contoh `6281234567890`.
+3. Portal publik tidak lagi menampilkan data contoh (dummy) dari `config/landing.php` saat database kosong.
+4. Dashboard admin tidak lagi mengirim data `$latestSubscribers` yang tidak dipakai.
 
 ## 2. Aturan Wajib
 
 1. **Kompatibel PHP 7.3** (lihat `rule.md`): tanpa arrow function `fn()`, tanpa typed property, tanpa `match`, tanpa named argument, tanpa operator `?->`. Operator `??` boleh dipakai.
-2. **Jangan mengubah struktur database** (tanpa migration baru, tanpa mengubah kolom).
-3. **Ikuti gaya tampilan yang sudah ada** (Tailwind, warna, font, dan tombol sesuai `rule.md`). Komponen kartu berita di beranda boleh dijadikan acuan.
-4. **Setiap perbaikan harus disertai test.** Untuk test yang sedang di-*skip*, hapus `markTestSkipped(...)`-nya lalu pastikan lolos.
-5. Kerjakan **satu temuan per commit** agar mudah ditinjau.
+2. **Jangan mengubah struktur database** (tanpa migration baru). Role `editor` sudah ada di kolom `users.role`.
+3. **Ikuti gaya tampilan yang sudah ada** (Tailwind, warna, font, dan tombol sesuai `rule.md`).
+4. **Setiap perubahan harus disertai test.** Perbarui test lama yang ikut terpengaruh.
+5. Kerjakan **satu bagian per commit** (bagian 4, 5, 6, dan 7) agar mudah ditinjau.
 6. Jika menemukan hal di luar rencana ini, catat di `tests/TEMUAN.md`, jangan langsung diperbaiki.
 
 ## 3. Cara Menjalankan Test
@@ -28,168 +28,120 @@ docker compose run --rm test
 docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -v "$PWD":/app -w /app node:18 npm test
 ```
 
-Kondisi awal sebelum perbaikan: PHPUnit 477 lolos, 5 skip. Jest 21 lolos, 1 skip.
-
-Setelah mengubah file `.vue` atau `.js` di `resources/js`, build ulang aset (`npm run production`) agar `public/js/app.js` ikut terbarui.
+Setelah mengubah file `.vue` atau `.js` di `resources/js`, build ulang aset dengan `npm run production`.
 
 ---
 
-## 4. Temuan #1: Paginasi Halaman Arsip `/berita`
+## 4. Role Editor Mendapat Akses Menu Konten
 
-**Masalah:** route `/berita` sudah mengirim `$articles` (9 per halaman), tetapi view `pages/berita.blade.php` hanya meng-include section beranda (1 unggulan + 3 terbaru). Berita lama tidak bisa diakses dari daftar.
+**Masalah:** role `editor` ada di database, form pengguna, dan label role, tetapi tidak punya grup rute. Akun editor hanya bisa membuka dashboard.
 
-**Keputusan:** halaman arsip menampilkan **grid kartu, 9 berita per halaman, urut terbaru, dengan paginasi**. Section berita di beranda **tidak diubah**.
+**Keputusan:** editor boleh mengelola **Berita, Galeri, Pengumuman, dan FAQ**. Menu lain (Settings, Tentang Kami, Indikator, Mitra, Subscriber, Pengguna, dan menu role lain) tetap tertutup bagi editor. Superadmin tetap bisa membuka semuanya.
 
 **Langkah:**
-1. Di `resources/views/pages/berita.blade.php`, ganti `@include('sections.berita')` dengan grid kartu yang meng-*loop* `$articles`.
-   - Setiap kartu berisi gambar sampul, kategori, judul, tanggal terbit, ringkasan singkat, dan tautan ke `/berita/{slug}`.
-   - Semua berita terbit tampil di grid, termasuk berita unggulan.
-   - Grid responsif: 1 kolom di HP, 2 kolom di tablet, 3 kolom di desktop.
-2. Tambahkan tombol paginasi di bawah grid (`$articles->links()`). Pastikan tampilannya sesuai Tailwind; jika perlu, pakai view paginasi Tailwind bawaan Laravel.
-3. Pastikan urutan data dari route adalah **terbaru dahulu** (`published_at` menurun). Jika scope `published()` belum mengurutkan, tambahkan pengurutan di route.
-4. Jika tidak ada berita, tampilkan pesan kosong, misalnya "Belum ada berita yang diterbitkan."
+1. Di `routes/web.php`, pindahkan rute Berita, Galeri, Pengumuman (termasuk rute `toggle`), dan FAQ dari grup `role:superadmin` ke grup baru `role:editor`. Middleware `role` sudah otomatis meloloskan superadmin.
+2. Di sidebar `resources/views/layouts/admin.blade.php`, tambahkan penanda untuk editor seperti penanda role lain (`$isPerizinan`, dll.), lalu tampilkan keempat menu tersebut untuk editor.
+3. Pastikan warna badge role editor di sidebar tidak jatuh ke warna bawaan. Jika belum ada, tambahkan ke daftar warna badge.
 
 **Test:**
-- Aktifkan kembali `Publik/BeritaTest::test_paginasi_9_per_halaman`.
-- Tambahkan skenario:
-  - Halaman 2 menampilkan berita ke-10 dan seterusnya.
-  - Berita draft / belum terbit tidak tampil.
-  - Urutan terbaru di atas.
-  - Pesan kosong tampil saat tidak ada berita.
+- Editor bisa membuka keempat menu konten.
+- Editor ditolak (redirect ke dashboard) saat membuka menu yang bukan haknya, misalnya Settings, Pengguna, Mitra, dan salah satu menu perizinan.
+- Superadmin tetap bisa membuka keempat menu.
+- Periksa `tests/Feature/Auth/AksesAdminTest.php` dan test menu terkait. Sesuaikan test yang sebelumnya menganggap menu ini khusus superadmin.
 
 ---
 
-## 5. Hapus Berita Contoh di `/berita` dan Detail Berita
+## 5. Nomor WhatsApp Diambil dari Settings Admin
 
-**Masalah:** jika database kosong, `/berita` dan `/berita/{slug}` memakai berita contoh dari `config('landing.berita')`.
+**Masalah:** nomor contoh `6281234567890` ditulis langsung di beberapa tempat, padahal menu Settings admin sudah punya isian **Nomor WhatsApp Pelayanan** (`instansi_whatsapp`) dan **URL WhatsApp Konsultasi** (`instansi_whatsapp_url`).
 
-**Keputusan:** berita contoh **tidak dipakai lagi** di halaman arsip dan halaman detail.
+Lokasi yang diketahui (cari ulang `6281234567890` dan `081234567890` untuk memastikan tidak ada yang terlewat):
+- `resources/views/layouts/app.blade.php` (tombol Helpdesk WA melayang)
+- `resources/views/pages/tentang-kami.blade.php`
+- `resources/views/pages/investasi.blade.php`
+- `resources/views/pages/investasi-detail.blade.php`
+- `resources/views/sections/peluang-investasi.blade.php`
+- `resources/views/pages/pengaduan.blade.php` (nilai cadangan)
+- `resources/js/components/CekPersyaratan.vue`
+
+**Keputusan:** sumber nomor yang sah hanya isian di menu Settings. Nomor asli diisi oleh admin lewat menu tersebut.
 
 **Langkah:**
-1. Halaman arsip `/berita`: cukup selesaikan Temuan #1. Halaman ini tidak lagi memakai config, jadi saat database kosong yang tampil adalah pesan kosong.
-2. Route `/berita/{slug}` di `routes/web.php`: hapus blok yang mencari slug di `config('landing.berita')`. Jika artikel tidak ditemukan di database, langsung `abort(404)`.
-3. Pertimbangkan juga agar berita **draft** tidak bisa dibuka lewat slug oleh publik (cukup pakai scope `published()`).
-4. Periksa apakah view `pages/berita-detail.blade.php` punya kode khusus untuk data berbentuk array (dari config). Jika ada, sederhanakan agar hanya menangani model `NewsArticle`.
-5. **Jangan hapus** `config('landing.berita')` dulu, karena section berita di beranda masih memakainya (lihat bagian 10, Di Luar Cakupan).
+1. Buat **satu tempat** untuk mengambil nomor WA, misalnya method kecil di model `SiteSetting`. Method ini mengembalikan nomor dalam format internasional (`62xxx`) dan menghasilkan tautan `wa.me` (dengan atau tanpa teks pesan).
+2. Ganti semua nomor yang ditulis langsung dengan method tersebut. Teks pesan bawaan di tiap tautan tetap dipertahankan.
+3. `CekPersyaratan.vue` tidak bisa membaca Settings secara langsung. Kirim nomor/tautan WA lewat prop dari Blade, seperti data `items` saat ini.
+4. Jika nomor di Settings kosong, **sembunyikan** tombol/tautan WA. Jangan tampilkan nomor contoh.
+5. Hapus nomor contoh dari nilai cadangan (`config('landing.instansi.whatsapp_url', ...)` dan sejenisnya).
+6. Build ulang aset.
 
-**Test** (di `Publik/BeritaTest`):
-- Slug berita contoh dari config sekarang menghasilkan 404.
-- Slug berita draft menghasilkan 404.
-- Slug berita terbit tampil dan `views_count` bertambah 1 (test lama, pastikan tetap lolos).
+**Test:**
+- Halaman publik memuat nomor yang diisi di Settings, dan nomor `6281234567890` tidak muncul lagi.
+- Nomor berawalan `0` diubah menjadi `62` pada tautan.
+- Nomor kosong di Settings: tombol WA tidak tampil dan halaman tetap terbuka tanpa error.
+- Jest: `CekPersyaratan.vue` memakai tautan WA dari prop dan menyembunyikan tautan jika prop kosong.
 
 ---
 
-## 6. Temuan #2: Error 500 Saat Field Opsional Tidak Dikirim
+## 6. Hapus Data Contoh dari Config saat Database Kosong
 
-**Masalah:** controller admin membaca field opsional langsung, misalnya `$validated['slug']`. Jika field tidak ada di request, terjadi `Undefined index` (HTTP 500).
+**Masalah:** saat database kosong, beberapa bagian portal masih menampilkan data contoh dari `config/landing.php`:
 
-**Langkah umum:**
-- Setiap field yang aturannya `nullable` / `sometimes` (tidak `required`) dibaca dengan nilai bawaan: `$validated['x'] ?? <nilai bawaan>`.
-- Untuk checkbox (`is_active`, `is_featured`, `tampil_di_peta`, `is_highlight_full`), gunakan `$request->boolean('x')` atau `$request->has('x')`, sama seperti perilaku form saat ini.
-- Nilai bawaan harus **sama dengan perilaku form saat ini**. Contoh: slug kosong dibuat dari judul/nama dengan `Str::slug()`, `urutan` kosong menjadi 0, dan `published_at` kosong menjadi waktu sekarang. Lihat dulu logika yang sudah ada di masing-masing controller.
-
-**Controller yang perlu diperiksa** (method `store` dan `update`):
-
-| Controller | Field yang dibaca langsung |
+| Lokasi | Data contoh yang dipakai |
 | :-- | :-- |
-| NewsController | slug, penulis, published_at, is_featured |
-| InvestmentProjectController | slug, urutan, warna_marker, is_featured, tampil_di_peta |
-| PermitController | slug, urutan |
-| ServiceAppController | urutan, gambar |
-| PermitStepController | urutan |
-| GalleryController | urutan |
-| KeyMetricController | urutan |
-| FaqController | urutan |
-| PartnerController | singkatan, urutan |
-| InvestmentFactorController | badges, urutan, is_highlight_full |
-| DownloadController | tipe_file, ukuran_file, file_path, unduh_count (lihat juga Temuan #3) |
-| UserController | password (pastikan saat update, password kosong berarti tidak diubah) |
+| Route `/alur-perizinan` | `landing.alur_perizinan` |
+| Route `/cek-persyaratan` | `landing.persyaratan` |
+| Route `/faq` | `landing.faq` |
+| Section `angka-kunci` (beranda) | `landing.angka_kunci.items` |
+| Section `instansi-terkait` (beranda) | `landing.instansi_terkait` |
 
-Field yang `required` di validasi (misalnya `judul`, `nama`) tidak perlu diubah.
-
-**Test:**
-- Aktifkan kembali `Admin/PermitTest::test_slug_dan_urutan_boleh_tidak_dikirim_tanpa_error`.
-- Tambahkan **satu skenario umum** di `tests/Feature/Admin/CrudAdminTestCase.php`, misalnya "simpan hanya dengan field wajib tidak error". Skenario ini mengirim data yang hanya berisi field wajib, lalu memastikan hasilnya redirect sukses dan data tersimpan. Dengan begitu skenario ini otomatis berlaku untuk semua menu turunan.
-- Untuk controller yang tidak memakai `CrudAdminTestCase` (Download, ServiceApp, User), tambahkan skenario serupa di test masing-masing.
-
----
-
-## 7. Temuan #3: Ubah Dokumen Unduhan dengan Field Kosong
-
-**Masalah:** `DownloadController::update()` tidak memberi nilai bawaan untuk `tipe_file`, `ukuran_file`, dan `file_path` seperti di `store()`. Jika dikosongkan, terjadi error database "Column cannot be null".
+**Keputusan:** data hanya diambil dari database. Jika kosong, **section tetap tampil** dengan judulnya dan **pesan kosong yang sopan**, misalnya "Belum ada data alur perizinan." Ini berlaku di beranda dan di halaman tersendiri.
 
 **Langkah:**
-1. Samakan perilaku `update()` dengan `store()`. Kalau perlu, buat satu method privat bersama agar logikanya tidak ditulis dua kali.
-2. Aturan saat update:
-   - Jika ada **file baru diunggah**, `file_path`, `tipe_file`, dan `ukuran_file` diambil dari file baru.
-   - Jika **tidak ada file baru** dan field dikosongkan, **pertahankan nilai lama** dari database. Jangan menyimpan null.
-3. Pastikan `unduh_count` tidak ter-reset menjadi 0 saat dokumen diubah, kecuali admin memang mengisinya.
-
-**Test** (di `Admin/DownloadTest`):
-- Aktifkan kembali `test_ubah_dengan_tipe_ukuran_path_kosong_tidak_error`. Pastikan nilai lama tetap tersimpan.
-- Ubah dokumen dengan file baru: path, tipe, dan ukuran ikut berubah.
-- Ubah dokumen tanpa mengirim `unduh_count`: jumlah unduhan tetap.
-
----
-
-## 8. Temuan #4: `PetaPotensi.vue` Tidak Melewati Titik Tanpa Koordinat
-
-**Masalah:** jika ada titik tanpa `lat` / `lng`, Leaflet melempar error dan peta gagal tampil.
-
-**Langkah:**
-1. Di `resources/js/components/PetaPotensi.vue`, saring titik sebelum membuat marker. Hanya titik dengan `lat` dan `lng` berupa angka valid yang digambar; sisanya dilewati tanpa error.
-2. Penyaringan sebaiknya dilakukan di satu tempat, misalnya computed `validPoints`. Gunakan computed ini juga untuk filter sektor dan jumlah titik per sektor, agar angka di tombol filter sesuai dengan titik yang tampil.
-3. Build ulang aset.
+1. Di route-route pada tabel, hapus blok "jika kosong, pakai config".
+2. Di section terkait, hapus fallback ke config dan tambahkan tampilan pesan kosong. Judul dan teks pengantar section yang memang berasal dari config (bukan data contoh) boleh tetap dipakai.
+3. `CekPersyaratan.vue` harus menampilkan pesan kosong jika `items` kosong, bukan panel yang rusak. Komentar tentang "data cadangan config" di komponen ini juga diperbarui.
+4. **Jangan hapus key di `config/landing.php`** sebelum memeriksa `database/seeders/DatabaseSeeder.php`. Seeder memakai config tersebut untuk mengisi data awal. Hapus key hanya jika benar-benar tidak dipakai di mana pun.
+5. Titik kantor di Peta Potensi (`landing.peta_potensi.kantor`) **tetap dipertahankan**. Ini bukan data contoh.
 
 **Test:**
-- Aktifkan kembali test yang di-*skip* di `tests/Frontend/PetaPotensi.spec.js`.
-- Tambahkan skenario: data campuran (valid + tanpa koordinat + koordinat berupa teks kosong) hanya menggambar titik yang valid, dan jumlah per sektor sesuai.
+- Database kosong: `/alur-perizinan`, `/cek-persyaratan`, `/faq`, dan beranda terbuka tanpa error, menampilkan pesan kosong, dan tidak memuat teks data contoh dari config.
+- Database berisi data: data dari database tampil seperti biasa.
+- Jest: `CekPersyaratan.vue` dengan `items` kosong menampilkan pesan kosong.
+- Perbarui test lama yang selama ini mengharapkan data contoh muncul.
 
 ---
 
-## 9. Temuan #5: Titik Contoh di Peta Potensi
+## 7. Dashboard Tidak Lagi Mengirim `$latestSubscribers`
 
-**Masalah:** jika database kosong, section Peta Potensi (beranda dan `/investasi`) menampilkan 4 titik contoh dari `config('landing.peta_potensi')`: 3 proyek dummy dan 1 Kantor DPMPTSP/MPP.
-
-**Keputusan:**
-- **3 proyek dummy dihapus.**
-- **Titik Kantor DPMPTSP / MPP dipertahankan dan selalu tampil**, baik saat database kosong maupun berisi proyek.
+**Masalah:** `DashboardController` mengambil 5 pelanggan buletin terbaru dan mengirimnya ke view, tetapi view tidak menampilkannya. Ini query yang terbuang.
 
 **Langkah:**
-1. Di `config/landing.php` bagian `peta_potensi.titik`, hapus 3 proyek dummy dan sisakan hanya titik Kantor DPMPTSP/MPP. Tujuannya agar koordinatnya bisa diubah di satu tempat. Nama key boleh diganti agar jelas, misalnya `kantor`.
-2. Di `resources/views/sections/peta-potensi.blade.php`, ubah logikanya:
-   - Daftar titik = titik kantor + proyek dari database (`InvestmentProject::forMap()`).
-   - Jangan lagi "mengganti" daftar titik hanya jika database berisi data.
-3. Pastikan format titik kantor **sama dengan format titik dari database** (field yang dipakai komponen Vue: `nama`, `sektor`, `lat`, `lng`, `nilai`, `warna`). Bandingkan dengan isi JSON `/api/peta-potensi`. Jika nama field berbeda, sesuaikan titik kantor.
-4. **Tidak perlu mengubah** `/api/peta-potensi`. Endpoint ini tetap mengembalikan proyek dari database saja.
+1. Di `app/Http/Controllers/Admin/DashboardController.php`, hapus query `$latestSubscribers` dan hapus variabel itu dari data yang dikirim ke view.
+2. Statistik `total_subscribers` **tetap dipertahankan**.
+3. Perbarui catatan terkait di `tests/TEMUAN.md` (bagian "Perbedaan antara rencana dan kode").
 
-**Test:**
-- Buat `tests/Feature/Publik/PetaPotensiTest.php` (atau tambahkan ke `BerandaTest` dan `InvestasiTest`):
-  - Database kosong: halaman beranda dan `/investasi` hanya memuat titik kantor, dan nama 3 proyek dummy **tidak muncul**.
-  - Database berisi proyek: titik kantor **dan** proyek dari database muncul.
-  - Proyek nonaktif / `tampil_di_peta` = 0 / tanpa koordinat tidak muncul.
-- Perbarui baris Temuan #5 di `tests/TEMUAN.md`.
+> Catatan: `total_subscribers` juga belum ditampilkan di view dashboard (hanya dikirim). Itu dibiarkan apa adanya.
+
+**Test:** dashboard tetap terbuka untuk semua role, juga saat sudah ada data pelanggan buletin.
 
 ---
 
-## 10. Di Luar Cakupan
+## 8. Di Luar Cakupan
 
-Bagian berikut **tidak** dikerjakan dalam rencana ini. Jika ingin dikerjakan, buat issue terpisah:
-- Section berita di **beranda** masih memakai berita contoh dari config saat database kosong.
-- Fallback config lain yang masih ada: alur perizinan, cek persyaratan, FAQ, dan galeri.
-- Dashboard admin mengirim `$latestSubscribers` tetapi tidak menampilkannya.
+- Data contoh di halaman **Tentang Kami** (`config/about.php`). Isinya dianggap konten resmi, bukan data contoh.
+- Pengaturan konten statis lain di `config/landing.php` (judul section, teks pengantar, informasi instansi).
+- File `db_dpmptsp_parepare.sql` yang dirujuk `docker-compose.yml` tetapi tidak ada di repo.
 
 ---
 
-## 11. Kriteria Selesai
+## 9. Kriteria Selesai
 
-- [x] Temuan #1: `/berita` menampilkan grid 9 berita per halaman dengan paginasi; section beranda tidak berubah.
-- [x] Berita contoh dari config tidak lagi dipakai di `/berita` dan `/berita/{slug}` (slug contoh → 404).
-- [x] Temuan #2: tidak ada lagi error 500 saat field opsional tidak dikirim di semua controller pada tabel bagian 6.
-- [x] Temuan #3: ubah dokumen unduhan dengan field kosong mempertahankan nilai lama, tanpa error.
-- [x] Temuan #4: `PetaPotensi.vue` melewati titik tanpa koordinat; aset sudah di-build ulang.
-- [x] Temuan #5: peta hanya menampilkan titik Kantor DPMPTSP + proyek dari database.
-- [x] Semua test yang tadinya di-*skip* karena temuan sudah aktif kembali dan lolos.
-- [x] PHPUnit dan Jest lolos 100%. Skip yang tersisa hanya yang memang tidak berlaku, seperti "menu tanpa is_active".
-- [x] `tests/TEMUAN.md` diperbarui: setiap temuan diberi status **Sudah diperbaiki** beserta referensi commit.
+- [x] Editor bisa mengelola Berita, Galeri, Pengumuman, dan FAQ, dan ditolak di menu lain.
+- [x] Nomor `6281234567890` / `081234567890` tidak ada lagi di kode tampilan. Semua tautan WA memakai Settings.
+- [x] Tombol WA tersembunyi jika nomor di Settings kosong.
+- [x] Tidak ada data contoh dari config yang tampil saat database kosong. Pesan kosong tampil sebagai gantinya.
+- [ ] Seeder tetap berjalan normal (`php artisan migrate:fresh --seed`).
+- [x] `$latestSubscribers` tidak lagi dikirim ke dashboard.
+- [ ] PHPUnit dan Jest lolos 100%.
+- [x] Aset sudah di-build ulang dengan `npm run production`.
 - [x] Kode tetap kompatibel PHP 7.3.
