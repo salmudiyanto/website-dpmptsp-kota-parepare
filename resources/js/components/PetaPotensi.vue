@@ -65,6 +65,11 @@ export default {
     zoom: {
       type: Number,
       default: 13
+    },
+    // Diisi dari Blade (url('/investasi')) supaya tetap benar bila aplikasi berada di subfolder
+    investasiUrl: {
+      type: String,
+      default: '/investasi'
     }
   },
   data() {
@@ -164,7 +169,7 @@ export default {
             <span style="color: #059669; font-weight: 700; display: block; margin-bottom: 6px;">
               Est. Nilai: ${point.nilai}
             </span>
-            <a href="/investasi" style="color: #0B57D0; font-weight: 700; text-decoration: underline; font-size: 11px;">
+            <a href="${this.investasiUrl}" style="color: #0B57D0; font-weight: 700; text-decoration: underline; font-size: 11px;">
               Lihat Katalog &rarr;
             </a>
           </div>

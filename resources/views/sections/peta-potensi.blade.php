@@ -35,6 +35,7 @@
         :points="{{ json_encode($titik) }}"
         :center="{{ json_encode($peta['center']) }}"
         :zoom="{{ $peta['zoom'] }}"
+        investasi-url="{{ url('/investasi') }}"
       ></peta-potensi>
     </div>
 
