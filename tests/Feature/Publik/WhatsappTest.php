@@ -65,7 +65,7 @@ class WhatsappTest extends TestCase
         $this->isiNomor('0811000111');
         $proyek = InvestmentProject::factory()->unggulan()->create(['judul' => 'ProyekWaXyz', 'slug' => 'proyek-wa-xyz']);
 
-        foreach (['/', '/investasi', '/tentang-kami', '/pengaduan', '/investasi/' . $proyek->slug] as $url) {
+        foreach (['/home', '/investasi', '/tentang-kami', '/pengaduan', '/investasi/' . $proyek->slug] as $url) {
             $this->get($url)->assertOk()
                 ->assertSee('https://wa.me/62811000111', false)
                 ->assertDontSee('6281234567890');
@@ -88,7 +88,7 @@ class WhatsappTest extends TestCase
         $proyek = InvestmentProject::factory()->unggulan()->create(['judul' => 'ProyekWaXyz', 'slug' => 'proyek-wa-xyz']);
         ServiceApp::factory()->create(['nama' => 'HelpdeskWaXyz', 'url' => 'https://wa.me/?text=Halo']);
 
-        foreach (['/', '/investasi', '/layanan', '/tentang-kami', '/pengaduan', '/cek-persyaratan', '/investasi/' . $proyek->slug] as $url) {
+        foreach (['/home', '/investasi', '/layanan', '/tentang-kami', '/pengaduan', '/cek-persyaratan', '/investasi/' . $proyek->slug] as $url) {
             $this->get($url)->assertOk()
                 ->assertDontSee('wa.me')
                 ->assertDontSee('6281234567890')

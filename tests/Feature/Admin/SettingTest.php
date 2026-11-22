@@ -187,7 +187,7 @@ class SettingTest extends TestCase
         $this->assertSame(['lat' => -4.1234, 'lng' => 119.5678], SiteSetting::koordinatKantor());
         $this->assertSame('JalurSimpanXyz', SiteSetting::getArray('jalur_cepat_perizinan')['judul']);
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('https://instagram.com/simpanXyz', false)
             ->assertSee('DeskripsiSimpanXyz')
             ->assertSee('PeriodeSimpanXyz')

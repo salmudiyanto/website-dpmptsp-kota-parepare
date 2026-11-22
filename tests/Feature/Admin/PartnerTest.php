@@ -102,7 +102,7 @@ class PartnerTest extends CrudAdminTestCase
         Partner::factory()->create(['nama' => 'MitraLogoXyz', 'logo' => 'uploads/partners/x.png']);
         Partner::factory()->create(['nama' => 'QqTanpaLogo', 'logo' => null]);
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('uploads/partners/x.png', false)
             ->assertSee('QqTanpaLogo', false);
     }
