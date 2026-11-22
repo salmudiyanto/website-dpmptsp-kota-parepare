@@ -49,9 +49,13 @@ use App\Http\Controllers\ComplaintController;
 // 1. PUBLIC PORTAL ROUTES (SSR & Eloquent)
 // ==========================================
 
-Route::get('/', function () {
+Route::get('/home', function () {
     return view('welcome');
 })->name('home');
+
+Route::get('/', function () {
+    return view('portal.home');
+})->name('portal');
 
 Route::get('/tentang-kami', function () {
     $about = SiteSetting::getAboutData();
@@ -67,6 +71,8 @@ Route::get('/alur-perizinan', function () {
     $alur = PermitStep::active()->get();
     return view('pages.alur-perizinan', compact('alur'));
 })->name('alur-perizinan');
+
+Route::get('/lacak-perizinan', [\App\Http\Controllers\LacakPerizinanController::class, 'index'])->name('lacak-perizinan');
 
 Route::get('/cek-persyaratan', function () {
     $persyaratan = PermitType::active()->with('requirements', 'opd')->get();

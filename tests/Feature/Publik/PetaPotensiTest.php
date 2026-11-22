@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class PetaPotensiTest extends TestCase
 {
-    private $halaman = ['/', '/investasi'];
+    private $halaman = ['/home', '/investasi'];
 
     private function namaDummy()
     {
@@ -78,7 +78,7 @@ class PetaPotensiTest extends TestCase
         InvestmentProject::factory()->tanpaKoordinat()->create(['judul' => 'ProyekTanpaKoordXyz', 'tampil_di_peta' => true, 'is_active' => true]);
 
         // Beranda tidak memuat daftar proyek lain selain peta, sehingga cocok untuk diuji
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertDontSee('ProyekNonaktifXyz', false)
             ->assertDontSee('ProyekTersembunyiXyz', false)
             ->assertDontSee('ProyekTanpaKoordXyz', false);

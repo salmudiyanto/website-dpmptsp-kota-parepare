@@ -71,7 +71,7 @@ class DataStatisTest extends TestCase
 
     public function test_database_kosong_tidak_menampilkan_teks_statis_lama()
     {
-        foreach (['/', '/tentang-kami', '/alur-perizinan', '/cek-persyaratan', '/pengaduan', '/investasi', '/layanan'] as $url) {
+        foreach (['/home', '/tentang-kami', '/alur-perizinan', '/cek-persyaratan', '/pengaduan', '/investasi', '/layanan'] as $url) {
             $respons = $this->get($url)->assertOk();
             foreach ($this->teksStatisLama() as $teks) {
                 $respons->assertDontSee($teks, false);
@@ -160,7 +160,7 @@ class DataStatisTest extends TestCase
         $this->setting('hero_subheadline', 'SubheadlineXyz');
         PermitType::factory()->create(['nama' => 'IzinPopulerXyz']);
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('BadgeHeroXyz')
             ->assertSee('Baris Satu Xyz')
             ->assertSee('Baris Akhir Xyz')
@@ -172,7 +172,7 @@ class DataStatisTest extends TestCase
     {
         $this->setting('hero_headline', 'Kemudahan Berusaha & Investasi Terpadu di Kota Parepare');
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('Kemudahan Berusaha &amp; Investasi Terpadu di Kota Parepare', false)
             ->assertDontSee('Mendorong Investasi,<br>', false);
     }
@@ -180,13 +180,13 @@ class DataStatisTest extends TestCase
     public function test_skm_kategori_dihitung_dari_nilai_ikm()
     {
         $this->setting('skm_data', ['judul' => 'SkmJudulXyz', 'nilai_ikm' => '55.10']);
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('SkmJudulXyz')
             ->assertSee('Tidak Baik (Kategori D)')
             ->assertDontSee('Sangat Baik (Kategori A)');
 
         $this->setting('skm_data', ['judul' => 'SkmJudulXyz', 'nilai_ikm' => '80']);
-        $this->get('/')->assertOk()->assertSee('Baik (Kategori B)');
+        $this->get('/home')->assertOk()->assertSee('Baik (Kategori B)');
     }
 
     public function test_kategori_ikm_sesuai_rentang_permenpan()
@@ -212,7 +212,7 @@ class DataStatisTest extends TestCase
         $this->setting('pengaduan_data', ['judul' => 'KartuAduanXyz', 'url' => 'https://aduan.example.go.id', 'cta' => 'CtaAduanXyz']);
         $this->setting('konsultasi_data', ['judul' => 'KartuKonsultasiXyz', 'pesan' => 'Halo Uji']);
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('JalurIzinXyz')
             ->assertSee('TautanSatuXyz')
             ->assertDontSee('#kosong', false)
@@ -225,7 +225,7 @@ class DataStatisTest extends TestCase
 
     public function test_section_jalur_cepat_pengaduan_dan_skm_disembunyikan_saat_kosong()
     {
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertDontSee('id="jalur-cepat"', false)
             ->assertDontSee('id="pengaduan-konsultasi"', false)
             ->assertDontSee('id="skm"', false);
@@ -301,7 +301,7 @@ class DataStatisTest extends TestCase
         $this->setting('angka_kunci_periode', 'PeriodeXyz');
         PermitStep::factory()->count(3)->create();
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('PeriodeXyz')
             ->assertSee('Panduan 3 langkah');
     }

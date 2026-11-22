@@ -34,7 +34,7 @@ class UrlTanpaPublicTest extends TestCase
 
     public function test_header_beranda_memuat_penanda_beranda_dan_halaman_lain_tidak()
     {
-        $this->get('/')->assertOk()->assertSee('data-beranda="1"', false);
+        $this->get('/home')->assertOk()->assertSee('data-beranda="1"', false);
         $this->get('/tentang-kami')->assertOk()->assertSee('data-beranda="0"', false);
     }
 }

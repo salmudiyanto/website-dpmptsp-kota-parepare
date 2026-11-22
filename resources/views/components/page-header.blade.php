@@ -13,7 +13,7 @@
     <!-- Breadcrumb -->
     @if(count($breadcrumb) > 0)
       <nav class="hero-stagger flex items-center gap-2 text-xs font-semibold text-slate-500 mb-4" style="--stagger-delay: 80ms;" aria-label="Breadcrumb">
-        <a href="{{ url('/') }}" class="hover:text-blue-700 transition">Beranda</a>
+        <a href="{{ route('home') }}" class="hover:text-blue-700 transition">Beranda</a>
         @foreach($breadcrumb as $label => $url)
           <span>/</span>
           @if($url)

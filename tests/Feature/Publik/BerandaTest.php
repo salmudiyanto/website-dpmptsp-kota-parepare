@@ -13,7 +13,7 @@ class BerandaTest extends TestCase
 {
     public function test_beranda_terbuka_saat_database_kosong_tanpa_error_dan_tanpa_dummy()
     {
-        $response = $this->get('/');
+        $response = $this->get('/home');
         $response->assertOk();
         $response->assertDontSee('Undefined');
         $response->assertDontSee('&amp;amp;', false);
@@ -25,7 +25,7 @@ class BerandaTest extends TestCase
 
     public function test_beranda_kosong_tidak_memakai_data_contoh_dari_config()
     {
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('Belum ada data alur perizinan.')
             ->assertSee('Belum ada pertanyaan yang tersedia.')
             ->assertSee('Belum ada data capaian kinerja.')
@@ -43,7 +43,7 @@ class BerandaTest extends TestCase
         \App\Models\KeyMetric::factory()->create(['label' => 'MetrikBerandaXyz']);
         \App\Models\Partner::factory()->create(['nama' => 'MitraBerandaXyz']);
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('LangkahBerandaXyz')
             ->assertSee('FaqBerandaXyz')
             ->assertSee('MetrikBerandaXyz')
@@ -57,7 +57,7 @@ class BerandaTest extends TestCase
         ServiceApp::factory()->create(['nama' => 'AplikasiAktifXyz']);
         ServiceApp::factory()->nonaktif()->create(['nama' => 'AplikasiMatiXyz']);
 
-        $this->get('/')->assertSee('AplikasiAktifXyz')->assertDontSee('AplikasiMatiXyz');
+        $this->get('/home')->assertSee('AplikasiAktifXyz')->assertDontSee('AplikasiMatiXyz');
     }
 
     public function test_beranda_hanya_menampilkan_peluang_unggulan_dan_aktif()
@@ -66,7 +66,7 @@ class BerandaTest extends TestCase
         InvestmentProject::factory()->create(['judul' => 'ProyekBiasaXyz', 'slug' => 'biasa-xyz', 'tampil_di_peta' => false]);
         InvestmentProject::factory()->unggulan()->nonaktif()->create(['judul' => 'ProyekMatiXyz', 'slug' => 'mati-xyz', 'tampil_di_peta' => false]);
 
-        $this->get('/')
+        $this->get('/home')
             ->assertSee('ProyekUnggulanXyz')
             ->assertDontSee('ProyekBiasaXyz')
             ->assertDontSee('ProyekMatiXyz');
@@ -77,7 +77,7 @@ class BerandaTest extends TestCase
         InvestmentFactor::factory()->create(['judul' => 'FaktorAktifXyz']);
         InvestmentFactor::factory()->nonaktif()->create(['judul' => 'FaktorMatiXyz']);
 
-        $this->get('/')
+        $this->get('/home')
             ->assertSee('FaktorAktifXyz')
             ->assertDontSee('FaktorMatiXyz')
             ->assertDontSee('Belum ada data faktor keunggulan.');
@@ -88,25 +88,25 @@ class BerandaTest extends TestCase
         Announcement::factory()->create(['judul' => 'PengumumanAktifXyz']);
         Announcement::factory()->nonaktif()->create(['judul' => 'PengumumanMatiXyz']);
 
-        $this->get('/')->assertSee('PengumumanAktifXyz')->assertDontSee('PengumumanMatiXyz');
+        $this->get('/home')->assertSee('PengumumanAktifXyz')->assertDontSee('PengumumanMatiXyz');
     }
 
     public function test_kunjungan_tercatat()
     {
         $this->assertSame(0, VisitorLog::count());
-        $this->get('/', ['User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0 Safari/537.36'])->assertOk();
+        $this->get('/home', ['User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0 Safari/537.36'])->assertOk();
         $this->assertGreaterThanOrEqual(1, VisitorLog::count());
     }
 
     public function test_badge_ampersand_tidak_tampil_sebagai_entity_ganda()
     {
         $this->get('/investasi')->assertDontSee('&amp;amp;', false);
-        $this->get('/')->assertDontSee('&amp;amp;', false);
+        $this->get('/home')->assertDontSee('&amp;amp;', false);
     }
 
     public function test_section_berita_disembunyikan_jika_tidak_ada_berita()
     {
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertDontSee('id="berita"', false)
             ->assertDontSee(config('landing.berita.featured.judul'));
     }
@@ -116,7 +116,7 @@ class BerandaTest extends TestCase
         \App\Models\NewsArticle::factory()->create(['judul' => 'BeritaTerbitBerandaXyz']);
         \App\Models\NewsArticle::factory()->draft()->create(['judul' => 'BeritaDraftBerandaXyz']);
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('id="berita"', false)
             ->assertSee('BeritaTerbitBerandaXyz')
             ->assertDontSee('BeritaDraftBerandaXyz')
@@ -125,7 +125,7 @@ class BerandaTest extends TestCase
 
     public function test_section_video_galeri_disembunyikan_jika_kosong()
     {
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertDontSee('id="video-galeri"', false)
             ->assertDontSee(config('landing.video_profil.judul'))
             ->assertDontSee(config('landing.galeri.0.judul'));
@@ -138,7 +138,7 @@ class BerandaTest extends TestCase
             'value' => json_encode(['youtube_id' => 'abc123XYZ', 'judul' => 'VideoUjiXyz']),
         ]);
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('id="video-galeri"', false)
             ->assertSee('VideoUjiXyz')
             ->assertDontSee('Dokumentasi Pelayanan Terpadu');
@@ -148,7 +148,7 @@ class BerandaTest extends TestCase
     {
         \App\Models\Gallery::factory()->create(['judul' => 'FotoUjiBerandaXyz']);
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('FotoUjiBerandaXyz')
             ->assertDontSee('Video Profil Resmi')
             ->assertDontSee(config('landing.galeri.0.judul'));
@@ -163,7 +163,7 @@ class BerandaTest extends TestCase
         \App\Models\Gallery::factory()->create(['judul' => 'FotoAktifBerandaXyz']);
         \App\Models\Gallery::factory()->nonaktif()->create(['judul' => 'FotoMatiBerandaXyz']);
 
-        $this->get('/')->assertOk()
+        $this->get('/home')->assertOk()
             ->assertSee('VideoUjiXyz')
             ->assertSee('FotoAktifBerandaXyz')
             ->assertDontSee('FotoMatiBerandaXyz');
