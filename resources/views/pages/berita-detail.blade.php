@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $artikel['judul'] . ' - DPMPTSP Parepare')
-@section('meta_description', $artikel['ringkasan'] ?? substr($artikel['judul'], 0, 150))
+@section('meta_description', !empty($artikel['ringkasan']) ? $artikel['ringkasan'] : substr($artikel['judul'], 0, 150))
 
 @section('content')
 
@@ -18,32 +18,35 @@
         <span class="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full uppercase tracking-wider text-xs">
           {{ $artikel['kategori'] }}
         </span>
+        @if($artikel['tanggal'])
         <span>•</span>
         <span>{{ $artikel['tanggal'] }}</span>
+        @endif
+        @if(!empty($artikel['penulis']))
         <span>•</span>
-        <span>Humas DPMPTSP</span>
+        <span>{{ $artikel['penulis'] }}</span>
+        @endif
       </div>
 
+      @if(!empty($artikel['gambar']))
       <!-- Featured Image -->
       <div class="rounded-3xl overflow-hidden mb-8 border border-slate-200 shadow-md">
-        <img 
-          src="{{ $artikel['gambar'] }}" 
-          alt="{{ $artikel['judul'] }}" 
+        <img
+          src="{{ $artikel['gambar'] }}"
+          alt="{{ $artikel['judul'] }}"
           class="w-full h-80 sm:h-96 object-cover"
         />
       </div>
+      @endif
 
-      <!-- Article Body -->
-      <div class="prose prose-slate max-w-none text-sm sm:text-base text-slate-700 leading-relaxed space-y-4">
+      <!-- Article Body: ringkasan + isi berita dari menu Berita admin -->
+      <div class="prose prose-slate max-w-none text-sm sm:text-base text-slate-700 leading-relaxed space-y-4 berita-konten">
+        @if(!empty($artikel['ringkasan']))
         <p class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
-          {{ $artikel['ringkasan'] ?? 'Pemerintah Kota Parepare melalui Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu terus berkomitmen menghadirkan transformasi pelayanan publik yang inovatif dan terjangkau.' }}
+          {{ $artikel['ringkasan'] }}
         </p>
-        <p>
-          Pelayanan terpadu satu pintu di Mall Pelayanan Publik (MPP) Kota Parepare mengedepankan integrasi sistem digital melalui OSS Berbasis Risiko (OSS RBA) dan La-SIAP Online untuk mempermudah penerbitan izin berusaha serta izin non-berusaha. Hal ini dilakukan guna mendukung akselerasi pertumbuhan ekonomi masyarakat.
-        </p>
-        <p>
-          Kepala dinas menyampaikan bahwa sinergi lintas perangkat daerah, instansi vertikal, dan kementerian menjadi kunci utama terwujudnya iklim investasi yang kondusif di Parepare, kota niaga di pesisir Selat Makassar.
-        </p>
+        @endif
+        {!! $artikel->kontenAman() !!}
       </div>
 
       <!-- Share Box -->

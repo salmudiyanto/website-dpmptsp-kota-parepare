@@ -11,7 +11,9 @@
       badge="Tahapan Pelayanan" 
       badgeColor="blue"
       title="Alur Pengajuan Perizinan Berusaha & Non-Berusaha"
-      subtitle="Panduan 5 langkah mudah dan transparan dari pendaftaran hak akses hingga penerbitan izin dan sertifikat resmi."
+      :subtitle="count($alur) > 0
+        ? 'Panduan ' . count($alur) . ' langkah mudah dan transparan dari pendaftaran hak akses hingga penerbitan izin dan sertifikat resmi.'
+        : 'Panduan langkah mudah dan transparan dari pendaftaran hak akses hingga penerbitan izin dan sertifikat resmi.'"
     />
 
     <!-- Stepper Container (Desktop Grid dengan Progressive Connector Line) -->

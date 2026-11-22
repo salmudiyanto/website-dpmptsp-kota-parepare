@@ -49,7 +49,10 @@
       </div>
       <div class="mt-4 text-center">
         <span class="block text-sm font-extrabold tracking-tight text-slate-900">DPMPTSP KOTA PAREPARE</span>
-        <span class="block text-[10px] font-bold tracking-widest text-blue-700 uppercase mt-0.5">Melayani &bull; Transparan &bull; Terintegrasi</span>
+        @php $motoSingkat = \App\Models\SiteSetting::get('instansi_moto_singkat'); @endphp
+        @if($motoSingkat)
+          <span class="block text-[10px] font-bold tracking-widest text-blue-700 uppercase mt-0.5">{{ $motoSingkat }}</span>
+        @endif
       </div>
       <!-- Animated Progress Bar -->
       <div class="mt-4 w-36 h-1 bg-slate-200 rounded-full overflow-hidden">

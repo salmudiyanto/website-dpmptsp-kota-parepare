@@ -67,14 +67,13 @@ Test memakai database terpisah `db_dpmptsp_parepare_test` (dibuat otomatis). Tes
 tidak berakhiran `_test`, sehingga database utama aman.
 
 ```bash
-docker compose up -d db                                          # pastikan database jalan
-docker compose run --rm test                                     # semua test back end
-docker compose run --rm test php artisan test --filter=OpdTest   # satu file test
+php artisan test                       # semua test back end (pastikan MySQL jalan)
+php artisan test --filter=OpdTest      # satu file test
 ```
 
 ### Front end (Jest + Vue Test Utils)
 ```bash
-docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -v "$PWD":/app -w /app node:18 npm test
+npm test
 ```
 
 Catatan temuan bug selama penulisan test: [tests/TEMUAN.md](tests/TEMUAN.md).

@@ -178,6 +178,18 @@
           <!-- Kolom Kanan: Panduan, Standar Layanan & Alternatif Saluran -->
           <div data-reveal="fade-left" class="lg:col-span-5 space-y-6">
             
+            @php
+              // Isi kartu samping hanya dari Settings admin (menu Halaman Pengaduan); bagian kosong disembunyikan
+              $halPengaduan = \App\Models\SiteSetting::getArray('pengaduan_halaman_data');
+              $alurAduan = array_values(array_filter(isset($halPengaduan['alur']) && is_array($halPengaduan['alur']) ? $halPengaduan['alur'] : [], function ($langkah) {
+                  return is_array($langkah) && trim((string) ($langkah['judul'] ?? '')) !== '';
+              }));
+              $standarRespons = trim((string) ($halPengaduan['standar_respons'] ?? ''));
+              $laporDeskripsi = trim((string) ($halPengaduan['lapor_deskripsi'] ?? ''));
+              $laporUrl = trim((string) (\App\Models\SiteSetting::getArray('pengaduan_data')['url'] ?? ''));
+            @endphp
+
+            @if(count($alurAduan) > 0 || $standarRespons !== '')
             <!-- Kartu Alur Penanganan Aduan -->
             <div class="bg-gradient-to-br from-blue-900 to-slate-900 rounded-3xl p-7 text-white shadow-xl relative overflow-hidden">
               <div class="absolute top-0 right-0 w-48 h-48 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -189,42 +201,34 @@
                 <span>Komitmen Layanan</span>
               </div>
 
+              @if(count($alurAduan) > 0)
               <h3 class="text-xl font-bold tracking-tight text-white mb-4">
                 Alur Tindak Lanjut Pengaduan
               </h3>
 
               <div class="space-y-4 text-xs sm:text-[13px] text-slate-300">
+                @foreach($alurAduan as $langkah)
                 <div class="flex items-start gap-3">
-                  <div class="w-6 h-6 rounded-full bg-blue-600/40 text-blue-300 border border-blue-400/30 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</div>
+                  <div class="w-6 h-6 rounded-full bg-blue-600/40 text-blue-300 border border-blue-400/30 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">{{ $loop->iteration }}</div>
                   <div>
-                    <strong class="text-white block">Penerimaan & Registrasi</strong>
-                    Aduan Anda langsung tercatat otomatis di sistem pengaduan dinas.
+                    <strong class="text-white block">{{ $langkah['judul'] }}</strong>
+                    {{ $langkah['deskripsi'] ?? '' }}
                   </div>
                 </div>
-
-                <div class="flex items-start gap-3">
-                  <div class="w-6 h-6 rounded-full bg-blue-600/40 text-blue-300 border border-blue-400/30 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</div>
-                  <div>
-                    <strong class="text-white block">Verifikasi Teknis Bidang</strong>
-                    Petugas mengklarifikasi dan mengonfirmasi persoalan ke bidang/gerai layanan terkait.
-                  </div>
-                </div>
-
-                <div class="flex items-start gap-3">
-                  <div class="w-6 h-6 rounded-full bg-blue-600/40 text-blue-300 border border-blue-400/30 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</div>
-                  <div>
-                    <strong class="text-white block">Balasan Resmi Terkirim</strong>
-                    Jawaban resmi disampaikan langsung ke WhatsApp atau Email Anda tanpa perantara.
-                  </div>
-                </div>
+                @endforeach
               </div>
+              @endif
 
+              @if($standarRespons !== '')
               <div class="mt-6 pt-5 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-400">
                 <span>Standar Respons Pelayanan:</span>
-                <span class="font-bold text-amber-400">Maks. 1 x 24 Jam Kerja</span>
+                <span class="font-bold text-amber-400">{{ $standarRespons }}</span>
               </div>
+              @endif
             </div>
+            @endif
 
+            @if($laporUrl !== '')
             <!-- Kartu Alternatif Saluran Nasional (SP4N-LAPOR!) -->
             <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-4">
               <div class="flex items-center gap-3">
@@ -236,11 +240,13 @@
                   <p class="text-xs text-slate-500">Portal Pengaduan Pelayanan Publik Nasional</p>
                 </div>
               </div>
+              @if($laporDeskripsi !== '')
               <p class="text-xs text-slate-600 leading-relaxed">
-                Anda juga dapat melaporkan aduan melalui Sistem Pengelolaan Pengaduan Pelayanan Publik Nasional (SP4N-LAPOR!) yang terhubung ke KemenPAN-RB dan Ombudsman RI.
+                {{ $laporDeskripsi }}
               </p>
+              @endif
               <a 
-                href="https://www.lapor.go.id" 
+                href="{{ $laporUrl }}" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 class="inline-flex items-center gap-2 text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline"
@@ -249,6 +255,8 @@
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
               </a>
             </div>
+            @endif
+
 
             <!-- Kartu Layanan Konsultasi Cepat (WhatsApp) -->
             <div class="bg-emerald-50/70 rounded-3xl p-6 sm:p-7 border border-emerald-200/80 shadow-sm space-y-3">

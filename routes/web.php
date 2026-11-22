@@ -171,7 +171,8 @@ Route::get('/api/persyaratan', function () {
 Route::get('/api/peta-potensi', function () {
     $points = InvestmentProject::forMap()->get();
     return response()->json([
-        'center' => [-4.0104, 119.6251],
+        // Pusat peta = koordinat kantor di Settings; null jika belum diisi
+        'center' => SiteSetting::pusatPeta(),
         'zoom' => 13,
         'titik' => $points,
     ]);

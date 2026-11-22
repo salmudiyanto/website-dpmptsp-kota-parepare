@@ -199,9 +199,7 @@
                 <div>
                   <span class="inline-flex items-center text-[11px] font-extrabold uppercase tracking-wider text-blue-700 bg-blue-100/80 px-3 py-1 rounded-full border border-blue-200">
                     {{ $poin[4]['nomor'] ?? 'Faktor 05' }}
-                  </span>
-                  <span class="text-xs font-bold text-slate-500 ml-2 hidden sm:inline">• Kepastian Investasi</span>
-                </div>
+                  </span>                </div>
               </div>
 
               <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">

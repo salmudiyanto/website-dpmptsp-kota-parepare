@@ -20,3 +20,20 @@ Test ditulis mengikuti perilaku kode saat ini:
 - **`CekPersyaratan.vue`:** tidak ada aksi "klik lagi untuk menutup" dan tidak memakai axios (data dari props). Yang diuji: pencarian, filter OPD, pemilihan izin, centang, progres.
 - **Dashboard** tidak menampilkan daftar pelanggan buletin. Sudah diperbaiki: `$latestSubscribers` tidak lagi dikirim ke view (angka `total_subscribers` tetap dikirim, tetapi belum ditampilkan).
 - **Folder `tests/Feature/Publik`** (bukan `Public`), karena `Public` kata terlarang untuk namespace di PHP 7.
+
+## Temuan Pengujian Data Statis (issue #6, 22 November 2026)
+
+Temuan berikut bukan data statis, jadi tidak masuk tabel hasil di issue.md. Belum ada yang diperbaiki.
+
+| # | Temuan | Dampak |
+| :-- | :-- | :-- |
+| 6 | Form pencarian di hero beranda mengirim kata kunci ke `/layanan?q=...`, tetapi halaman Layanan tidak membaca parameter `q`. | Pencarian dari hero tidak menyaring apa pun. |
+| 7 | Tautan "Kebijakan Privasi" di footer mengarah ke `/faq`. | Tautan menyesatkan karena tidak ada halaman kebijakan privasi. |
+| 8 | Form newsletter di footer menampilkan pesan sukses juga saat permintaan gagal, misalnya email tidak valid atau server error. | Pengunjung mengira sudah berlangganan padahal tidak tercatat. |
+| 9 | Section Mengapa Parepare hanya menampilkan 5 faktor keunggulan pertama. Faktor ke-6 dan seterusnya dari menu admin tidak tampil. | Data admin hilang tanpa pemberitahuan. |
+| 10 | Kategori "Konsultasi" ada di `ServiceApp::KATEGORI`, tetapi tidak punya tombol filter di section Layanan Aplikasi. | Aplikasi berkategori Konsultasi hanya terlihat di filter "Semua". |
+| 11 | Beberapa setting ada di database tetapi tidak punya form di menu Settings: `instansi_deskripsi`, `instansi_sosmed`, `instansi_koordinat`, `jalur_cepat_perizinan`, `jalur_cepat_investasi`, `pengaduan_data`, `konsultasi_data`. | Admin tidak bisa mengubah data itu. Sebagian juga tidak dipakai halaman. |
+| 12 | Database hasil seeder berisi data contoh: gambar stok Unsplash untuk proyek investasi, berita, galeri, dan thumbnail video; angka capaian simulasi; berita fiktif; video profil dengan YouTube ID contoh `kXh8a_4h5q0`. | Jika seeder dijalankan di production, data contoh tampil ke publik. Perlu keputusan apakah seeder dipakai di production. |
+| 13 | Seeder membuat proyek investasi "Mall Pelayanan Publik (MPP) / Kantor DPMPTSP", sementara Peta Potensi juga selalu menambah titik kantor dari config. | Titik kantor bisa tampil dua kali di peta. |
+| 14 | Test maklumat di `Admin/SettingTest` (unggah PDF SK Standar Pelayanan) gagal secara acak di lingkungan Windows/XAMPP. Di kode sebelum perbaikan data statis, ketujuh test maklumat gagal. Setelah perbaikan, 2 sampai 3 test masih gagal. | Hasil `php artisan test` tidak pernah 100% hijau di lokal. Belum diselidiki; kemungkinan terkait pemindahan file unggahan di Windows. |
+| 15 | Menjalankan PHPUnit menghapus file bawaan yang tercatat di git, yaitu `public/images/aplikasi/*` dan `public/uploads/announcements/sample_pengumuman.svg`. Penyebabnya test hapus data (mis. Layanan Aplikasi) ikut menghapus file gambar yang dipakai factory, misalnya `images/aplikasi/oss-rba.svg`. | Setelah test, file harus dipulihkan dengan `git checkout -- public/images/aplikasi public/uploads/announcements`. Perbaikan: factory/test sebaiknya memakai file salinan sementara. |
