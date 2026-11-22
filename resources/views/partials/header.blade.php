@@ -43,13 +43,19 @@
         </svg>
       </a>
 
-      <!-- Login / Portal Izin Button with Sheen -->
-      <a href="https://oss.go.id" target="_blank" rel="noopener noreferrer" class="btn-sheen inline-flex items-center gap-1.5 sm:gap-2 bg-[#0B57D0] hover:bg-[#0842A0] text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-full font-semibold text-xs sm:text-[14px] shadow-sm hover:shadow-md transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600">
+      <!-- Portal Izin: aplikasi Perizinan pertama dari menu Layanan Aplikasi admin (disembunyikan jika belum ada) -->
+      @php
+        $portalIzin = \App\Models\ServiceApp::active()->where('kategori', 'Perizinan')->where('url', 'like', 'http%')
+            ->where('url', 'not like', '%wa.me/%')->first();
+      @endphp
+      @if($portalIzin)
+      <a href="{{ $portalIzin->url }}" title="{{ $portalIzin->nama }}" target="_blank" rel="noopener noreferrer" class="btn-sheen inline-flex items-center gap-1.5 sm:gap-2 bg-[#0B57D0] hover:bg-[#0842A0] text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-full font-semibold text-xs sm:text-[14px] shadow-sm hover:shadow-md transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
         </svg>
         <span>Portal Izin</span>
       </a>
+      @endif
 
       <!-- Hamburger Toggle Button (< 1024px) -->
       <button id="mobileMenuBtn" aria-label="Buka Menu" class="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-400">

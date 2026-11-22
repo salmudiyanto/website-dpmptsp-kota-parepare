@@ -38,9 +38,9 @@ class AboutController extends Controller
             $latar['judul'] = $request->input('latar_belakang_judul', $latar['judul'] ?? '');
             $latar['subjudul'] = $request->input('latar_belakang_subjudul', $latar['subjudul'] ?? '');
             $latar['teks'] = $request->input('latar_belakang_teks', $latar['teks'] ?? '');
-            $latar['tahun_berdiri'] = $request->input('latar_belakang_tahun', $latar['tahun_berdiri'] ?? '2016');
-            $latar['total_layanan'] = $request->input('latar_belakang_layanan', $latar['total_layanan'] ?? '120+');
-            $latar['instansi_bergabung'] = $request->input('latar_belakang_instansi', $latar['instansi_bergabung'] ?? '24 Instansi');
+            $latar['tahun_berdiri'] = $request->input('latar_belakang_tahun', $latar['tahun_berdiri'] ?? '');
+            $latar['total_layanan'] = $request->input('latar_belakang_layanan', $latar['total_layanan'] ?? '');
+            $latar['instansi_bergabung'] = $request->input('latar_belakang_instansi', $latar['instansi_bergabung'] ?? '');
 
             if ($request->hasFile('latar_belakang_gambar_file')) {
                 $file = $request->file('latar_belakang_gambar_file');

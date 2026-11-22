@@ -70,11 +70,59 @@
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <p class="mt-1.5 text-[11px] text-slate-500">Dipakai untuk semua tombol/tautan WhatsApp di portal. Jika dikosongkan, tombol WhatsApp tidak ditampilkan.</p>
                 </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Moto Singkat (Layar Pembuka)</label>
+                    <input type="text" name="instansi_moto_singkat" value="{{ old('instansi_moto_singkat', optional($settings->get('instansi_moto_singkat'))->value) }}" maxlength="100" placeholder="Contoh: Melayani • Transparan • Terintegrasi"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="mt-1.5 text-[11px] text-slate-500">Tampil di bawah nama instansi saat halaman dimuat. Kosongkan untuk menyembunyikan.</p>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Deskripsi Singkat Instansi (Footer)</label>
+                    <textarea name="instansi_deskripsi" rows="2"
+                              class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">{{ old('instansi_deskripsi', optional($settings->get('instansi_deskripsi'))->value) }}</textarea>
+                </div>
+
+                @php
+                    $koordinatData = \App\Models\SiteSetting::getArray('instansi_koordinat');
+                    $sosmedData = \App\Models\SiteSetting::getArray('instansi_sosmed');
+                @endphp
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Koordinat Kantor: Latitude</label>
+                    <input type="text" name="instansi_koordinat[lat]" value="{{ old('instansi_koordinat.lat', $koordinatData['lat'] ?? '') }}" placeholder="Contoh: -4.0104"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono">
+                    @error('instansi_koordinat.lat')
+                        <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Koordinat Kantor: Longitude</label>
+                    <input type="text" name="instansi_koordinat[lng]" value="{{ old('instansi_koordinat.lng', $koordinatData['lng'] ?? '') }}" placeholder="Contoh: 119.6251"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono">
+                    @error('instansi_koordinat.lng')
+                        <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <p class="md:col-span-2 -mt-3 text-[11px] text-slate-500">Dipakai untuk peta lokasi kantor, tautan Google Maps, dan titik kantor di Peta Potensi. Jika kosong, peta kantor tidak ditampilkan.</p>
+
+                @foreach(['instagram' => 'Instagram', 'facebook' => 'Facebook', 'youtube' => 'YouTube'] as $kunciSosmed => $labelSosmed)
+                <div class="{{ $kunciSosmed === 'youtube' ? 'md:col-span-2' : '' }}">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">URL {{ $labelSosmed }}</label>
+                    <input type="url" name="instansi_sosmed[{{ $kunciSosmed }}]" value="{{ old('instansi_sosmed.' . $kunciSosmed, $sosmedData[$kunciSosmed] ?? '') }}" placeholder="https://..."
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    @error('instansi_sosmed.' . $kunciSosmed)
+                        <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                @endforeach
+                <p class="md:col-span-2 -mt-3 text-[11px] text-slate-500">Ikon media sosial di footer hanya tampil untuk akun yang diisi.</p>
             </div>
         </div>
 
         @php
-            $jamLayanan = \App\Models\SiteSetting::get('instansi_jam_layanan', config('landing.instansi.jam_layanan'));
+            $jamLayanan = \App\Models\SiteSetting::getArray('instansi_jam_layanan');
         @endphp
 
         <!-- Group 2: Jam Operasional Pelayanan MPP -->
@@ -93,7 +141,7 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Pelayanan Senin – Kamis</label>
                     <input type="text" name="instansi_jam_layanan[senin_kamis]" 
-                           value="{{ str_replace(['Senin – Kamis: ', 'Senin - Kamis: '], '', $jamLayanan['senin_kamis'] ?? '08.00 – 15.30 WITA') }}" 
+                           value="{{ str_replace(['Senin – Kamis: ', 'Senin - Kamis: '], '', $jamLayanan['senin_kamis'] ?? '') }}" 
                            placeholder="08.00 – 15.30 WITA"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
                     <p class="text-[11px] text-slate-400 mt-1">Format: 08.00 – 15.30 WITA</p>
@@ -102,7 +150,7 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Pelayanan Hari Jumat</label>
                     <input type="text" name="instansi_jam_layanan[jumat]" 
-                           value="{{ str_replace(['Jumat: ', 'Jum\'at: '], '', $jamLayanan['jumat'] ?? '08.00 – 15.00 WITA') }}" 
+                           value="{{ str_replace(['Jumat: ', 'Jum\'at: '], '', $jamLayanan['jumat'] ?? '') }}" 
                            placeholder="08.00 – 15.00 WITA"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
                     <p class="text-[11px] text-slate-400 mt-1">Format: 08.00 – 15.00 WITA</p>
@@ -111,7 +159,7 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Waktu Istirahat / Ishoma</label>
                     <input type="text" name="instansi_jam_layanan[istirahat]" 
-                           value="{{ str_replace('Istirahat: ', '', $jamLayanan['istirahat'] ?? '12.00 – 13.00 WITA (Khusus Jumat: 11.30 – 13.00 WITA)') }}" 
+                           value="{{ str_replace('Istirahat: ', '', $jamLayanan['istirahat'] ?? '') }}" 
                            placeholder="12.00 – 13.00 WITA (Khusus Jumat: 11.30 – 13.00 WITA)"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
                     <p class="text-[11px] text-slate-400 mt-1">Keterangan jam istirahat petugas loket.</p>
@@ -120,7 +168,7 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Hari Sabtu & Minggu</label>
                     <input type="text" name="instansi_jam_layanan[sabtu_minggu]" 
-                           value="{{ str_replace(['Sabtu & Minggu: ', 'Sabtu - Minggu: '], '', $jamLayanan['sabtu_minggu'] ?? 'Libur Pelayanan Tatap Muka') }}" 
+                           value="{{ str_replace(['Sabtu & Minggu: ', 'Sabtu - Minggu: '], '', $jamLayanan['sabtu_minggu'] ?? '') }}" 
                            placeholder="Libur Pelayanan Tatap Muka"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
                     <p class="text-[11px] text-slate-400 mt-1">Keterangan status pelayanan di akhir pekan.</p>
@@ -129,7 +177,7 @@
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Catatan Tambahan Jam Pelayanan (Opsional)</label>
                     <input type="text" name="instansi_jam_layanan[keterangan]" 
-                           value="{{ $jamLayanan['keterangan'] ?? 'Pengambilan nomor antrean loket ditutup 30 menit sebelum jam layanan berakhir.' }}" 
+                           value="{{ $jamLayanan['keterangan'] ?? '' }}" 
                            placeholder="Pengambilan nomor antrean loket ditutup 30 menit sebelum jam layanan berakhir."
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
@@ -157,8 +205,9 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Judul Utama (Headline)</label>
-                    <input type="text" name="hero_headline" value="{{ optional($settings->get('hero_headline'))->value }}"
-                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <textarea name="hero_headline" rows="3"
+                              class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">{{ optional($settings->get('hero_headline'))->value }}</textarea>
+                    <p class="mt-1.5 text-[11px] text-slate-500">Satu baris per enter. Jika lebih dari satu baris, baris terakhir diberi warna biru dan ornamen kuning. Jika kosong, judul memakai Tagline Utama. Badge dan subheadline yang kosong tidak ditampilkan.</p>
                 </div>
 
                 <div>
@@ -171,7 +220,7 @@
 
         @php
             $videoData = \App\Models\SiteSetting::get('video_profil_data', []);
-            $skmData = \App\Models\SiteSetting::get('skm_data', config('landing.skm'));
+            $skmData = \App\Models\SiteSetting::getArray('skm_data');
         @endphp
 
         <!-- Group 4: Video Profil YouTube -->
@@ -228,27 +277,48 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Nilai IKM (Skala 100)</label>
-                    <input type="text" name="skm_data[nilai_ikm]" value="{{ $skmData['nilai_ikm'] ?? '88.65' }}" placeholder="88.65"
+                    <input type="text" name="skm_data[nilai_ikm]" value="{{ $skmData['nilai_ikm'] ?? '' }}" placeholder="88.65"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-emerald-400">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Predikat Mutu</label>
-                    <input type="text" name="skm_data[predikat]" value="{{ $skmData['predikat'] ?? 'Mutu Pelayanan: A (Sangat Baik)' }}"
+                    <input type="text" name="skm_data[predikat]" value="{{ $skmData['predikat'] ?? '' }}"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Periode Penilaian</label>
-                    <input type="text" name="skm_data[periode]" value="{{ $skmData['periode'] ?? 'Semester I – 2025' }}"
+                    <input type="text" name="skm_data[periode]" value="{{ $skmData['periode'] ?? '' }}"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <p class="sm:col-span-3 -mt-3 text-[11px] text-slate-500">Label kategori di bawah nilai (mis. "Sangat Baik (Kategori A)") dihitung otomatis dari Nilai IKM sesuai PermenPAN-RB No. 14 Tahun 2017.</p>
+
+                <div class="sm:col-span-3">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Judul Section SKM</label>
+                    <input type="text" name="skm_data[judul]" value="{{ $skmData['judul'] ?? '' }}" placeholder="Survei Kepuasan Masyarakat (SKM) Online"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
                 <div class="sm:col-span-3">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Deskripsi SKM</label>
+                    <textarea name="skm_data[deskripsi]" rows="2"
+                              class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">{{ $skmData['deskripsi'] ?? '' }}</textarea>
+                </div>
+
+                <div class="sm:col-span-2">
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">URL Tautan Form SKM</label>
-                    <input type="url" name="skm_data[url]" value="{{ $skmData['url'] ?? 'https://pareparekota.go.id/skm' }}"
+                    <input type="url" name="skm_data[url]" value="{{ $skmData['url'] ?? '' }}"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Teks Tombol SKM</label>
+                    <input type="text" name="skm_data[cta]" value="{{ $skmData['cta'] ?? '' }}" placeholder="Isi Survei Kepuasan Sekarang"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <p class="sm:col-span-3 -mt-3 text-[11px] text-slate-500">Section SKM disembunyikan jika judul dan nilai IKM sama-sama kosong. Tombol hanya tampil jika URL diisi.</p>
             </div>
         </div>
 
@@ -312,6 +382,219 @@
                     @error('maklumat_pelayanan_file')
                         <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
                     @enderror
+                </div>
+            </div>
+        </div>
+
+        @php
+            $kelasInput = 'w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+            $kelasLabel = 'block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2';
+            $jalurForm = [
+                'jalur_cepat_perizinan' => ['judul' => 'Kartu Jalur Perizinan', 'data' => \App\Models\SiteSetting::getArray('jalur_cepat_perizinan')],
+                'jalur_cepat_investasi' => ['judul' => 'Kartu Jalur Investasi', 'data' => \App\Models\SiteSetting::getArray('jalur_cepat_investasi')],
+            ];
+            $pengaduanForm = \App\Models\SiteSetting::getArray('pengaduan_data');
+            $konsultasiForm = \App\Models\SiteSetting::getArray('konsultasi_data');
+            $halPengaduanForm = \App\Models\SiteSetting::getArray('pengaduan_halaman_data');
+            $standarRisikoForm = \App\Models\SiteSetting::getArray('standar_risiko_data');
+            $tipsBerkasForm = \App\Models\SiteSetting::getArray('tips_berkas_data');
+            $newsletterForm = \App\Models\SiteSetting::getArray('newsletter_data');
+        @endphp
+
+        <!-- Group 7: Jalur Cepat -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <span>7. Jalur Cepat (Beranda)</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Dua kartu pilihan untuk pemohon izin dan calon investor. Kartu tanpa judul tidak ditampilkan. Tautan cepat yang label atau URL-nya kosong dilewati.</p>
+            </div>
+
+            @foreach($jalurForm as $kunciJalur => $jalur)
+            <div class="space-y-4 {{ $loop->first ? '' : 'pt-6 border-t border-slate-800' }}">
+                <h4 class="text-sm font-bold text-blue-300">{{ $jalur['judul'] }}</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="{{ $kelasLabel }}">Badge</label>
+                        <input type="text" name="{{ $kunciJalur }}[badge]" value="{{ $jalur['data']['badge'] ?? '' }}" class="{{ $kelasInput }}">
+                    </div>
+                    <div>
+                        <label class="{{ $kelasLabel }}">Judul Kartu</label>
+                        <input type="text" name="{{ $kunciJalur }}[judul]" value="{{ $jalur['data']['judul'] ?? '' }}" class="{{ $kelasInput }}">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="{{ $kelasLabel }}">Deskripsi</label>
+                        <textarea name="{{ $kunciJalur }}[deskripsi]" rows="2" class="{{ $kelasInput }}">{{ $jalur['data']['deskripsi'] ?? '' }}</textarea>
+                    </div>
+                    @for($i = 0; $i < 3; $i++)
+                    <div>
+                        <label class="{{ $kelasLabel }}">Tautan Cepat {{ $i + 1 }}: Label</label>
+                        <input type="text" name="{{ $kunciJalur }}[tautan_cepat][{{ $i }}][label]" value="{{ $jalur['data']['tautan_cepat'][$i]['label'] ?? '' }}" class="{{ $kelasInput }}">
+                    </div>
+                    <div>
+                        <label class="{{ $kelasLabel }}">Tautan Cepat {{ $i + 1 }}: URL</label>
+                        <input type="text" name="{{ $kunciJalur }}[tautan_cepat][{{ $i }}][url]" value="{{ $jalur['data']['tautan_cepat'][$i]['url'] ?? '' }}" placeholder="https://... atau #cek-persyaratan" class="{{ $kelasInput }}">
+                    </div>
+                    @endfor
+                    <div>
+                        <label class="{{ $kelasLabel }}">Teks Tombol</label>
+                        <input type="text" name="{{ $kunciJalur }}[cta_label]" value="{{ $jalur['data']['cta_label'] ?? '' }}" class="{{ $kelasInput }}">
+                    </div>
+                    <div>
+                        <label class="{{ $kelasLabel }}">URL Tombol</label>
+                        <input type="text" name="{{ $kunciJalur }}[cta_url]" value="{{ $jalur['data']['cta_url'] ?? '' }}" placeholder="#alur-perizinan" class="{{ $kelasInput }}">
+                    </div>
+                </div>
+            </div>
+            @endforeach
+            <p class="text-[11px] text-slate-500">Tautan ke wa.me otomatis memakai Nomor WhatsApp Pelayanan di atas.</p>
+        </div>
+
+        <!-- Group 8: Pengaduan & Konsultasi -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    <span>8. Pengaduan & Konsultasi</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Kartu Pengaduan & Konsultasi di beranda dan kartu samping di halaman Pengaduan. Bagian kosong tidak ditampilkan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <h4 class="sm:col-span-2 text-sm font-bold text-rose-300">Kartu Saluran Pengaduan (SP4N-LAPOR!)</h4>
+                <div>
+                    <label class="{{ $kelasLabel }}">Judul</label>
+                    <input type="text" name="pengaduan_data[judul]" value="{{ $pengaduanForm['judul'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+                <div>
+                    <label class="{{ $kelasLabel }}">Teks Tombol</label>
+                    <input type="text" name="pengaduan_data[cta]" value="{{ $pengaduanForm['cta'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="{{ $kelasLabel }}">Deskripsi</label>
+                    <textarea name="pengaduan_data[deskripsi]" rows="2" class="{{ $kelasInput }}">{{ $pengaduanForm['deskripsi'] ?? '' }}</textarea>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="{{ $kelasLabel }}">URL Portal Pengaduan</label>
+                    <input type="url" name="pengaduan_data[url]" value="{{ old('pengaduan_data.url', $pengaduanForm['url'] ?? '') }}" placeholder="https://www.lapor.go.id" class="{{ $kelasInput }}">
+                    @error('pengaduan_data.url')
+                        <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                    @enderror
+                    <p class="mt-1.5 text-[11px] text-slate-500">Juga dipakai untuk tautan SP4N-LAPOR! di halaman Pengaduan.</p>
+                </div>
+
+                <h4 class="sm:col-span-2 pt-4 border-t border-slate-800 text-sm font-bold text-emerald-300">Kartu Konsultasi WhatsApp</h4>
+                <div>
+                    <label class="{{ $kelasLabel }}">Judul</label>
+                    <input type="text" name="konsultasi_data[judul]" value="{{ $konsultasiForm['judul'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+                <div>
+                    <label class="{{ $kelasLabel }}">Teks Tombol</label>
+                    <input type="text" name="konsultasi_data[cta]" value="{{ $konsultasiForm['cta'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="{{ $kelasLabel }}">Deskripsi</label>
+                    <textarea name="konsultasi_data[deskripsi]" rows="2" class="{{ $kelasInput }}">{{ $konsultasiForm['deskripsi'] ?? '' }}</textarea>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="{{ $kelasLabel }}">Teks Pesan Awal WhatsApp</label>
+                    <input type="text" name="konsultasi_data[pesan]" value="{{ $konsultasiForm['pesan'] ?? '' }}" placeholder="Halo Admin DPMPTSP, saya ingin konsultasi layanan" class="{{ $kelasInput }}">
+                    <p class="mt-1.5 text-[11px] text-slate-500">Nomor tujuan memakai Nomor WhatsApp Pelayanan. Tombol tersembunyi jika nomor belum diisi.</p>
+                </div>
+
+                <h4 class="sm:col-span-2 pt-4 border-t border-slate-800 text-sm font-bold text-blue-300">Halaman Pengaduan: Alur Tindak Lanjut</h4>
+                @for($i = 0; $i < 3; $i++)
+                <div>
+                    <label class="{{ $kelasLabel }}">Langkah {{ $i + 1 }}: Judul</label>
+                    <input type="text" name="pengaduan_halaman_data[alur][{{ $i }}][judul]" value="{{ $halPengaduanForm['alur'][$i]['judul'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+                <div>
+                    <label class="{{ $kelasLabel }}">Langkah {{ $i + 1 }}: Keterangan</label>
+                    <input type="text" name="pengaduan_halaman_data[alur][{{ $i }}][deskripsi]" value="{{ $halPengaduanForm['alur'][$i]['deskripsi'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+                @endfor
+                <div>
+                    <label class="{{ $kelasLabel }}">Standar Respons Pelayanan</label>
+                    <input type="text" name="pengaduan_halaman_data[standar_respons]" value="{{ $halPengaduanForm['standar_respons'] ?? '' }}" placeholder="Maks. 1 x 24 Jam Kerja" class="{{ $kelasInput }}">
+                </div>
+                <div>
+                    <label class="{{ $kelasLabel }}">Keterangan SP4N-LAPOR!</label>
+                    <input type="text" name="pengaduan_halaman_data[lapor_deskripsi]" value="{{ $halPengaduanForm['lapor_deskripsi'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- Group 9: Informasi Perizinan -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>9. Informasi Perizinan</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Standar waktu per tingkat risiko (halaman Alur Perizinan) dan tips berkas (halaman Cek Persyaratan). Baris tanpa judul tidak ditampilkan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <h4 class="sm:col-span-2 text-sm font-bold text-amber-300">Standar Pelayanan Sesuai Tingkat Risiko (OSS RBA)</h4>
+                @for($i = 0; $i < 4; $i++)
+                <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-4 gap-3 {{ $i > 0 ? 'pt-3 border-t border-slate-800/70' : '' }}">
+                    <div>
+                        <label class="{{ $kelasLabel }}">Tingkat Risiko {{ $i + 1 }}</label>
+                        <input type="text" name="standar_risiko_data[{{ $i }}][tingkat]" value="{{ $standarRisikoForm[$i]['tingkat'] ?? '' }}" placeholder="Risiko Rendah (R)" class="{{ $kelasInput }}">
+                    </div>
+                    <div>
+                        <label class="{{ $kelasLabel }}">Judul</label>
+                        <input type="text" name="standar_risiko_data[{{ $i }}][judul]" value="{{ $standarRisikoForm[$i]['judul'] ?? '' }}" class="{{ $kelasInput }}">
+                    </div>
+                    <div>
+                        <label class="{{ $kelasLabel }}">Waktu</label>
+                        <input type="text" name="standar_risiko_data[{{ $i }}][waktu]" value="{{ $standarRisikoForm[$i]['waktu'] ?? '' }}" placeholder="3 – 5 Hari Kerja" class="{{ $kelasInput }}">
+                    </div>
+                    <div>
+                        <label class="{{ $kelasLabel }}">Keterangan</label>
+                        <input type="text" name="standar_risiko_data[{{ $i }}][deskripsi]" value="{{ $standarRisikoForm[$i]['deskripsi'] ?? '' }}" class="{{ $kelasInput }}">
+                    </div>
+                </div>
+                @endfor
+
+                <h4 class="sm:col-span-2 pt-4 border-t border-slate-800 text-sm font-bold text-amber-300">Tips Sukses Validasi Berkas</h4>
+                @for($i = 0; $i < 3; $i++)
+                <div>
+                    <label class="{{ $kelasLabel }}">Tips {{ $i + 1 }}: Judul</label>
+                    <input type="text" name="tips_berkas_data[{{ $i }}][judul]" value="{{ $tipsBerkasForm[$i]['judul'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+                <div>
+                    <label class="{{ $kelasLabel }}">Tips {{ $i + 1 }}: Isi</label>
+                    <input type="text" name="tips_berkas_data[{{ $i }}][isi]" value="{{ $tipsBerkasForm[$i]['isi'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+                @endfor
+            </div>
+        </div>
+
+        <!-- Group 10: Teks Tambahan Beranda -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+                    <span>10. Teks Tambahan Beranda</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Isian kosong tidak ditampilkan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="{{ $kelasLabel }}">Label Periode Angka Capaian</label>
+                    <input type="text" name="angka_kunci_periode" value="{{ optional($settings->get('angka_kunci_periode'))->value }}" placeholder="Contoh: Data Tahun 2025" class="{{ $kelasInput }}">
+                    <p class="mt-1.5 text-[11px] text-slate-500">Badge di atas section Capaian Kinerja.</p>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="{{ $kelasLabel }}">Judul Ajakan Newsletter (Footer)</label>
+                    <input type="text" name="newsletter_data[judul]" value="{{ $newsletterForm['judul'] ?? '' }}" class="{{ $kelasInput }}">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="{{ $kelasLabel }}">Deskripsi Ajakan Newsletter (Footer)</label>
+                    <textarea name="newsletter_data[deskripsi]" rows="2" class="{{ $kelasInput }}">{{ $newsletterForm['deskripsi'] ?? '' }}</textarea>
                 </div>
             </div>
         </div>

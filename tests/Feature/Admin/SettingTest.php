@@ -158,6 +158,59 @@ class SettingTest extends TestCase
         @unlink(public_path($luar));
     }
 
+    public function test_halaman_settings_tanpa_nilai_bawaan_dari_config()
+    {
+        $this->get($this->url)->assertOk()
+            ->assertDontSee('value="88.65"', false)
+            ->assertDontSee('value="https://pareparekota.go.id/skm"', false)
+            ->assertDontSee('value="08.00 – 15.30 WITA"', false)
+            ->assertSee('name="instansi_koordinat[lat]"', false)
+            ->assertSee('name="jalur_cepat_perizinan[judul]"', false)
+            ->assertSee('name="pengaduan_halaman_data[standar_respons]"', false)
+            ->assertSee('name="standar_risiko_data[0][judul]"', false)
+            ->assertSee('name="tips_berkas_data[0][judul]"', false)
+            ->assertSee('name="angka_kunci_periode"', false);
+    }
+
+    public function test_simpan_isian_konten_baru_tampil_di_portal()
+    {
+        $this->put($this->url, [
+            'instansi_koordinat' => ['lat' => '-4.1234', 'lng' => '119.5678'],
+            'instansi_sosmed' => ['instagram' => 'https://instagram.com/simpanXyz', 'facebook' => '', 'youtube' => ''],
+            'instansi_deskripsi' => 'DeskripsiSimpanXyz',
+            'angka_kunci_periode' => 'PeriodeSimpanXyz',
+            'jalur_cepat_perizinan' => ['judul' => 'JalurSimpanXyz', 'tautan_cepat' => [['label' => 'L', 'url' => '#unduhan']]],
+            'standar_risiko_data' => [['judul' => 'RisikoSimpanXyz', 'waktu' => '1 Hari']],
+            'skm_data' => ['judul' => 'SkmSimpanXyz', 'nilai_ikm' => '90'],
+        ])->assertRedirect(route('admin.settings.index'))->assertSessionHasNoErrors();
+
+        $this->assertSame(['lat' => -4.1234, 'lng' => 119.5678], SiteSetting::koordinatKantor());
+        $this->assertSame('JalurSimpanXyz', SiteSetting::getArray('jalur_cepat_perizinan')['judul']);
+
+        $this->get('/')->assertOk()
+            ->assertSee('https://instagram.com/simpanXyz', false)
+            ->assertSee('DeskripsiSimpanXyz')
+            ->assertSee('PeriodeSimpanXyz')
+            ->assertSee('JalurSimpanXyz')
+            ->assertSee('SkmSimpanXyz')
+            ->assertSee('Sangat Baik (Kategori A)');
+        $this->get('/alur-perizinan')->assertOk()->assertSee('RisikoSimpanXyz');
+    }
+
+    public function test_validasi_koordinat_url_dan_nilai_ikm()
+    {
+        $this->put($this->url, [
+            'instansi_koordinat' => ['lat' => '200', 'lng' => 'abc'],
+            'instansi_sosmed' => ['instagram' => 'bukan-url'],
+            'pengaduan_data' => ['url' => 'lapor.go.id'],
+            'skm_data' => ['nilai_ikm' => '150'],
+        ])->assertSessionHasErrors([
+            'instansi_koordinat.lat', 'instansi_koordinat.lng', 'instansi_sosmed.instagram', 'pengaduan_data.url', 'skm_data.nilai_ikm',
+        ]);
+
+        $this->assertNull(SiteSetting::koordinatKantor());
+    }
+
     public function test_role_selain_superadmin_ditolak()
     {
         $this->loginSebagai('perizinan');

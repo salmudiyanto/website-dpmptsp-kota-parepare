@@ -17,6 +17,14 @@
       <!-- Vue Component -->
       @include('sections.cek-persyaratan')
 
+      @php
+        // Tips diatur dari Settings admin (menu Tips Berkas); tips tanpa judul tidak ditampilkan
+        $tipsBerkas = array_values(array_filter(\App\Models\SiteSetting::getArray('tips_berkas_data'), function ($tip) {
+            return is_array($tip) && trim((string) ($tip['judul'] ?? '')) !== '';
+        }));
+      @endphp
+
+      @if(count($tipsBerkas) > 0)
       <!-- Tips Pengajuan Berkas -->
       <div data-reveal="fade-up" class="mt-12 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200">
         <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
@@ -24,20 +32,15 @@
           <span>Tips Sukses Validasi Berkas Perizinan</span>
         </h3>
         <ul class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-[13px] text-slate-600">
+          @foreach($tipsBerkas as $tip)
           <li class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-            <strong class="text-slate-900 block mb-1">1. Format & Ukuran File</strong>
-            Pastikan scan berkas berformat PDF atau JPG/PNG dengan resolusi terbaca jelas dan ukuran maksimal 2 MB per file.
+            <strong class="text-slate-900 block mb-1">{{ $loop->iteration }}. {{ $tip['judul'] }}</strong>
+            {{ $tip['isi'] ?? '' }}
           </li>
-          <li class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-            <strong class="text-slate-900 block mb-1">2. Masa Berlaku Dokumen</strong>
-            Periksa STR, sertifikat tanah, atau KTP pemohon dalam masa berlaku aktif saat permohonan didaftarkan.
-          </li>
-          <li class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-            <strong class="text-slate-900 block mb-1">3. Kesesuaian Nama & NIK</strong>
-            Pastikan ejaan nama, NIK, dan alamat pada dokumen identitas sama persis dengan yang terdaftar di basis data Disdukcapil.
-          </li>
+          @endforeach
         </ul>
       </div>
+      @endif
 
     </div>
   </div>

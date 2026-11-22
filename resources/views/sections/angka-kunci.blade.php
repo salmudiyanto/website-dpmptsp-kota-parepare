@@ -1,7 +1,9 @@
 @php
-  // Angka hanya dari database (menu Angka Capaian); config hanya dipakai untuk label periode
-  $angkaKunci = config('landing.angka_kunci');
-  $angkaKunci['items'] = \App\Models\KeyMetric::active()->get();
+  // Angka dan label periode hanya dari database (menu Angka Capaian & Settings); badge periode disembunyikan jika kosong
+  $angkaKunci = [
+      'periode' => \App\Models\SiteSetting::get('angka_kunci_periode'),
+      'items' => \App\Models\KeyMetric::active()->get(),
+  ];
 @endphp
 
 <!-- SECTION 6: ANGKA KUNCI (Section Highlight: Gradien Biru #0B57D0 -> #0842A0) -->
@@ -40,10 +42,6 @@
             <p class="mt-2 text-xs sm:text-[13px] text-blue-100/90 leading-relaxed">
               {{ $item['deskripsi'] }}
             </p>
-          </div>
-
-          <div class="mt-5 pt-3 border-t border-white/10 text-[11px] text-blue-200/80 font-medium">
-            Terverifikasi Sistem Pelayanan
           </div>
 
         </div>

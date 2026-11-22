@@ -1,20 +1,32 @@
 @php
-  $jalurIzin = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('jalur_cepat_perizinan', config('landing.jalur_cepat.perizinan')) : config('landing.jalur_cepat.perizinan');
-  $jalurInvestasi = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('jalur_cepat_investasi', config('landing.jalur_cepat.investasi')) : config('landing.jalur_cepat.investasi');
-
-  // Tautan WhatsApp selalu memakai nomor dari Settings admin; tautan WA disembunyikan jika nomor kosong
-  foreach (['jalurIzin', 'jalurInvestasi'] as $nama) {
+  $jalurIzin = \App\Models\SiteSetting::getArray('jalur_cepat_perizinan');
+  $jalurInvestasi = \App\Models\SiteSetting::getArray('jalur_cepat_investasi');
+  // Isi kartu hanya dari Settings admin (menu Jalur Cepat); kartu tanpa judul tidak ditampilkan.
+  $siapkanJalur = function ($data) {
       $tautan = [];
-      foreach (${$nama}['tautan_cepat'] as $link) {
-          $link['url'] = \App\Models\SiteSetting::resolveWhatsappUrl($link['url']);
-          if ($link['url']) {
-              $tautan[] = $link;
+      foreach ((isset($data['tautan_cepat']) && is_array($data['tautan_cepat']) ? $data['tautan_cepat'] : []) as $link) {
+          $label = trim((string) ($link['label'] ?? ''));
+          // Tautan WhatsApp selalu memakai nomor dari Settings admin; disembunyikan jika nomor kosong
+          $url = \App\Models\SiteSetting::resolveWhatsappUrl(trim((string) ($link['url'] ?? '')));
+          if ($label !== '' && $url) {
+              $tautan[] = ['label' => $label, 'url' => $url, 'eksternal' => strpos($url, 'http') === 0];
           }
       }
-      ${$nama}['tautan_cepat'] = $tautan;
-  }
+      return [
+          'badge' => trim((string) ($data['badge'] ?? '')),
+          'judul' => trim((string) ($data['judul'] ?? '')),
+          'deskripsi' => trim((string) ($data['deskripsi'] ?? '')),
+          'tautan_cepat' => $tautan,
+          'cta_label' => trim((string) ($data['cta_label'] ?? '')),
+          'cta_url' => trim((string) ($data['cta_url'] ?? '')),
+      ];
+  };
+  $jalurIzin = $siapkanJalur($jalurIzin);
+  $jalurInvestasi = $siapkanJalur($jalurInvestasi);
+  $adaJalur = $jalurIzin['judul'] !== '' || $jalurInvestasi['judul'] !== '';
 @endphp
 
+@if($adaJalur)
 <!-- SECTION 1: JALUR CEPAT (Memisahkan Audiens Pemohon Izin & Investor, Menyatu Mulus dari Hero) -->
 <section id="jalur-cepat" class="pt-10 pb-16 sm:pt-14 sm:pb-22 bg-slate-50 relative overflow-hidden">
   <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
@@ -28,6 +40,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
       
+      @if($jalurIzin['judul'] !== '')
       <!-- Card 1: Jalur Perizinan (Interactive Spotlight Blue) -->
       <div 
         data-reveal="fade-up" 
@@ -39,10 +52,14 @@
         
         <div class="relative z-10">
           <div class="flex items-center justify-between mb-5">
+            @if($jalurIzin['badge'] !== '')
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/60">
               <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
               {{ $jalurIzin['badge'] }}
             </span>
+            @else
+            <span></span>
+            @endif
             <div class="w-12 h-12 rounded-2xl bg-[#0B57D0] text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -53,10 +70,13 @@
           <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight group-hover:text-blue-700 transition-colors">
             {{ $jalurIzin['judul'] }}
           </h3>
+          @if($jalurIzin['deskripsi'] !== '')
           <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
             {{ $jalurIzin['deskripsi'] }}
           </p>
+          @endif
 
+          @if(count($jalurIzin['tautan_cepat']) > 0)
           <!-- Tautan Cepat List -->
           <div class="mt-6 pt-6 border-t border-slate-100">
             <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Tautan Cepat Populer:</span>
@@ -74,8 +94,10 @@
               @endforeach
             </ul>
           </div>
+          @endif
         </div>
 
+        @if($jalurIzin['cta_label'] !== '' && $jalurIzin['cta_url'] !== '')
         <div class="mt-8 pt-4 relative z-10">
           <a href="{{ $jalurIzin['cta_url'] }}" class="btn-sheen w-full inline-flex items-center justify-center gap-2.5 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-semibold text-sm sm:text-[15px] px-6 py-3.5 rounded-xl shadow-md hover:shadow-lg transition duration-200">
             <span>{{ $jalurIzin['cta_label'] }}</span>
@@ -84,8 +106,11 @@
             </svg>
           </a>
         </div>
+        @endif
       </div>
+      @endif
 
+      @if($jalurInvestasi['judul'] !== '')
       <!-- Card 2: Jalur Investasi (Interactive Spotlight Gold) -->
       <div 
         data-reveal="fade-up" 
@@ -97,10 +122,14 @@
         
         <div class="relative z-10">
           <div class="flex items-center justify-between mb-5">
+            @if($jalurInvestasi['badge'] !== '')
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200/60">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               {{ $jalurInvestasi['badge'] }}
             </span>
+            @else
+            <span></span>
+            @endif
             <div class="w-12 h-12 rounded-2xl bg-[#F9B219] text-slate-900 flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
@@ -111,10 +140,13 @@
           <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight group-hover:text-amber-700 transition-colors">
             {{ $jalurInvestasi['judul'] }}
           </h3>
+          @if($jalurInvestasi['deskripsi'] !== '')
           <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
             {{ $jalurInvestasi['deskripsi'] }}
           </p>
+          @endif
 
+          @if(count($jalurInvestasi['tautan_cepat']) > 0)
           <!-- Tautan Cepat List -->
           <div class="mt-6 pt-6 border-t border-slate-100">
             <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Tautan Cepat Populer:</span>
@@ -132,8 +164,10 @@
               @endforeach
             </ul>
           </div>
+          @endif
         </div>
 
+        @if($jalurInvestasi['cta_label'] !== '' && $jalurInvestasi['cta_url'] !== '')
         <div class="mt-8 pt-4 relative z-10">
           <a href="{{ $jalurInvestasi['cta_url'] }}" class="btn-sheen w-full inline-flex items-center justify-center gap-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm sm:text-[15px] px-6 py-3.5 rounded-xl shadow-md hover:shadow-lg transition duration-200">
             <span>{{ $jalurInvestasi['cta_label'] }}</span>
@@ -142,9 +176,12 @@
             </svg>
           </a>
         </div>
+        @endif
       </div>
+      @endif
 
     </div>
 
   </div>
 </section>
+@endif

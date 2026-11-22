@@ -27,14 +27,10 @@ Hasil yang diharapkan:
 ## 3. Persiapan Lingkungan Test
 
 ### 3.1 Back end
-1. Buat database `db_dpmptsp_parepare_test` di container `db`, lewat phpMyAdmin atau perintah `mysql`.
-2. Buat file `.env.testing` yang berisi koneksi ke database test (`DB_HOST=db`, `DB_DATABASE=db_dpmptsp_parepare_test`).
+1. Buat database `db_dpmptsp_parepare_test` di MySQL lokal, lewat phpMyAdmin atau perintah `mysql`.
+2. Buat file `.env.testing` yang berisi koneksi ke database test (`DB_HOST=127.0.0.1`, `DB_DATABASE=db_dpmptsp_parepare_test`).
 3. Di `phpunit.xml`, tambahkan `DB_DATABASE=db_dpmptsp_parepare_test` sebagai pengaman kedua.
-4. Image Docker saat ini memakai `composer install --no-dev`, jadi PHPUnit belum terpasang. Tambahkan service baru `test` di `docker-compose.yml` dengan ketentuan:
-   - memakai image yang sama;
-   - mount seluruh folder project, supaya test terbaru langsung terbaca tanpa build ulang;
-   - menjalankan `composer install` lengkap dengan dev dependency;
-   - menjalankan `php artisan test`.
+4. PHPUnit terpasang lewat `composer install` lengkap dengan dev dependency, lalu test dijalankan dengan `php artisan test`.
 5. Hapus `tests/Feature/ExampleTest.php` dan `tests/Unit/ExampleTest.php` bawaan Laravel.
 
 ### 3.2 Front end
@@ -241,9 +237,9 @@ Sebelum setiap skenario, mock `axios` direset dan komponen di-mount ulang (tidak
 
 | Perintah | Fungsi |
 | :--- | :--- |
-| `docker compose run --rm test` | Menjalankan seluruh test back end |
-| `docker compose run --rm test php artisan test --filter=OpdTest` | Menjalankan satu file test |
-| `npm test` (di container Node) | Menjalankan seluruh test front end |
+| `php artisan test` | Menjalankan seluruh test back end |
+| `php artisan test --filter=OpdTest` | Menjalankan satu file test |
+| `npm test` | Menjalankan seluruh test front end |
 
 Tuliskan langkah ini juga di `README.md`.
 
@@ -277,7 +273,7 @@ Kerjakan per bagian dan pastikan semua test **hijau** sebelum lanjut ke bagian b
 ## 12. Kriteria Selesai
 
 - [x] Database test terpisah sudah dibuat dan test tidak pernah menyentuh database utama.
-- [x] Service `test` di Docker dan script `npm test` sudah tersedia.
+- [x] Script `npm test` sudah tersedia.
 - [x] Factory tersedia untuk semua model.
 - [x] Setiap route di `routes/web.php` punya minimal satu test (cek dengan `php artisan route:list`).
 - [x] Setiap route admin punya test hak akses (tamu, role ditolak, role diizinkan).

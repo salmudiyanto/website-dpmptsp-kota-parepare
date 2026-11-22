@@ -66,6 +66,31 @@
   <!-- 3. MAIN CENTERED CONTENT CONTAINER -->
   <main class="py-12 sm:py-16 bg-slate-50/60 relative">
     <div class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 space-y-20 sm:space-y-24">
+      @php
+        // Semua isi halaman hanya dari database (menu Tentang Kami); bagian kosong menampilkan pesan kosong.
+        $latar = $about['latar_belakang'];
+        $dasarHukum = $about['dasar_hukum'];
+        $visiMisi = $about['visi_misi'];
+        $daftarMisi = isset($visiMisi['misi']) && is_array($visiMisi['misi']) ? $visiMisi['misi'] : [];
+        $tupoksi = $about['tupoksi'];
+        $daftarFungsi = isset($tupoksi['fungsi']) && is_array($tupoksi['fungsi']) ? $tupoksi['fungsi'] : [];
+        $struktur = $about['struktur'];
+        $daftarPejabat = isset($struktur['pejabat']) && is_array($struktur['pejabat']) ? $struktur['pejabat'] : [];
+        $daftarStaf = isset($struktur['staf']) && is_array($struktur['staf']) ? $struktur['staf'] : [];
+        $fasilitas = $about['fasilitas'];
+        $daftarFasilitas = isset($fasilitas['daftar']) && is_array($fasilitas['daftar']) ? $fasilitas['daftar'] : [];
+        $integritas = $about['integritas'];
+        $daftarPoin = isset($integritas['poin']) && is_array($integritas['poin']) ? $integritas['poin'] : [];
+        $daftarPrestasi = isset($integritas['prestasi']) && is_array($integritas['prestasi']) ? $integritas['prestasi'] : [];
+        $alamatKantor = \App\Models\SiteSetting::get('instansi_alamat');
+        $statistikLatar = array_filter([
+          'Tahun Berdiri' => $latar['tahun_berdiri'] ?? '',
+          'Layanan Terpadu' => $latar['total_layanan'] ?? '',
+          'Mitra Bergabung di MPP' => $latar['instansi_bergabung'] ?? '',
+        ], function ($nilai) { return trim((string) $nilai) !== ''; });
+        $paragrafLatar = array_filter(array_map('trim', explode("\n", (string) ($latar['teks'] ?? ''))));
+        $pesanKosong = 'text-sm text-slate-500 bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center';
+      @endphp
 
       <!-- ========================================================= -->
       <!-- BAGIAN 1: LATAR BELAKANG                                  -->
@@ -77,65 +102,67 @@
           </span>
         </div>
         
+        @if(empty($latar))
+          <p class="{{ $pesanKosong }}">Belum ada data latar belakang.</p>
+        @else
         <div class="space-y-2">
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            {{ $about['latar_belakang']['judul'] ?? 'Latar Belakang & Sejarah Pelayanan' }}
+            {{ $latar['judul'] ?? 'Latar Belakang' }}
           </h2>
+          @if(!empty($latar['subjudul']))
           <p class="text-sm sm:text-base font-semibold text-blue-800">
-            {{ $about['latar_belakang']['subjudul'] ?? '' }}
+            {{ $latar['subjudul'] }}
           </p>
+          @endif
         </div>
 
         <div class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm">
+          @if(!empty($latar['gambar']))
           <!-- Hero Banner Image -->
           <div class="relative h-64 sm:h-96 w-full overflow-hidden bg-slate-900">
-            <img 
-              src="{{ asset($about['latar_belakang']['gambar'] ?? 'images/bg.webp') }}" 
-              alt="Gedung MPP DPMPTSP Kota Parepare" 
+            <img
+              src="{{ asset($latar['gambar']) }}"
+              alt="Gedung MPP DPMPTSP Kota Parepare"
               class="w-full h-full object-cover"
               onerror="this.src='{{ asset('images/bg.webp') }}'"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent"></div>
-            
+
             <div class="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4 text-white">
               <div>
                 <span class="text-xs uppercase tracking-widest text-amber-300 font-bold block mb-1">Gedung Pelayanan Terpadu</span>
                 <h3 class="text-xl sm:text-3xl font-black tracking-tight">Mal Pelayanan Publik (MPP) Kota Parepare</h3>
-                <p class="text-xs sm:text-sm text-slate-200 mt-1">Jl. Veteran No. 28, Mallusetasi, Kec. Ujung, Kota Parepare</p>
+                @if($alamatKantor)
+                  <p class="text-xs sm:text-sm text-slate-200 mt-1">{{ $alamatKantor }}</p>
+                @endif
               </div>
             </div>
           </div>
+          @endif
 
           <div class="p-6 sm:p-10 space-y-8">
+            @if(count($statistikLatar) > 0)
             <!-- Stat Highlights Bar -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 rounded-2xl bg-gradient-to-r from-slate-50 to-blue-50/50 border border-slate-200 text-center">
+            @php $kolomStat = [1 => 'sm:grid-cols-1', 2 => 'sm:grid-cols-2', 3 => 'sm:grid-cols-3']; @endphp
+            <div class="grid grid-cols-1 {{ $kolomStat[count($statistikLatar)] }} gap-4 p-5 rounded-2xl bg-gradient-to-r from-slate-50 to-blue-50/50 border border-slate-200 text-center">
+              @foreach($statistikLatar as $labelStat => $nilaiStat)
               <div>
-                <span class="block text-2xl sm:text-3xl font-black text-blue-700">{{ $about['latar_belakang']['tahun_berdiri'] ?? '2016' }}</span>
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tahun Berdiri</span>
+                <span class="block text-2xl sm:text-3xl font-black text-blue-700">{{ $nilaiStat }}</span>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $labelStat }}</span>
               </div>
-              <div>
-                <span class="block text-2xl sm:text-3xl font-black text-blue-700">{{ $about['latar_belakang']['total_layanan'] ?? '120+' }}</span>
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Layanan Terpadu</span>
-              </div>
-              <div>
-                <span class="block text-2xl sm:text-3xl font-black text-blue-700">{{ $about['latar_belakang']['instansi_bergabung'] ?? '24 Instansi' }}</span>
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mitra Bergabung di MPP</span>
-              </div>
+              @endforeach
             </div>
+            @endif
 
             <!-- Narration Text -->
             <div class="prose prose-slate max-w-none text-sm sm:text-base leading-relaxed text-slate-600 space-y-4">
-              @php
-                $paragraphs = explode("\n", $about['latar_belakang']['teks'] ?? '');
-              @endphp
-              @foreach($paragraphs as $p)
-                @if(trim($p))
-                  <p>{{ trim($p) }}</p>
-                @endif
+              @foreach($paragrafLatar as $p)
+                <p>{{ $p }}</p>
               @endforeach
             </div>
           </div>
         </div>
+        @endif
       </section>
 
       <!-- ========================================================= -->
@@ -157,8 +184,11 @@
           </p>
         </div>
 
+        @if(count($dasarHukum) === 0)
+          <p class="{{ $pesanKosong }}">Belum ada data dasar hukum.</p>
+        @endif
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-          @foreach($about['dasar_hukum'] as $hukum)
+          @foreach($dasarHukum as $hukum)
             <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between group">
               <div>
                 <div class="mb-3">
@@ -173,10 +203,10 @@
                   </span>
                 </div>
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-blue-700 transition leading-snug">
-                  {{ $hukum['nomor'] }}
+                  {{ $hukum['nomor'] ?? '' }}
                 </h3>
                 <p class="text-xs sm:text-[13px] text-slate-600 mt-2.5 leading-relaxed">
-                  {{ $hukum['tentang'] }}
+                  {{ $hukum['tentang'] ?? '' }}
                 </p>
               </div>
             </div>
@@ -200,22 +230,29 @@
           </h2>
         </div>
 
+        @if(empty($visiMisi['visi']) && count($daftarMisi) === 0 && empty($visiMisi['moto']) && empty($visiMisi['maklumat']))
+          <p class="{{ $pesanKosong }}">Belum ada data visi dan misi.</p>
+        @endif
+
+        @if(!empty($visiMisi['visi']))
         <!-- Visi Box Highlight -->
         <div class="bg-gradient-to-br from-blue-900 via-blue-950 to-slate-900 rounded-3xl p-6 sm:p-10 text-white relative overflow-hidden shadow-lg">
           <div class="relative z-10 space-y-3">
             <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Visi Instansi</span>
             <blockquote class="text-lg sm:text-2xl font-extrabold leading-snug tracking-tight text-white">
-              "{{ $about['visi_misi']['visi'] ?? '' }}"
+              "{{ $visiMisi['visi'] }}"
             </blockquote>
           </div>
           <div class="absolute -right-8 -bottom-8 w-48 h-48 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
         </div>
+        @endif
 
+        @if(count($daftarMisi) > 0)
         <!-- 4 Misi Grid -->
         <div class="space-y-4">
           <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600">Misi Pelayanan & Investasi</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            @foreach($about['visi_misi']['misi'] as $idx => $misi)
+            @foreach($daftarMisi as $idx => $misi)
               <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 flex items-start gap-4 shadow-sm hover:border-blue-300 transition">
                 <span class="w-8 h-8 rounded-xl bg-blue-600 text-white text-xs font-black flex items-center justify-center shrink-0 shadow-sm shadow-blue-600/30">
                   {{ $idx + 1 }}
@@ -227,17 +264,23 @@
             @endforeach
           </div>
         </div>
+        @endif
 
+        @if(!empty($visiMisi['moto']) || !empty($visiMisi['maklumat']))
         <!-- Moto & Maklumat Banner -->
         <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-3xl p-6 sm:p-8 border border-amber-200/90 flex flex-col md:flex-row items-center justify-between gap-6">
           <div class="space-y-2 text-center md:text-left">
+            @if(!empty($visiMisi['moto']))
             <span class="text-[11px] font-bold uppercase tracking-widest text-amber-800">Moto Pelayanan Kami</span>
             <h4 class="text-xl sm:text-2xl font-black text-amber-950 tracking-tight">
-              "{{ $about['visi_misi']['moto'] ?? 'MELAYANI DENGAN HATI, CEPAT, TEPAT, DAN BERINTEGRITAS' }}"
+              "{{ $visiMisi['moto'] }}"
             </h4>
+            @endif
+            @if(!empty($visiMisi['maklumat']))
             <p class="text-xs sm:text-sm text-amber-900/80 max-w-2xl leading-relaxed">
-              {{ $about['visi_misi']['maklumat'] ?? '' }}
+              {{ $visiMisi['maklumat'] }}
             </p>
+            @endif
           </div>
           <div class="shrink-0">
             <a href="{{ url('/unduhan') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs sm:text-sm font-bold transition shadow-sm">
@@ -246,6 +289,7 @@
             </a>
           </div>
         </div>
+        @endif
       </section>
 
       <!-- ========================================================= -->
@@ -264,35 +308,43 @@
           </h2>
         </div>
 
+        @if(empty($tupoksi['tugas_pokok']) && count($daftarFungsi) === 0)
+          <p class="{{ $pesanKosong }}">Belum ada data tugas pokok dan fungsi.</p>
+        @endif
+
+        @if(!empty($tupoksi['tugas_pokok']))
         <!-- Tugas Pokok -->
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm space-y-3">
           <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Tugas Pokok Dinas</span>
           <p class="text-sm sm:text-base text-slate-800 leading-relaxed font-semibold">
-            {{ $about['tupoksi']['tugas_pokok'] ?? '' }}
+            {{ $tupoksi['tugas_pokok'] }}
           </p>
         </div>
+        @endif
 
+        @if(count($daftarFungsi) > 0)
         <!-- 5 Fungsi Utama -->
         <div class="space-y-3">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Fungsi Utama Dinas</span>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-            @foreach($about['tupoksi']['fungsi'] as $f)
+            @foreach($daftarFungsi as $f)
               <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 hover:border-blue-300 transition shadow-sm space-y-2 group">
                 <div class="flex items-center gap-3">
                   <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 text-xs font-black flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition">
-                    {{ $f['nomor'] ?? '01' }}
+                    {{ !empty($f['nomor']) ? $f['nomor'] : str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
                   </span>
                   <h3 class="text-sm sm:text-base font-bold text-slate-900">
-                    {{ $f['judul'] }}
+                    {{ $f['judul'] ?? '' }}
                   </h3>
                 </div>
                 <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed pl-11">
-                  {{ $f['deskripsi'] }}
+                  {{ $f['deskripsi'] ?? '' }}
                 </p>
               </div>
             @endforeach
           </div>
         </div>
+        @endif
       </section>
 
       <!-- ========================================================= -->
@@ -313,30 +365,38 @@
           </p>
         </div>
 
+        @if(empty($struktur['bagan_gambar']) && count($daftarPejabat) === 0 && count($daftarStaf) === 0)
+          <p class="{{ $pesanKosong }}">Belum ada data struktur organisasi.</p>
+        @endif
+
+        @if(!empty($struktur['bagan_gambar']))
         <!-- 1. Bagan Struktur Organisasi (Wide Centered) -->
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h3 class="text-base font-extrabold text-slate-900">Bagan Struktur Organisasi DPMPTSP</h3>
-              <p class="text-xs text-slate-500 mt-0.5">{{ $about['struktur']['bagan_keterangan'] ?? 'Berdasarkan Peraturan Walikota Parepare No. 24 Tahun 2021' }}</p>
+              @if(!empty($struktur['bagan_keterangan']))
+                <p class="text-xs text-slate-500 mt-0.5">{{ $struktur['bagan_keterangan'] }}</p>
+              @endif
             </div>
-            <a href="{{ asset($about['struktur']['bagan_gambar'] ?? 'images/tentang/bagan-struktur.svg') }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            <a href="{{ asset($struktur['bagan_gambar']) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
               <span>Buka Gambar Penuh</span>
             </a>
           </div>
 
           <div class="w-full bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-8 overflow-hidden flex items-center justify-center">
-            <img 
-              src="{{ asset($about['struktur']['bagan_gambar'] ?? 'images/tentang/bagan-struktur.svg') }}" 
-              alt="Bagan Struktur Organisasi DPMPTSP Kota Parepare" 
+            <img
+              src="{{ asset($struktur['bagan_gambar']) }}"
+              alt="Bagan Struktur Organisasi DPMPTSP Kota Parepare"
               class="max-w-full h-auto object-contain rounded-xl shadow-sm max-h-[550px]"
               loading="lazy"
-              onerror="this.src='{{ asset('images/tentang/bagan-struktur.svg') }}'"
             />
           </div>
         </div>
+        @endif
 
+        @if(count($daftarPejabat) > 0)
         <!-- 2. Profil Pejabat Struktural (Kadis s/d Kasi - DENGAN FOTO) -->
         <div class="space-y-5">
           <div class="border-b border-slate-200 pb-3">
@@ -347,28 +407,28 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($about['struktur']['pejabat'] as $pejabat)
+            @foreach($daftarPejabat as $pejabat)
               <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:border-blue-400 hover:shadow-lg transition-all duration-200 flex flex-col justify-between group">
                 <div>
                   <!-- Foto Pejabat -->
                   <div class="h-64 w-full bg-slate-900 overflow-hidden relative flex items-center justify-center">
                     <img 
                       src="{{ asset($pejabat['foto'] ?? 'images/pejabat/avatar-pejabat.svg') }}" 
-                      alt="Foto {{ $pejabat['nama'] }}" 
+                      alt="Foto {{ $pejabat['nama'] ?? '' }}" 
                       class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
                       onerror="this.src='{{ asset('images/pejabat/avatar-pejabat.svg') }}'"
                     />
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"></div>
                     <span class="absolute bottom-3 left-4 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-blue-600 text-white shadow-sm">
-                      {{ $pejabat['jabatan'] }}
+                      {{ $pejabat['jabatan'] ?? '' }}
                     </span>
                   </div>
 
                   <!-- Identitas Pejabat -->
                   <div class="p-5">
                     <h4 class="text-base font-extrabold text-slate-900 group-hover:text-blue-700 transition leading-snug">
-                      {{ $pejabat['nama'] }}
+                      {{ $pejabat['nama'] ?? '' }}
                     </h4>
                     
                     <div class="mt-3 space-y-1.5 text-xs text-slate-500 border-t border-slate-100 pt-3">
@@ -391,7 +451,9 @@
             @endforeach
           </div>
         </div>
+        @endif
 
+        @if(count($daftarStaf) > 0)
         <!-- 3. Staf / Pelaksana (Di Bawah Kasi - NAMA & JABATAN SAJA TANPA FOTO) -->
         <div class="space-y-4">
           <div class="border-b border-slate-200 pb-3">
@@ -413,15 +475,17 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
-                  @foreach($about['struktur']['staf'] as $idx => $staf)
+                  @foreach($daftarStaf as $idx => $staf)
                     <tr class="hover:bg-slate-50/70 transition">
-                      <td class="py-3.5 px-4 text-center font-mono text-slate-400">{{ $idx + 1 }}</td>
-                      <td class="py-3.5 px-4 font-bold text-slate-900">{{ $staf['nama'] }}</td>
-                      <td class="py-3.5 px-4 text-slate-600">{{ $staf['jabatan'] }}</td>
+                      <td class="py-3.5 px-4 text-center font-mono text-slate-400">{{ $loop->iteration }}</td>
+                      <td class="py-3.5 px-4 font-bold text-slate-900">{{ $staf['nama'] ?? '' }}</td>
+                      <td class="py-3.5 px-4 text-slate-600">{{ $staf['jabatan'] ?? '' }}</td>
                       <td class="py-3.5 px-4">
+                        @if(!empty($staf['unit']))
                         <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                          {{ $staf['unit'] ?? 'DPMPTSP' }}
+                          {{ $staf['unit'] }}
                         </span>
+                        @endif
                       </td>
                     </tr>
                   @endforeach
@@ -430,6 +494,7 @@
             </div>
           </div>
         </div>
+        @endif
       </section>
 
       <!-- ========================================================= -->
@@ -448,6 +513,11 @@
           </h2>
         </div>
 
+        @if(empty($fasilitas['sdm_info']) && count($daftarFasilitas) === 0)
+          <p class="{{ $pesanKosong }}">Belum ada data sumber daya dan fasilitas.</p>
+        @endif
+
+        @if(!empty($fasilitas['sdm_info']))
         <!-- SDM Overview Banner -->
         <div class="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-3xl p-6 sm:p-8 text-white shadow-sm flex flex-col md:flex-row items-center gap-6">
           <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
@@ -456,14 +526,15 @@
           <div class="space-y-1">
             <h3 class="text-base font-extrabold text-white">Dukungan Sumber Daya Manusia Bersertifikasi</h3>
             <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
-              {{ $about['fasilitas']['sdm_info'] ?? '' }}
+              {{ $fasilitas['sdm_info'] }}
             </p>
           </div>
         </div>
+        @endif
 
         <!-- 6 Fasilitas Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          @foreach($about['fasilitas']['daftar'] as $fas)
+          @foreach($daftarFasilitas as $fas)
             <div class="bg-white rounded-2xl p-6 border border-slate-200/90 hover:border-blue-300 hover:shadow-md transition flex flex-col justify-between group">
               <div class="space-y-3">
                 <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition">
@@ -482,10 +553,10 @@
                   @endif
                 </div>
                 <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700 transition">
-                  {{ $fas['nama'] }}
+                  {{ $fas['nama'] ?? '' }}
                 </h3>
                 <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-                  {{ $fas['deskripsi'] }}
+                  {{ $fas['deskripsi'] ?? '' }}
                 </p>
               </div>
             </div>
@@ -508,21 +579,31 @@
           </h2>
         </div>
 
+        @if(empty($integritas['judul']) && empty($integritas['teks']) && count($daftarPoin) === 0 && count($daftarPrestasi) === 0)
+          <p class="{{ $pesanKosong }}">Belum ada data integritas dan prestasi.</p>
+        @endif
+
+        @if(!empty($integritas['judul']) || !empty($integritas['teks']) || count($daftarPoin) > 0)
         <!-- Komitmen Zona Integritas (WBK/WBBM) -->
         <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/90 shadow-sm space-y-6">
           <div class="space-y-2">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Deklarasi Zona Integritas</span>
+            @if(!empty($integritas['judul']))
             <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">
-              {{ $about['integritas']['judul'] ?? 'Pembangunan Zona Integritas Menuju WBK & WBBM' }}
+              {{ $integritas['judul'] }}
             </h3>
+            @endif
+            @if(!empty($integritas['teks']))
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
-              {{ $about['integritas']['teks'] ?? '' }}
+              {{ $integritas['teks'] }}
             </p>
+            @endif
           </div>
 
+          @if(count($daftarPoin) > 0)
           <!-- 4 Poin Integritas -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-            @foreach($about['integritas']['poin'] as $poin)
+            @foreach($daftarPoin as $poin)
               <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
                 <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
@@ -533,8 +614,11 @@
               </div>
             @endforeach
           </div>
+          @endif
         </div>
+        @endif
 
+        @if(count($daftarPrestasi) > 0)
         <!-- Prestasi & Penghargaan -->
         <div class="space-y-5">
           <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
@@ -542,26 +626,27 @@
           </h3>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            @foreach($about['integritas']['prestasi'] as $pres)
+            @foreach($daftarPrestasi as $pres)
               <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm flex items-start gap-4 hover:border-amber-400 hover:shadow-md transition">
                 <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-black shrink-0">
-                  {{ $pres['tahun'] }}
+                  {{ $pres['tahun'] ?? '' }}
                 </span>
                 <div class="space-y-1">
                   <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
-                    {{ $pres['nama'] }}
+                    {{ $pres['nama'] ?? '' }}
                   </h4>
                   <p class="text-xs font-semibold text-blue-700">
-                    {{ $pres['pemberi'] }}
+                    {{ $pres['pemberi'] ?? '' }}
                   </p>
                   <p class="text-xs text-slate-500 leading-relaxed mt-1">
-                    {{ $pres['keterangan'] }}
+                    {{ $pres['keterangan'] ?? '' }}
                   </p>
                 </div>
               </div>
             @endforeach
           </div>
         </div>
+        @endif
       </section>
 
     </div>

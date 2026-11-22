@@ -79,17 +79,17 @@
 
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Tahun Berdiri / Pelayanan</label>
-                        <input type="text" name="latar_belakang_tahun" value="{{ old('latar_belakang_tahun', $about['latar_belakang']['tahun_berdiri'] ?? '2016') }}" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="text" name="latar_belakang_tahun" value="{{ old('latar_belakang_tahun', $about['latar_belakang']['tahun_berdiri'] ?? '') }}" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Total Layanan / Izin</label>
-                        <input type="text" name="latar_belakang_layanan" value="{{ old('latar_belakang_layanan', $about['latar_belakang']['total_layanan'] ?? '120+') }}" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="text" name="latar_belakang_layanan" value="{{ old('latar_belakang_layanan', $about['latar_belakang']['total_layanan'] ?? '') }}" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Jumlah Instansi di MPP</label>
-                        <input type="text" name="latar_belakang_instansi" value="{{ old('latar_belakang_instansi', $about['latar_belakang']['instansi_bergabung'] ?? '24 Instansi') }}" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="text" name="latar_belakang_instansi" value="{{ old('latar_belakang_instansi', $about['latar_belakang']['instansi_bergabung'] ?? '') }}" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
                     <div class="sm:col-span-2 p-5 bg-slate-950 border border-slate-800 rounded-xl space-y-3">
@@ -215,7 +215,7 @@
                         </div>
 
                         <div id="fungsiListContainer" class="space-y-4">
-                            @forelse($about['tupoksi']['fungsi'] as $idx => $f)
+                            @forelse(($about['tupoksi']['fungsi'] ?? []) as $idx => $f)
                                 <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-3 fungsi-row">
                                     <div class="flex items-center justify-between">
                                         <span class="text-xs font-bold text-blue-400">Fungsi #<span class="fungsi-index">{{ $idx + 1 }}</span></span>
@@ -285,7 +285,7 @@
                     </div>
 
                     <div id="pejabatListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        @forelse($about['struktur']['pejabat'] as $idx => $p)
+                        @forelse(($about['struktur']['pejabat'] ?? []) as $idx => $p)
                             <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-3 pejabat-row relative">
                                 <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
                                     <span class="text-xs font-bold text-amber-400">Pejabat #<span class="pejabat-index">{{ $idx + 1 }}</span></span>
@@ -342,7 +342,7 @@
                     </div>
 
                     <div id="stafListContainer" class="space-y-3">
-                        @forelse($about['struktur']['staf'] as $idx => $s)
+                        @forelse(($about['struktur']['staf'] ?? []) as $idx => $s)
                             <div class="p-4 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl space-y-3 staf-row relative group transition">
                                 <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
                                     <span class="text-xs font-bold text-blue-400 flex items-center gap-2">
@@ -403,7 +403,7 @@
                         </div>
 
                         <div id="fasilitasListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            @forelse($about['fasilitas']['daftar'] as $idx => $fas)
+                            @forelse(($about['fasilitas']['daftar'] ?? []) as $idx => $fas)
                                 <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-3 fasilitas-row">
                                     <div class="flex items-center justify-between">
                                         <span class="text-xs font-bold text-emerald-400">Fasilitas #<span class="fasilitas-index">{{ $idx + 1 }}</span></span>
@@ -478,7 +478,7 @@
                     </div>
 
                     <div id="prestasiListContainer" class="space-y-3">
-                        @forelse($about['integritas']['prestasi'] as $idx => $pres)
+                        @forelse(($about['integritas']['prestasi'] ?? []) as $idx => $pres)
                             <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-2.5 prestasi-row">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-amber-400">Prestasi #<span class="prestasi-index">{{ $idx + 1 }}</span></span>

@@ -27,15 +27,19 @@
         <button type="button" onclick="filterAplikasi('all', this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-blue-700 shadow-sm">
           Semua
         </button>
-        <button type="button" onclick="filterAplikasi('Perizinan', this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
-          Perizinan
+        @php
+          // Tombol filter mengikuti kategori yang dipakai data aplikasi (urutan sesuai ServiceApp::KATEGORI)
+          $kategoriDipakai = collect($aplikasi)->pluck('kategori')->filter()->unique()->all();
+          $kategoriFilter = array_values(array_unique(array_merge(
+              array_values(array_intersect(\App\Models\ServiceApp::KATEGORI, $kategoriDipakai)),
+              array_values(array_diff($kategoriDipakai, \App\Models\ServiceApp::KATEGORI))
+          )));
+        @endphp
+        @foreach($kategoriFilter as $kategori)
+        <button type="button" data-kategori="{{ $kategori }}" onclick="filterAplikasi(this.dataset.kategori, this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
+          {{ $kategori }}
         </button>
-        <button type="button" onclick="filterAplikasi('Investasi', this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
-          Investasi
-        </button>
-        <button type="button" onclick="filterAplikasi('Pengaduan', this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
-          Pengaduan
-        </button>
+        @endforeach
       </div>
       @endif
     </div>

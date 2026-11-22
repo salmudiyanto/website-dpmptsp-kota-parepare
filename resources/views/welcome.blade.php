@@ -6,9 +6,18 @@
 @section('content')
 
 @php
-  $heroBadge = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('hero_badge') : null;
-  $heroHeadline = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('hero_headline') : null;
-  $heroSubheadline = class_exists(\App\Models\SiteSetting::class) ? \App\Models\SiteSetting::get('hero_subheadline') : null;
+  // Isi hero hanya dari Settings admin (menu Hero). Judul kosong memakai tagline/nama instansi dari Settings.
+  $heroBadge = \App\Models\SiteSetting::get('hero_badge');
+  $heroHeadline = trim((string) \App\Models\SiteSetting::get('hero_headline'));
+  if ($heroHeadline === '') {
+      $heroHeadline = trim((string) (\App\Models\SiteSetting::get('instansi_tagline') ?: \App\Models\SiteSetting::get('instansi_nama')));
+  }
+  // Baris terakhir judul diberi aksen warna biru + ornamen kuning
+  $heroBaris = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $heroHeadline)), 'strlen'));
+  $heroBarisAkhir = count($heroBaris) > 1 ? array_pop($heroBaris) : null;
+  $heroSubheadline = \App\Models\SiteSetting::get('hero_subheadline');
+  // Pencarian populer: jenis izin aktif dari menu Jenis Perizinan admin
+  $heroPopuler = \App\Models\PermitType::active()->take(4)->pluck('nama');
 @endphp
 
   <!-- SECTION 0: HERO SECTION DENGAN BACKGROUND BG.WEBP, PARALLAX, FEATURE CARDS & WAVE BRIDGE -->
@@ -31,15 +40,22 @@
     <div class="max-w-7xl mx-auto w-full relative z-10 my-auto py-4 sm:py-6 lg:py-4">
       <div class="w-full lg:max-w-2xl xl:max-w-[620px] flex flex-col items-start text-left">
         
+        @if($heroBadge)
+        <!-- Badge Hero (dari Settings admin) -->
+        <span class="hero-stagger inline-flex items-center gap-1.5 px-3 py-1 mb-4 rounded-full text-[11px] sm:text-xs font-bold tracking-wide uppercase bg-[#E8F0FE] text-blue-700 border border-blue-200/70" style="--stagger-delay: 60ms;">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#F9B219]"></span>
+          {{ $heroBadge }}
+        </span>
+        @endif
+
         <!-- Headline dengan Staggered Entrance dan aksen kuning -->
         <h1 class="hero-stagger text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-extrabold tracking-tight text-slate-900 leading-[1.2] sm:leading-[1.16]" style="--stagger-delay: 120ms;">
-          @if($heroHeadline && $heroHeadline !== 'Kemudahan Berusaha & Investasi Terpadu di Kota Parepare')
-            {!! nl2br(e($heroHeadline)) !!}
-          @else
-            Melayani Perizinan,<br>
-            Mendorong Investasi,<br>
+          @foreach($heroBaris as $baris)
+            {{ $baris }}<br>
+          @endforeach
+          @if($heroBarisAkhir)
             <span class="inline-flex items-center gap-2 text-[#0B57D0]">
-              Membangun Parepare
+              {{ $heroBarisAkhir }}
               <!-- Yellow sparkle/accent ornament -->
               <svg class="w-6 h-6 sm:w-8 sm:h-8 text-[#F9B219] inline-block -mt-1.5 animate-pulse" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"/>
@@ -48,10 +64,12 @@
           @endif
         </h1>
 
+        @if($heroSubheadline)
         <!-- Subheadline -->
         <p class="hero-stagger mt-4 sm:mt-6 text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed max-w-xl" style="--stagger-delay: 200ms;">
-          {{ $heroSubheadline ?: 'DPMPTSP Kota Parepare hadir untuk memberikan pelayanan perizinan yang mudah, cepat, transparan dan berintegritas demi kemajuan kota yang kita cintai.' }}
+          {{ $heroSubheadline }}
         </p>
+        @endif
 
         <!-- Big Search Bar + Interactive Search Quick-Pills -->
         <div class="hero-stagger mt-6 sm:mt-8 w-full max-w-lg" style="--stagger-delay: 270ms;">
@@ -86,22 +104,17 @@
             </button>
           </form>
 
-          <!-- Interactive Search Quick-Pills (Pencarian Populer) -->
+          @if($heroPopuler->isNotEmpty())
+          <!-- Interactive Search Quick-Pills (jenis izin aktif dari database) -->
           <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
             <span class="font-bold text-slate-500 mr-1">Populer:</span>
-            <button type="button" onclick="applyHeroQuickSearch('SIP Dokter')" class="px-2.5 py-1 rounded-full bg-white/90 hover:bg-[#0B57D0] text-slate-700 hover:text-white border border-slate-200/90 font-semibold shadow-sm transition-all duration-200">
-              SIP Dokter
+            @foreach($heroPopuler as $namaIzin)
+            <button type="button" data-kata-kunci="{{ $namaIzin }}" onclick="applyHeroQuickSearch(this.dataset.kataKunci)" class="px-2.5 py-1 rounded-full bg-white/90 hover:bg-[#0B57D0] text-slate-700 hover:text-white border border-slate-200/90 font-semibold shadow-sm transition-all duration-200">
+              {{ $namaIzin }}
             </button>
-            <button type="button" onclick="applyHeroQuickSearch('Persetujuan Bangunan')" class="px-2.5 py-1 rounded-full bg-white/90 hover:bg-[#0B57D0] text-slate-700 hover:text-white border border-slate-200/90 font-semibold shadow-sm transition-all duration-200">
-              PBG Bangunan
-            </button>
-            <button type="button" onclick="applyHeroQuickSearch('Reklame')" class="px-2.5 py-1 rounded-full bg-white/90 hover:bg-[#0B57D0] text-slate-700 hover:text-white border border-slate-200/90 font-semibold shadow-sm transition-all duration-200">
-              Izin Reklame
-            </button>
-            <button type="button" onclick="applyHeroQuickSearch('Klinik')" class="px-2.5 py-1 rounded-full bg-white/90 hover:bg-[#0B57D0] text-slate-700 hover:text-white border border-slate-200/90 font-semibold shadow-sm transition-all duration-200">
-              Izin Klinik
-            </button>
+            @endforeach
           </div>
+          @endif
         </div>
 
         <!-- CTA Buttons -->
