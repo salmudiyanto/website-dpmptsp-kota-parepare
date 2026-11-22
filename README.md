@@ -77,3 +77,20 @@ npm test
 ```
 
 Catatan temuan bug selama penulisan test: [tests/TEMUAN.md](tests/TEMUAN.md).
+
+## URL tanpa `/public`
+
+Portal dibuka tanpa `/public` di URL. URL lama dengan `/public` dialihkan permanen (301).
+
+**Lokal (XAMPP, Apache):**
+- `.htaccess` di root proyek meneruskan semua request ke folder `public`.
+- Isi `.env`: `APP_URL=http://localhost/nama-folder` (tanpa garis miring di akhir), lalu `php artisan config:clear`.
+- Buka `http://localhost/nama-folder/`, bukan `.../public/`.
+
+**Production (Apache):**
+1. Arahkan document root virtual host ke folder `public` proyek, dan aktifkan `AllowOverride All`.
+2. `.env`: `APP_URL=https://dpmptsp.pareparekota.go.id` (tanpa garis miring di akhir), `APP_ENV=production`, `APP_DEBUG=false`.
+3. Jika di belakang proxy/load balancer yang menangani HTTPS, atur `TrustProxies` (`app/Http/Middleware/TrustProxies.php`).
+4. Alihkan `http://` ke `https://` di konfigurasi Apache.
+5. Setelah `git pull`: `php artisan config:clear`, `php artisan view:clear`, lalu `php artisan config:cache` jika dipakai.
+6. Pastikan `/.env`, `/composer.json`, dan `/vendor/autoload.php` tidak bisa dibuka (harus 404/403).

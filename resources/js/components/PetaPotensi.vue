@@ -63,6 +63,11 @@ export default {
       type: Array,
       default: null
     },
+    // Alamat halaman katalog investasi dari Blade (agar benar di subfolder)
+    katalogUrl: {
+      type: String,
+      default: "/investasi"
+    },
     zoom: {
       type: Number,
       default: 13
@@ -168,6 +173,7 @@ export default {
           fillOpacity: 0.9
         }).addTo(this.map);
 
+        const katalogUrl = this.katalogUrl;
         const popupContent = `
           <div style="font-family: inherit; font-size: 12px; line-height: 1.4; min-width: 170px;">
             <span style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #0B57D0; display: block; margin-bottom: 2px;">
@@ -179,7 +185,7 @@ export default {
             <span style="color: #059669; font-weight: 700; display: block; margin-bottom: 6px;">
               Est. Nilai: ${point.nilai}
             </span>
-            <a href="/investasi" style="color: #0B57D0; font-weight: 700; text-decoration: underline; font-size: 11px;">
+            <a href="${katalogUrl}" style="color: #0B57D0; font-weight: 700; text-decoration: underline; font-size: 11px;">
               Lihat Katalog &rarr;
             </a>
           </div>

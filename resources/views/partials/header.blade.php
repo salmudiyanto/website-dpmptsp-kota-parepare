@@ -1,5 +1,5 @@
 <!-- HEADER NAVBAR (Menyatu dengan Hero di posisi atas, transisi glassmorphism saat scroll) -->
-<header id="mainHeader" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 pt-3 md:pt-5 pb-3 px-4 sm:px-8 lg:px-12 bg-transparent">
+<header id="mainHeader" data-beranda="{{ request()->is('/') ? '1' : '0' }}" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 pt-3 md:pt-5 pb-3 px-4 sm:px-8 lg:px-12 bg-transparent">
   
   <!-- Top Scroll Progress Bar (Compositor-Friendly scaleX) -->
   <div class="fixed top-0 left-0 right-0 h-[3px] bg-transparent pointer-events-none z-50 overflow-hidden">

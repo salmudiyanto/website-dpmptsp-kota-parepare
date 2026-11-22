@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # URL lama yang diketik dengan /public dialihkan permanen (301) ke URL tanpa /public.
+    # THE_REQUEST hanya berisi request asli dari browser, jadi tidak terjadi redirect berulang.
+    # Di production (document root = public) URL tidak memuat /public sehingga aturan ini tidak aktif.
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s(.*?)/public(/[^\s?]*)?(\?[^\s]*)?\sHTTP/ [NC]
+    RewriteRule ^ %1%2%3 [R=301,L,NE]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
