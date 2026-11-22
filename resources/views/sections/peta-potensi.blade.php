@@ -40,6 +40,7 @@
         :points="{{ json_encode($titik) }}"
         :center="{{ json_encode($pusatPeta) }}"
         :zoom="13"
+        katalog-url="{{ url('/investasi') }}"
       ></peta-potensi>
       @else
       <p class="text-sm text-slate-500 bg-slate-50 rounded-3xl border border-dashed border-slate-300 p-10 text-center">Belum ada data titik pada peta potensi.</p>

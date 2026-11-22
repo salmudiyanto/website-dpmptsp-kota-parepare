@@ -164,6 +164,13 @@ describe('PetaPotensi.vue', () => {
     expect(wrapper.vm.getCount('Pariwisata')).toBe(2);
   });
 
+
+  test('tautan katalog di popup memakai alamat dari prop katalogUrl', () => {
+    const { markers } = pasangLeaflet();
+    mount(PetaPotensi, { propsData: { points: buatPoints(), katalogUrl: 'http://x.test/sub/investasi' } });
+    expect(markers[0].bindPopup.mock.calls[0][0]).toContain('href="http://x.test/sub/investasi"');
+  });
+
   test('koordinat berupa teks angka tetap dianggap valid', () => {
     const { markers } = pasangLeaflet();
     pasang([{ id: 1, nama: 'A', sektor: 'X', nilai: '-', lat: '-4.01', lng: '119.62' }]);

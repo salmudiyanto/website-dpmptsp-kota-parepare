@@ -139,7 +139,7 @@
       if (header) {
         function handleHeaderScroll() {
           const isScrolled = window.scrollY > 30;
-          const isNotHome = window.location.pathname !== '/' && window.location.pathname !== '';
+          const isNotHome = header.getAttribute('data-beranda') !== '1';
 
           if (isScrolled || isNotHome) {
             header.classList.remove('bg-transparent', 'pt-3', 'md:pt-5');
