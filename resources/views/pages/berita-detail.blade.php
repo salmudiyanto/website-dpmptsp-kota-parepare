@@ -28,11 +28,11 @@
         @endif
       </div>
 
-      @if(!empty($artikel['gambar']))
+      @if(!empty($artikel->gambar_url))
       <!-- Featured Image -->
       <div class="rounded-3xl overflow-hidden mb-8 border border-slate-200 shadow-md">
         <img
-          src="{{ $artikel['gambar'] }}"
+          src="{{ $artikel->gambar_url }}"
           alt="{{ $artikel['judul'] }}"
           class="w-full h-80 sm:h-96 object-cover"
         />

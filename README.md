@@ -84,7 +84,7 @@ Portal dibuka tanpa `/public` di URL. URL lama dengan `/public` dialihkan perman
 
 **Lokal (XAMPP, Apache):**
 - `.htaccess` di root proyek meneruskan semua request ke folder `public`.
-- Isi `.env`: `APP_URL=http://localhost/nama-folder` (tanpa garis miring di akhir), lalu `php artisan config:clear`.
+- Isi `.env`: `APP_URL=http://localhost/nama-folder` (tanpa garis miring di akhir). Alamat tautan dan aset mengikuti host yang dipakai pengunjung (localhost atau IP lokal); APP_URL hanya menentukan skema https.
 - Buka `http://localhost/nama-folder/`, bukan `.../public/`.
 
 **Production (Apache):**
@@ -94,3 +94,16 @@ Portal dibuka tanpa `/public` di URL. URL lama dengan `/public` dialihkan perman
 4. Alihkan `http://` ke `https://` di konfigurasi Apache.
 5. Setelah `git pull`: `php artisan config:clear`, `php artisan view:clear`, lalu `php artisan config:cache` jika dipakai.
 6. Pastikan `/.env`, `/composer.json`, dan `/vendor/autoload.php` tidak bisa dibuka (harus 404/403).
+
+## Gambar berita dan galeri
+
+Gambar sampul berita dan foto galeri diunggah lewat admin (jpg, jpeg, png, webp, maksimal 2 MB) dan disimpan di
+`public/uploads/berita` dan `public/uploads/galeri`. Data lama yang gambarnya masih berupa URL diunduh dan dipindahkan
+ke file upload dengan perintah berikut. Lakukan backup database lebih dulu.
+
+```bash
+php artisan gambar:migrasi-url --dry-run   # hanya menampilkan rencana
+php artisan gambar:migrasi-url             # jalankan; aman diulang
+```
+
+Gambar yang gagal diunduh (mati, bukan gambar, atau lebih dari 5 MB) dilewati dan tetap berupa URL; ganti lewat form admin.

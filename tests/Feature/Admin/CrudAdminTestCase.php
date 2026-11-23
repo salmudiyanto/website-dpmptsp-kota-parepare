@@ -69,6 +69,21 @@ abstract class CrudAdminTestCase extends TestCase
         return $data ?: ['tidak ada field wajib' => [null]];
     }
 
+    /** Field wajib saat ubah; default sama dengan saat tambah (mis. file gambar boleh dikosongkan saat ubah) */
+    protected function fieldWajibUbah()
+    {
+        return $this->fieldWajib();
+    }
+
+    public function providerFieldWajibUbah()
+    {
+        $data = [];
+        foreach ($this->fieldWajibUbah() as $field) {
+            $data[$field] = [$field];
+        }
+        return $data ?: ['tidak ada field wajib' => [null]];
+    }
+
     public function test_index_terbuka_saat_data_kosong()
     {
         $this->get($this->url())->assertOk();
@@ -171,7 +186,7 @@ abstract class CrudAdminTestCase extends TestCase
         $this->assertDatabaseHas($this->tabel(), ['id' => $item->id, $this->kolomJudul() => 'SesudahXyz']);
     }
 
-    /** @dataProvider providerFieldWajib */
+    /** @dataProvider providerFieldWajibUbah */
     public function test_ubah_gagal_jika_field_wajib_kosong_dan_data_tidak_berubah($field)
     {
         if ($field === null) {
