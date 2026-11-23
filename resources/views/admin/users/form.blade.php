@@ -40,6 +40,7 @@
                         <option value="pengaduan" {{ old('role', $user->role) === 'pengaduan' ? 'selected' : '' }}>Operator Pengaduan (Khusus Menu Pengaduan Masyarakat)</option>
                         <option value="perizinan" {{ old('role', $user->role) === 'perizinan' ? 'selected' : '' }}>Operator Perizinan (Aplikasi Layanan, Alur, Master Izin & Syarat, Unduhan)</option>
                         <option value="penanaman_modal" {{ old('role', $user->role) === 'penanaman_modal' ? 'selected' : '' }}>Operator Penanaman Modal (Faktor Keunggulan, Proyek & Peta Potensi)</option>
+                        <option value="sekretariat" {{ old('role', $user->role) === 'sekretariat' ? 'selected' : '' }}>Sekretariat (Dokumen Perencanaan & Pelaporan, Berita & Galeri Milik Sendiri)</option>
                     </select>
                 </div>
 

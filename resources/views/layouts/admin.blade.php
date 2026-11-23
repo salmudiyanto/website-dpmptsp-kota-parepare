@@ -45,6 +45,7 @@
                     $isPerizinan = $user && ($user->role === 'perizinan' || $isSuperadmin);
                     $isPenanamanModal = $user && ($user->role === 'penanaman_modal' || $isSuperadmin);
                     $isEditor = $user && ($user->role === 'editor' || $isSuperadmin);
+                    $isSekretariat = $user && $user->role === 'sekretariat';
                 @endphp
 
                 <!-- Group: Utama (Semua Role) -->
@@ -227,6 +228,30 @@
                 </div>
                 @endif
 
+                <!-- Group: Sekretariat (Dokumen Perencanaan & Pelaporan, Berita & Galeri milik sendiri) -->
+                @if($isSekretariat)
+                <div>
+                    <div class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Sekretariat</div>
+                    <nav class="space-y-1">
+                        <a href="{{ route('admin.downloads.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.downloads.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Dokumen Sekretariat</span>
+                        </a>
+                        <a href="{{ route('admin.news.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.news.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                            <span>Warta Berita</span>
+                        </a>
+                        <a href="{{ route('admin.galleries.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.galleries.*') ? 'bg-blue-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span>Galeri Dokumentasi</span>
+                        </a>
+                    </nav>
+                </div>
+                @endif
+
                 <!-- Group: Pengguna (Khusus Superadmin) -->
                 @if($isSuperadmin)
                 <div>
@@ -274,6 +299,7 @@
                                     'perizinan' => 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
                                     'penanaman_modal' => 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
                                     'editor' => 'bg-violet-500/20 text-violet-400 border border-violet-500/30',
+                                    'sekretariat' => 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30',
                                 ];
                                 $userRole = Auth::user() ? Auth::user()->role : 'admin';
                                 $currentBadgeClass = $roleBadgeMap[$userRole] ?? 'bg-blue-500/20 text-blue-400';

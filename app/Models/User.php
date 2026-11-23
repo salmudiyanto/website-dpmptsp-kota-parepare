@@ -85,6 +85,7 @@ class User extends Authenticatable
             'perizinan' => 'Perizinan',
             'penanaman_modal' => 'Penanaman Modal',
             'editor' => 'Editor',
+            'sekretariat' => 'Sekretariat',
         ];
 
         return $labels[$this->role] ?? ucfirst($this->role);

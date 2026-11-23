@@ -52,6 +52,40 @@
         </div>
       </div>
 
+      @php
+        $perencanaan = isset($perencanaan) && is_countable($perencanaan) ? $perencanaan : collect();
+      @endphp
+
+      @if(count($perencanaan) > 0)
+      <!-- Dokumen Perencanaan & Pelaporan (diunggah role Sekretariat) -->
+      <div data-reveal="fade-up" class="mt-10 bg-slate-50 rounded-3xl p-8 border border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900 mb-6">
+          Dokumen Perencanaan & Pelaporan
+        </h3>
+
+        <div class="space-y-3">
+          @foreach($perencanaan as $doc)
+            <div class="p-4 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">{{ $doc->tipe_file ?: 'PDF' }}</span>
+                <div>
+                  <span class="inline-block px-2 py-0.5 mb-1 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100">{{ $doc->kategori }}</span>
+                  <h4 class="text-xs sm:text-sm font-bold text-slate-900">{{ $doc->judul }}</h4>
+                  @php
+                    $metaDoc = array_filter([$doc->tanggal_publikasi ? $doc->tanggal_publikasi->format('d M Y') : null, $doc->ukuran_file]);
+                  @endphp
+                  @if(count($metaDoc) > 0)
+                    <span class="text-[11px] text-slate-400">{{ implode(' • ', $metaDoc) }}</span>
+                  @endif
+                </div>
+              </div>
+              <a href="{{ route('unduhan.download', $doc->id) }}" class="px-4 py-2 bg-slate-100 hover:bg-blue-50 text-blue-700 rounded-xl text-xs font-bold transition shrink-0">Unduh</a>
+            </div>
+          @endforeach
+        </div>
+      </div>
+      @endif
+
     </div>
   </div>
 

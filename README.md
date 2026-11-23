@@ -107,3 +107,11 @@ php artisan gambar:migrasi-url             # jalankan; aman diulang
 ```
 
 Gambar yang gagal diunduh (mati, bukan gambar, atau lebih dari 5 MB) dilewati dan tetap berupa URL; ganti lewat form admin.
+
+## Role Sekretariat
+
+User dengan role **Sekretariat** (dibuat oleh Superadmin di menu Pengguna) dapat:
+- mengunggah dokumen perencanaan dan pelaporan (Renja, Renstra, LKPJ, LKjIP, Perjanjian Kinerja, RKA/DPA, lainnya) di menu Unduhan. File wajib PDF, maksimal 10 MB. Dokumen tampil di `/unduhan` pada bagian "Dokumen Perencanaan & Pelaporan";
+- menambah Warta Berita dan Galeri Dokumentasi, serta mengubah/menghapus **hanya yang ia buat sendiri**.
+
+Setelah `git pull`, jalankan `php artisan migrate` (menambah role `sekretariat` dan kolom pembuat `user_id` di berita dan galeri).

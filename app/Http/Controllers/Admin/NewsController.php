@@ -14,9 +14,9 @@ class NewsController extends Controller
 {
     const FOLDER_GAMBAR = 'berita';
 
-    public function index()
+    public function index(Request $request)
     {
-        $articles = NewsArticle::orderBy('published_at', 'desc')->paginate(15);
+        $articles = NewsArticle::dapatDilihatOleh($request->user())->orderBy('published_at', 'desc')->paginate(15);
         return view('admin.news.index', compact('articles'));
     }
 
@@ -41,6 +41,7 @@ class NewsController extends Controller
         $this->pastikanKontenTidakKosong($validated['konten']);
 
         $validated['gambar'] = GambarUnggah::simpan($request->file('gambar'), self::FOLDER_GAMBAR);
+        $validated['user_id'] = $request->user()->id;
         $validated['slug'] = ($validated['slug'] ?? null) ?: Str::slug($validated['judul']);
         // Penulis diisi otomatis dengan nama user yang login
         $validated['penulis'] = optional($request->user())->name ?: 'Humas DPMPTSP';
@@ -57,13 +58,17 @@ class NewsController extends Controller
         return redirect()->route('admin.news.index')->with('success', 'Warta berita berhasil diterbitkan.');
     }
 
-    public function edit(NewsArticle $news)
+    public function edit(Request $request, NewsArticle $news)
     {
+        abort_unless($news->bolehDikelolaOleh($request->user()), 403);
+
         return view('admin.news.form', ['article' => $news]);
     }
 
     public function update(Request $request, NewsArticle $news)
     {
+        abort_unless($news->bolehDikelolaOleh($request->user()), 403);
+
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
             'slug' => 'required|string|max:200|unique:news_articles,slug,' . $news->id,
@@ -95,8 +100,10 @@ class NewsController extends Controller
         return redirect()->route('admin.news.index')->with('success', 'Warta berita berhasil diperbarui.');
     }
 
-    public function destroy(NewsArticle $news)
+    public function destroy(Request $request, NewsArticle $news)
     {
+        abort_unless($news->bolehDikelolaOleh($request->user()), 403);
+
         GambarUnggah::hapus($news->gambar, self::FOLDER_GAMBAR);
         $news->delete();
         return redirect()->route('admin.news.index')->with('success', 'Warta berita berhasil dihapus.');

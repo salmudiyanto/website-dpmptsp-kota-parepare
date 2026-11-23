@@ -26,7 +26,7 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:100|unique:users,email',
             'password' => 'required|string|min:6',
-            'role' => 'required|in:superadmin,pengaduan,perizinan,penanaman_modal,editor',
+            'role' => 'required|in:superadmin,pengaduan,perizinan,penanaman_modal,editor,sekretariat',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
@@ -48,7 +48,7 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:100|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:6',
-            'role' => 'required|in:superadmin,pengaduan,perizinan,penanaman_modal,editor',
+            'role' => 'required|in:superadmin,pengaduan,perizinan,penanaman_modal,editor,sekretariat',
         ]);
 
         if (!empty($validated['password'])) {

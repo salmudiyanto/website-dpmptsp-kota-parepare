@@ -2,18 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DimilikiPembuat;
 use App\Models\Concerns\MemilikiGambarUnggahan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class NewsArticle extends Model
 {
-    use HasFactory, MemilikiGambarUnggahan;
+    use HasFactory, MemilikiGambarUnggahan, DimilikiPembuat;
 
     /** Pilihan kategori di form admin (dropdown) */
     const KATEGORI = ['Pengumuman', 'Bimtek', 'Inovasi Layanan', 'Investasi', 'Berita'];
 
     protected $fillable = [
+        'user_id',
         'slug',
         'judul',
         'kategori',
