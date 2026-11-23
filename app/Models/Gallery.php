@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MemilikiGambarUnggahan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Gallery extends Model
 {
-    use HasFactory;
+    use HasFactory, MemilikiGambarUnggahan;
+
+    /** Pilihan kategori di form admin (dropdown) */
+    const KATEGORI = ['Pelayanan', 'Pendampingan', 'Kegiatan', 'Teknis'];
 
     protected $fillable = [
         'judul',

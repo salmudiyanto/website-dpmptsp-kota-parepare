@@ -82,11 +82,11 @@
             <div 
               data-reveal="zoom-in"
               data-reveal-delay="{{ $idx * 70 }}"
-              onclick="openLightbox('{{ $foto['gambar'] }}', '{{ addslashes($foto['judul']) }}')"
+              onclick="openLightbox('{{ $foto->gambar_url }}', '{{ addslashes($foto['judul']) }}')"
               class="group relative aspect-square rounded-2xl overflow-hidden bg-slate-200 cursor-pointer shadow-sm hover:shadow-lg transition-all border border-slate-200"
             >
               <img 
-                src="{{ $foto['gambar'] }}" 
+                src="{{ $foto->gambar_url }}" 
                 alt="{{ $foto['judul'] }}" 
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                 loading="lazy"

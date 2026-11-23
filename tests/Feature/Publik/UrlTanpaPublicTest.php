@@ -32,6 +32,14 @@ class UrlTanpaPublicTest extends TestCase
         $this->assertSame('https://dpmptsp.pareparekota.go.id/images/logo.png', asset('images/logo.png'));
     }
 
+    public function test_aset_portal_mengikuti_host_yang_dipakai_pengunjung()
+    {
+        $this->get("http://192.168.1.10/")->assertOk()
+            ->assertSee("http://192.168.1.10/portal-style.css", false)
+            ->assertSee("http://192.168.1.10/logo.png", false)
+            ->assertDontSee("localhost", false);
+    }
+
     public function test_header_beranda_memuat_penanda_beranda_dan_halaman_lain_tidak()
     {
         $this->get('/home')->assertOk()->assertSee('data-beranda="1"', false);

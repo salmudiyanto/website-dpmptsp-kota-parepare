@@ -24,16 +24,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // Tautan url()/asset() mengikuti APP_URL, sehingga tidak memuat /public
-        // meskipun aplikasi disajikan dari subfolder (XAMPP) atau di balik proxy.
-        $appUrl = rtrim((string) config('app.url'), '/');
-
-        if ($appUrl !== '' && ! $this->app->runningInConsole()) {
-            URL::forceRootUrl($appUrl);
-
-            if (strpos($appUrl, 'https://') === 0) {
-                URL::forceScheme('https');
-            }
+        // Alamat dasar url()/asset() mengikuti host yang dipakai pengunjung (localhost, IP lokal,
+        // atau domain), sehingga aset tetap termuat saat diakses dari perangkat lain.
+        // Hanya skema yang dipaksa: https jika APP_URL memakai https (mis. di belakang proxy).
+        if (strpos((string) config('app.url'), 'https://') === 0 && ! $this->app->runningInConsole()) {
+            URL::forceScheme('https');
         }
     }
 }
