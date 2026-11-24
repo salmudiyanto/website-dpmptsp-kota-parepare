@@ -21,7 +21,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Kategori Foto</label>
-                    @php($kategoriSaatIni = old('kategori', $gallery->kategori))
+                    @php $kategoriSaatIni = old('kategori', $gallery->kategori); @endphp
                     <select name="kategori" required
                             class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <option value="">-- Pilih kategori --</option>

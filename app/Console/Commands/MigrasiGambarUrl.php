@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Gallery;
 use App\Models\NewsArticle;
+use App\Models\NewsImage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
@@ -73,6 +74,11 @@ class MigrasiGambarUrl extends Command
 
                 $item->gambar = $hasil['path'];
                 $item->save();
+
+                // Berita punya daftar gambar sendiri; gambar pertama (sampul) harus mengikuti path baru
+                if ($item instanceof NewsArticle) {
+                    NewsImage::where('news_article_id', $item->id)->where('gambar', $gambar)->update(['gambar' => $hasil['path']]);
+                }
                 $this->line('OK: ' . $nama . ' -> ' . $hasil['path']);
                 $ringkasan['berhasil']++;
             }

@@ -39,6 +39,7 @@ class NewsController extends Controller
         ], $this->pesan());
 
         $this->pastikanKontenTidakKosong($validated['konten']);
+        $validated['konten'] = NewsArticle::rapikanSpasi($validated['konten']);
 
         $validated['gambar'] = GambarUnggah::simpan($request->file('gambar'), self::FOLDER_GAMBAR);
         $validated['user_id'] = $request->user()->id;
@@ -53,7 +54,9 @@ class NewsController extends Controller
             NewsArticle::where('is_featured', 1)->update(['is_featured' => 0]);
         }
 
-        NewsArticle::create($validated);
+        $berita = NewsArticle::create($validated);
+        // Sampul yang diunggah menjadi gambar pertama; gambar tambahan diunggah di halaman ubah
+        $berita->gambarBerita()->create(['gambar' => $validated['gambar'], 'urutan' => 1]);
 
         return redirect()->route('admin.news.index')->with('success', 'Warta berita berhasil diterbitkan.');
     }
@@ -62,7 +65,9 @@ class NewsController extends Controller
     {
         abort_unless($news->bolehDikelolaOleh($request->user()), 403);
 
-        return view('admin.news.form', ['article' => $news]);
+        $gambarBerita = $news->daftarGambar();
+
+        return view('admin.news.form', ['article' => $news, 'gambarBerita' => $gambarBerita]);
     }
 
     public function update(Request $request, NewsArticle $news)
@@ -76,19 +81,12 @@ class NewsController extends Controller
             'kategori' => ['required', Rule::in(array_merge(NewsArticle::KATEGORI, [$news->kategori]))],
             'ringkasan' => 'required|string',
             'konten' => 'required|string',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'published_at' => 'nullable|date',
             'status' => 'required|in:draft,published',
         ], $this->pesan());
 
         $this->pastikanKontenTidakKosong($validated['konten']);
-
-        if ($request->hasFile('gambar')) {
-            $validated['gambar'] = GambarUnggah::simpan($request->file('gambar'), self::FOLDER_GAMBAR);
-            GambarUnggah::hapus($news->gambar, self::FOLDER_GAMBAR);
-        } else {
-            unset($validated['gambar']);
-        }
+        $validated['konten'] = NewsArticle::rapikanSpasi($validated['konten']);
 
         $validated['is_featured'] = $request->has('is_featured');
         if ($validated['is_featured']) {
@@ -104,6 +102,10 @@ class NewsController extends Controller
     {
         abort_unless($news->bolehDikelolaOleh($request->user()), 403);
 
+        // Semua file gambar berita ikut dihapus (barisnya terhapus otomatis bersama berita)
+        foreach ($news->gambarBerita()->pluck('gambar') as $path) {
+            GambarUnggah::hapus($path, self::FOLDER_GAMBAR);
+        }
         GambarUnggah::hapus($news->gambar, self::FOLDER_GAMBAR);
         $news->delete();
         return redirect()->route('admin.news.index')->with('success', 'Warta berita berhasil dihapus.');
