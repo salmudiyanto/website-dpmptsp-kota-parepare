@@ -131,3 +131,15 @@ Setelah `git pull`, jalankan `php artisan migrate` (membuat tabel `news_images` 
 - **Singkatan perizinan** (wajib, maks 20 karakter) tampil pada pencarian populer di beranda dan bisa dipakai mencari izin di Cek Persyaratan.
 
 Setelah `git pull`, jalankan `php artisan migrate` (menambah kolom `singkatan` dan `biaya_nominal`).
+
+## Formulir izin otomatis masuk ke Unduhan Formulir
+
+File formulir yang diunggah di **Master Izin & Syarat** otomatis menjadi dokumen "Formulir [Nama Izin]" (kategori Formulir) di menu Unduhan dan halaman `/unduhan`. Satu file dipakai bersama: mengganti file di Master Izin memperbarui dokumen Unduhan, dan menghapus izin menghapus dokumennya. Di menu Unduhan, dokumen otomatis hanya bisa diubah judul, tanggal publikasi, dan statusnya.
+
+Setelah `git pull`, jalankan:
+
+```bash
+php artisan migrate
+php artisan unduhan:sinkron-formulir --dry-run   # lihat rencana
+php artisan unduhan:sinkron-formulir             # buat dokumen untuk izin lama yang sudah punya file formulir (aman diulang)
+```

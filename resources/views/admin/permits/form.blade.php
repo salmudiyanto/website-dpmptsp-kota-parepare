@@ -103,6 +103,7 @@
                     @endif
                     <input type="file" name="formulir_file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" {{ $permit->exists && $permit->punyaFileFormulir() ? '' : 'required' }}
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-300 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white">
+                    <span class="text-[11px] text-blue-300 mt-1 block">File ini otomatis tampil di menu Unduhan Formulir.</span>
                     <span class="text-[11px] text-slate-500 mt-1 block">Maksimal 5 MB.{{ $permit->exists && $permit->punyaFileFormulir() ? ' Kosongkan jika tidak ingin mengganti file.' : '' }}</span>
                     @error('formulir_file')<p class="mt-1.5 text-xs font-semibold text-rose-400">{{ $message }}</p>@enderror
                 </div>

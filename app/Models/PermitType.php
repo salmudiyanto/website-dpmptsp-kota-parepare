@@ -96,6 +96,59 @@ class PermitType extends Model
         return $this->punyaFileFormulir() ? asset($path) : null;
     }
 
+    /** Dokumen Unduhan Formulir yang dibuat otomatis dari file formulir izin ini */
+    public function unduhanFormulir()
+    {
+        return $this->hasOne(Download::class, 'permit_type_id');
+    }
+
+    /**
+     * Satu-satunya tempat logika sinkron formulir izin ke menu Unduhan Formulir.
+     * File dimiliki izin; dokumen Unduhan hanya menunjuk path yang sama.
+     * Judul, tanggal publikasi, dan status aktif yang sudah diubah admin tidak ditimpa.
+     *
+     * @param  bool  $simulasi  true = hanya hitung hasilnya tanpa mengubah data
+     * @return string  'dibuat' | 'diperbarui' | 'sama' | 'dilewati' (izin tanpa file upload)
+     */
+    public function sinkronkanUnduhan($simulasi = false)
+    {
+        if (!$this->punyaFileFormulir()) {
+            return 'dilewati';
+        }
+
+        $path = $this->formulir_url;
+        $tipe = strtoupper(pathinfo($path, PATHINFO_EXTENSION)) ?: 'PDF';
+        $ukuran = Download::formatUkuran(filesize(public_path($path)));
+        $dokumen = $this->unduhanFormulir()->first();
+
+        if (!$dokumen) {
+            if (!$simulasi) {
+                $this->unduhanFormulir()->create([
+                    'judul' => 'Formulir ' . $this->nama,
+                    'kategori' => 'Formulir',
+                    'file_path' => $path,
+                    'tipe_file' => $tipe,
+                    'ukuran_file' => $ukuran,
+                    'unduh_count' => 0,
+                    'tanggal_publikasi' => now()->toDateString(),
+                    'is_active' => (bool) $this->is_active,
+                ]);
+            }
+
+            return 'dibuat';
+        }
+
+        if ($dokumen->file_path === $path && $dokumen->tipe_file === $tipe && $dokumen->ukuran_file === $ukuran) {
+            return 'sama';
+        }
+
+        if (!$simulasi) {
+            $dokumen->update(['file_path' => $path, 'tipe_file' => $tipe, 'ukuran_file' => $ukuran]);
+        }
+
+        return 'diperbarui';
+    }
+
     public function opd()
     {
         return $this->belongsTo(Opd::class, 'opd_id');

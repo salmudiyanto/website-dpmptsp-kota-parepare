@@ -30,6 +30,11 @@
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-3.5 px-4 font-bold text-white">
                             {{ $doc->judul }}
+                            @if($doc->otomatisDariIzin())
+                                <div class="text-[11px] font-semibold text-blue-400">Otomatis dari izin:
+                                    @if($doc->izin)<a href="{{ route('admin.permits.edit', $doc->izin->id) }}" class="underline">{{ $doc->izin->nama }}</a>@else - @endif
+                                </div>
+                            @endif
                             <div class="text-xs font-normal text-slate-400">
                                 Terbit: {{ $doc->tanggal_publikasi ? $doc->tanggal_publikasi->format('d M Y') : '-' }}
                                 @if($doc->nomor_regulasi) &bull; {{ $doc->nomor_regulasi }} @endif
@@ -52,11 +57,15 @@
                         <td class="py-3.5 px-4 text-right">
                             <div class="inline-flex items-center gap-2">
                                 <a href="{{ route('admin.downloads.edit', $doc->id) }}" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">Edit</a>
+                                @if($doc->otomatisDariIzin())
+                                    <span class="text-[11px] text-slate-500" title="Hapus lewat Master Izin &amp; Syarat">Hapus lewat Master Izin</span>
+                                @else
                                 <form action="{{ route('admin.downloads.destroy', $doc->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white transition">Hapus</button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

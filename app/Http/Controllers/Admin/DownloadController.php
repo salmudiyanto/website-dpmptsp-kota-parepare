@@ -14,7 +14,7 @@ class DownloadController extends Controller
 
     public function index(Request $request)
     {
-        $downloads = Download::dapatDilihatOleh($request->user())->orderBy('tanggal_publikasi', 'desc')->get();
+        $downloads = Download::with('izin')->dapatDilihatOleh($request->user())->orderBy('tanggal_publikasi', 'desc')->get();
         return view('admin.downloads.index', compact('downloads'));
     }
 
@@ -51,6 +51,19 @@ class DownloadController extends Controller
     {
         $this->pastikanBoleh($request, $download);
 
+        // Dokumen otomatis dari Master Izin: hanya judul, tanggal publikasi, dan status aktif yang boleh diubah.
+        // File, kategori, dan keterangan file diabaikan (file diganti lewat Master Izin).
+        if ($download->otomatisDariIzin()) {
+            $data = $request->validate([
+                'judul' => 'required|string|max:255',
+                'tanggal_publikasi' => 'required|date',
+            ]);
+            $data['is_active'] = $request->has('is_active');
+            $download->update($data);
+
+            return redirect()->route('admin.downloads.index')->with('success', 'Dokumen unduhan berhasil diperbarui.');
+        }
+
         $validated = $request->validate($this->aturan($request, $download), $this->pesan());
 
         $validated = $this->prosesFile($request, $validated);
@@ -72,6 +85,11 @@ class DownloadController extends Controller
     public function destroy(Request $request, Download $download)
     {
         $this->pastikanBoleh($request, $download);
+
+        if ($download->otomatisDariIzin()) {
+            return redirect()->route('admin.downloads.index')
+                ->with('error', 'Dokumen ini dibuat otomatis dari Master Izin. Hapus lewat Master Izin & Syarat (hapus izinnya).');
+        }
 
         $download->delete();
         return redirect()->route('admin.downloads.index')->with('success', 'Dokumen unduhan berhasil dihapus.');
@@ -142,8 +160,7 @@ class DownloadController extends Controller
         if ($request->hasFile('file_upload')) {
             $file = $request->file('file_upload');
             $ext = strtoupper($file->getClientOriginalExtension());
-            $size = round($file->getSize() / 1024, 1);
-            $sizeStr = $size > 1024 ? round($size / 1024, 2) . ' MB' : $size . ' KB';
+            $sizeStr = Download::formatUkuran($file->getSize());
             $fileName = time() . '_' . bin2hex(random_bytes(4)) . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $file->getClientOriginalName());
             $file->move(public_path('uploads/downloads'), $fileName);
 

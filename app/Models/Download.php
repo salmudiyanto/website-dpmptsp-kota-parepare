@@ -10,6 +10,7 @@ class Download extends Model
     use HasFactory;
 
     protected $fillable = [
+        'permit_type_id',
         'judul',
         'kategori',
         'nomor_regulasi',
@@ -26,6 +27,26 @@ class Download extends Model
         'unduh_count' => 'integer',
         'tanggal_publikasi' => 'date',
     ];
+
+    /** Izin pemilik dokumen (hanya untuk dokumen formulir yang dibuat otomatis dari Master Izin) */
+    public function izin()
+    {
+        return $this->belongsTo(PermitType::class, 'permit_type_id');
+    }
+
+    /** Dokumen dibuat otomatis dari formulir di Master Izin (file dan hapus dikunci) */
+    public function otomatisDariIzin()
+    {
+        return $this->permit_type_id !== null;
+    }
+
+    /** Ukuran file untuk tampilan, mis. "120 KB" atau "1.2 MB" (satu-satunya tempat format ukuran) */
+    public static function formatUkuran($bytes)
+    {
+        $kb = round($bytes / 1024, 1);
+
+        return $kb > 1024 ? round($kb / 1024, 2) . ' MB' : $kb . ' KB';
+    }
 
     /** Kategori dokumen yang dikelola role Perizinan */
     const KATEGORI_PERIZINAN = ['Formulir', 'Standar Pelayanan', 'SOP', 'Panduan', 'Regulasi Daerah'];
