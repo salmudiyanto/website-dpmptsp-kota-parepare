@@ -27,6 +27,62 @@ class Download extends Model
         'tanggal_publikasi' => 'date',
     ];
 
+    /** Kategori dokumen yang dikelola role Perizinan */
+    const KATEGORI_PERIZINAN = ['Formulir', 'Standar Pelayanan', 'SOP', 'Panduan', 'Regulasi Daerah'];
+
+    /** Kategori dokumen yang dikelola role Sekretariat (Dokumen Perencanaan & Pelaporan) */
+    const KATEGORI_SEKRETARIAT = ['Renja', 'Renstra', 'LKPJ', 'LKjIP', 'Perjanjian Kinerja', 'RKA/DPA', 'Dokumen Sekretariat Lainnya'];
+
+    /** Dokumen sekretariat? */
+    public static function kategoriSekretariat($kategori)
+    {
+        return in_array($kategori, self::KATEGORI_SEKRETARIAT, true);
+    }
+
+    /** Kategori yang boleh dipilih user saat menambah/mengubah dokumen */
+    public static function kategoriUntuk($user)
+    {
+        if ($user && $user->role === 'superadmin') {
+            return array_merge(self::KATEGORI_PERIZINAN, self::KATEGORI_SEKRETARIAT);
+        }
+
+        if ($user && $user->role === 'sekretariat') {
+            return self::KATEGORI_SEKRETARIAT;
+        }
+
+        return self::KATEGORI_PERIZINAN;
+    }
+
+    /** Batasi daftar dokumen sesuai role: sekretariat hanya miliknya, perizinan tanpa dokumen sekretariat */
+    public function scopeDapatDilihatOleh($query, $user)
+    {
+        if ($user && $user->role === 'superadmin') {
+            return $query;
+        }
+
+        if ($user && $user->role === 'sekretariat') {
+            return $query->whereIn('kategori', self::KATEGORI_SEKRETARIAT);
+        }
+
+        return $query->whereNotIn('kategori', self::KATEGORI_SEKRETARIAT);
+    }
+
+    /** Aturan satu-satunya untuk "boleh mengelola dokumen ini?" (dipakai controller dan tampilan) */
+    public function bolehDikelolaOleh($user)
+    {
+        if (!$user) {
+            return false;
+        }
+
+        if ($user->role === 'superadmin') {
+            return true;
+        }
+
+        return $user->role === 'sekretariat'
+            ? self::kategoriSekretariat($this->kategori)
+            : !self::kategoriSekretariat($this->kategori);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', 1)->orderBy('tanggal_publikasi', 'desc');

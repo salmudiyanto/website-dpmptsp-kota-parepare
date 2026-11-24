@@ -81,9 +81,11 @@ Route::get('/cek-persyaratan', function () {
 
 Route::get('/unduhan', function () {
     // Regulasi Daerah punya blok tersendiri di bawah daftar dokumen
-    $unduhan = Download::active()->where('kategori', '!=', 'Regulasi Daerah')->get();
+    // Dokumen sekretariat (Renja, Renstra, LKPJ, dst.) punya blok sendiri dan tidak ikut daftar umum
+    $unduhan = Download::active()->whereNotIn('kategori', array_merge(['Regulasi Daerah'], Download::KATEGORI_SEKRETARIAT))->get();
     $regulasi = Download::active()->where('kategori', 'Regulasi Daerah')->get();
-    return view('pages.unduhan', compact('unduhan', 'regulasi'));
+    $perencanaan = Download::active()->whereIn('kategori', Download::KATEGORI_SEKRETARIAT)->get();
+    return view('pages.unduhan', compact('unduhan', 'regulasi', 'perencanaan'));
 })->name('unduhan');
 
 Route::get('/unduhan/{id}/download', function ($id) {
@@ -223,6 +225,12 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::resource('permit-steps', PermitStepController::class)->except(['show']);
         Route::resource('opds', OpdController::class)->except(['show']);
         Route::resource('permits', PermitController::class)->except(['show']);
+    });
+
+    // ==========================================
+    // MENU ROLE: PERIZINAN, SEKRETARIAT & SUPERADMIN (Unduhan; datanya dibatasi per kelompok kategori)
+    // ==========================================
+    Route::middleware(['role:perizinan,sekretariat'])->group(function () {
         Route::resource('downloads', DownloadController::class)->except(['show']);
     });
 
@@ -240,9 +248,15 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     Route::middleware(['role:editor'])->group(function () {
         Route::resource('announcements', AnnouncementController::class)->except(['show']);
         Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
+        Route::resource('faqs', FaqController::class)->except(['show']);
+    });
+
+    // ==========================================
+    // MENU ROLE: EDITOR, SEKRETARIAT & SUPERADMIN (Berita & Galeri; sekretariat hanya milik sendiri)
+    // ==========================================
+    Route::middleware(['role:editor,sekretariat'])->group(function () {
         Route::resource('news', NewsController::class)->except(['show']);
         Route::resource('galleries', GalleryController::class)->except(['show']);
-        Route::resource('faqs', FaqController::class)->except(['show']);
     });
 
     // ==========================================

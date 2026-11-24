@@ -22,7 +22,7 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Kategori Berkas</label>
                     <select name="kategori" required class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        @foreach(['Formulir', 'Standar Pelayanan', 'SOP', 'Panduan', 'Regulasi Daerah'] as $kat)
+                        @foreach(array_unique(array_filter(array_merge(\App\Models\Download::kategoriUntuk(Auth::user()), [$download->kategori]))) as $kat)
                             <option value="{{ $kat }}" {{ old('kategori', $download->kategori) === $kat ? 'selected' : '' }}>{{ $kat }}</option>
                         @endforeach
                     </select>
@@ -50,7 +50,7 @@
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Unggah File Dokumen (PDF, DOCX, XLSX)</label>
                     <input type="file" name="file_upload" accept=".pdf,.docx,.xlsx,.doc,.xls"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
-                    <span class="text-[11px] text-slate-400 mt-1 block">Maksimal 20 MB. Atau masukkan URL file eksternal di bawah:</span>
+                    <span class="text-[11px] text-slate-400 mt-1 block">Maksimal 20 MB. Atau masukkan URL file eksternal di bawah. Dokumen kategori sekretariat (Renja, Renstra, LKPJ, dst.): wajib PDF, maksimal 10 MB, tanpa tautan eksternal.</span>
                 </div>
 
                 <div class="sm:col-span-2">

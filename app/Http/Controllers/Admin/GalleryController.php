@@ -12,9 +12,9 @@ class GalleryController extends Controller
 {
     const FOLDER_GAMBAR = 'galeri';
 
-    public function index()
+    public function index(Request $request)
     {
-        $galleries = Gallery::orderBy('urutan', 'asc')->get();
+        $galleries = Gallery::dapatDilihatOleh($request->user())->orderBy('urutan', 'asc')->get();
         return view('admin.galleries.index', compact('galleries'));
     }
 
@@ -34,6 +34,7 @@ class GalleryController extends Controller
         ], $this->pesan());
 
         $validated['gambar'] = GambarUnggah::simpan($request->file('gambar'), self::FOLDER_GAMBAR);
+        $validated['user_id'] = $request->user()->id;
         $validated['is_active'] = $request->has('is_active');
         $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
@@ -42,13 +43,17 @@ class GalleryController extends Controller
         return redirect()->route('admin.galleries.index')->with('success', 'Foto dokumentasi galeri berhasil ditambahkan.');
     }
 
-    public function edit(Gallery $gallery)
+    public function edit(Request $request, Gallery $gallery)
     {
+        abort_unless($gallery->bolehDikelolaOleh($request->user()), 403);
+
         return view('admin.galleries.form', ['gallery' => $gallery]);
     }
 
     public function update(Request $request, Gallery $gallery)
     {
+        abort_unless($gallery->bolehDikelolaOleh($request->user()), 403);
+
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
             // Kategori lama di luar daftar tetap boleh dipertahankan saat ubah
@@ -73,8 +78,10 @@ class GalleryController extends Controller
         return redirect()->route('admin.galleries.index')->with('success', 'Foto dokumentasi galeri berhasil diperbarui.');
     }
 
-    public function destroy(Gallery $gallery)
+    public function destroy(Request $request, Gallery $gallery)
     {
+        abort_unless($gallery->bolehDikelolaOleh($request->user()), 403);
+
         GambarUnggah::hapus($gallery->gambar, self::FOLDER_GAMBAR);
         $gallery->delete();
         return redirect()->route('admin.galleries.index')->with('success', 'Foto dokumentasi galeri berhasil dihapus.');

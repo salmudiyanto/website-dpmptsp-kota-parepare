@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Pusat Unduhan')
-@section('page-title', 'Pusat Unduhan Formulir & Standar Pelayanan')
+@section('page-title', Auth::user() && Auth::user()->role === 'sekretariat' ? 'Dokumen Perencanaan & Pelaporan' : 'Pusat Unduhan Formulir & Standar Pelayanan')
 
 @section('content')
 <div class="space-y-6">
