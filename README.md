@@ -123,3 +123,11 @@ seperti biasa. Gambar tambahan diunggah di halaman **ubah berita**: pilih bebera
 Gambar pertama dalam urutan adalah sampul (beranda dan daftar berita); gambar lain tampil di bawah isi berita.
 
 Setelah `git pull`, jalankan `php artisan migrate` (membuat tabel `news_images` dan memindahkan gambar berita yang sudah ada).
+
+## Master Izin & Syarat
+
+- **Biaya / Retribusi**: pilih "Rp. 0,- (Gratis)" atau input manual (angka rupiah, tampil sebagai `Rp 50.000,-`).
+- **Formulir terkait**: diunggah sebagai file PDF, DOC, atau DOCX (maks 5 MB) dan wajib untuk setiap izin. Izin lama yang formulirnya masih berupa URL harus diunggah ulang saat diubah.
+- **Singkatan perizinan** (wajib, maks 20 karakter) tampil pada pencarian populer di beranda dan bisa dipakai mencari izin di Cek Persyaratan.
+
+Setelah `git pull`, jalankan `php artisan migrate` (menambah kolom `singkatan` dan `biaya_nominal`).

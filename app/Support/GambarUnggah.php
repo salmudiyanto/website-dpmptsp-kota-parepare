@@ -28,6 +28,31 @@ class GambarUnggah
     }
 
     /**
+     * Simpan berkas dokumen (mis. pdf, doc, docx) dengan nama acak. Ekstensi diambil dari isi file,
+     * lalu dari nama asli, dan hanya dari daftar yang diizinkan.
+     *
+     * @param  \Illuminate\Http\UploadedFile  $file
+     * @param  string  $folder
+     * @param  array  $ekstensiBoleh
+     * @return string  Path relatif
+     */
+    public static function simpanBerkas(UploadedFile $file, $folder, array $ekstensiBoleh)
+    {
+        $ekstensi = strtolower($file->guessExtension() ?: '');
+        if (!in_array($ekstensi, $ekstensiBoleh, true)) {
+            $ekstensi = strtolower($file->getClientOriginalExtension());
+        }
+        if (!in_array($ekstensi, $ekstensiBoleh, true)) {
+            $ekstensi = $ekstensiBoleh[0];
+        }
+
+        $nama = bin2hex(random_bytes(8)) . '-' . time() . '.' . $ekstensi;
+        $file->move(public_path('uploads/' . $folder), $nama);
+
+        return 'uploads/' . $folder . '/' . $nama;
+    }
+
+    /**
      * Hapus file lama. Hanya file di dalam public/uploads/{folder} yang boleh dihapus;
      * URL luar dan path lain diabaikan.
      *

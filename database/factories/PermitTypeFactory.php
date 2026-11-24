@@ -18,6 +18,8 @@ class PermitTypeFactory extends Factory
             'durasi' => '3 hari kerja',
             'biaya' => 'Rp 0,- (Gratis)',
             'dasar_hukum' => 'Perwali No. 1 Tahun 2024',
+            'singkatan' => null,
+            'biaya_nominal' => 0,
             'formulir_url' => null,
             'urutan' => 1,
             'is_active' => true,
