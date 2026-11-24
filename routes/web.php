@@ -256,6 +256,9 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     // ==========================================
     Route::middleware(['role:editor,sekretariat'])->group(function () {
         Route::resource('news', NewsController::class)->except(['show']);
+        Route::post('/news/{news}/images', [\App\Http\Controllers\Admin\NewsImageController::class, 'store'])->name('news.images.store');
+        Route::delete('/news/{news}/images/{image}', [\App\Http\Controllers\Admin\NewsImageController::class, 'destroy'])->name('news.images.destroy');
+        Route::post('/news/{news}/images/{image}/pindah', [\App\Http\Controllers\Admin\NewsImageController::class, 'pindah'])->name('news.images.pindah');
         Route::resource('galleries', GalleryController::class)->except(['show']);
     });
 

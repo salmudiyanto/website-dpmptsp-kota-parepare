@@ -115,3 +115,11 @@ User dengan role **Sekretariat** (dibuat oleh Superadmin di menu Pengguna) dapat
 - menambah Warta Berita dan Galeri Dokumentasi, serta mengubah/menghapus **hanya yang ia buat sendiri**.
 
 Setelah `git pull`, jalankan `php artisan migrate` (menambah role `sekretariat` dan kolom pembuat `user_id` di berita dan galeri).
+
+## Banyak gambar per berita
+
+Satu berita bisa punya sampai 10 gambar (jpg, jpeg, png, webp, maks 2 MB per gambar). Saat menambah berita, unggah gambar sampul
+seperti biasa. Gambar tambahan diunggah di halaman **ubah berita**: pilih beberapa file sekaligus, browser mengirimnya satu per satu.
+Gambar pertama dalam urutan adalah sampul (beranda dan daftar berita); gambar lain tampil di bawah isi berita.
+
+Setelah `git pull`, jalankan `php artisan migrate` (membuat tabel `news_images` dan memindahkan gambar berita yang sudah ada).

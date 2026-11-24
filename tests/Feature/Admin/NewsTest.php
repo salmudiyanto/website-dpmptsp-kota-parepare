@@ -9,7 +9,7 @@ class NewsTest extends CrudAdminTestCase
     protected function tearDown(): void
     {
         // Bersihkan file unggahan yang dibuat selama test
-        foreach (NewsArticle::pluck('gambar') as $path) {
+        foreach (NewsArticle::pluck('gambar')->merge(\App\Models\NewsImage::pluck('gambar')) as $path) {
             if ($path && strpos($path, 'uploads/berita/') === 0 && is_file(public_path($path))) {
                 @unlink(public_path($path));
             }
@@ -182,20 +182,24 @@ class NewsTest extends CrudAdminTestCase
         $this->assertSame('uploads/berita/tetap.png', $berita->fresh()->gambar);
     }
 
-    public function test_ubah_dengan_gambar_baru_menghapus_file_lama()
+    public function test_simpan_membuat_gambar_pertama_sebagai_sampul()
     {
         $this->post($this->url(), $this->dataValid());
         $berita = NewsArticle::first();
-        $lama = $berita->gambar;
 
-        $data = $this->dataUpdate($berita);
-        $data['gambar'] = $this->fileGambarPalsu('baru.png', 10);
-        $this->put($this->url() . '/' . $berita->id, $data)->assertRedirect($this->url());
+        $this->assertSame(1, $berita->gambarBerita()->count());
+        $this->assertSame($berita->gambar, $berita->gambarBerita()->first()->gambar);
+    }
 
-        $baru = $berita->fresh()->gambar;
-        $this->assertNotSame($lama, $baru);
-        $this->assertFileExists(public_path($baru));
-        $this->assertFileDoesNotExist(public_path($lama));
+    public function test_form_ubah_menampilkan_pengelola_gambar_bukan_input_file()
+    {
+        $this->post($this->url(), $this->dataValid());
+        $berita = NewsArticle::first();
+
+        $this->get($this->url() . '/' . $berita->id . '/edit')->assertOk()
+            ->assertSee('pengelolaGambar', false)
+            ->assertSee('Sampul')
+            ->assertDontSee('name="gambar"', false);
     }
 
     public function test_hapus_berita_menghapus_file_gambar()
@@ -236,6 +240,24 @@ class NewsTest extends CrudAdminTestCase
             ->assertSee('<h2>SubjudulXyz</h2>', false)
             ->assertSee('<strong>tebal</strong>', false)
             ->assertSee('<li>PoinSatuXyz</li>', false);
+    }
+
+    public function test_nbsp_dari_editor_diganti_spasi_biasa_agar_teks_bisa_turun_baris()
+    {
+        $konten = '<p>Kementerian&nbsp;Investasi&nbsp;dan&nbsp;Hilirisasi&nbsp;meluncurkan&nbsp;Desk</p>';
+        $this->post($this->url(), array_merge($this->dataValid(), ['konten' => $konten]))->assertSessionHasNoErrors();
+
+        // Tersimpan sebagai spasi biasa
+        $this->assertSame('<p>Kementerian Investasi dan Hilirisasi meluncurkan Desk</p>', NewsArticle::first()->konten);
+    }
+
+    public function test_halaman_detail_menampilkan_konten_lama_ber_nbsp_dengan_spasi_biasa()
+    {
+        $this->bikin(['slug' => 'berita-nbsp', 'status' => 'published', 'published_at' => now()->subDay(), 'konten' => '<p>Satu&nbsp;dua&nbsp;tiga</p>']);
+
+        $this->get('/berita/berita-nbsp')->assertOk()
+            ->assertSee('<p>Satu dua tiga</p>', false)
+            ->assertDontSee('&nbsp;', false);
     }
 
     public function test_script_dan_event_di_konten_tidak_dijalankan_di_halaman_publik()

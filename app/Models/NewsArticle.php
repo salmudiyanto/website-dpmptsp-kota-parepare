@@ -35,6 +35,62 @@ class NewsArticle extends Model
         'published_at' => 'datetime',
     ];
 
+    /**
+     * Ganti spasi non-breaking (&nbsp;) menjadi spasi biasa. Editor teks bisa menghasilkan &nbsp; di setiap
+     * spasi; teks seperti itu tidak bisa turun baris sehingga melebihi lebar layar.
+     *
+     * @param  string  $html
+     * @return string
+     */
+    public static function rapikanSpasi($html)
+    {
+        return str_replace(['&nbsp;', " "], ' ', (string) $html);
+    }
+
+    /** Jumlah maksimal gambar per berita */
+    const MAKS_GAMBAR = 10;
+
+    /** Semua gambar berita, berurutan; gambar pertama adalah sampul */
+    public function gambarBerita()
+    {
+        return $this->hasMany(NewsImage::class, 'news_article_id')->orderBy('urutan')->orderBy('id');
+    }
+
+    /**
+     * Daftar gambar berita. Berita yang punya kolom gambar tetapi belum punya baris gambar
+     * (mis. dibuat seeder atau perintah lama) otomatis dibuatkan gambar pertamanya.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function daftarGambar()
+    {
+        $gambar = $this->gambarBerita()->get();
+
+        if ($gambar->isEmpty() && trim((string) $this->gambar) !== '') {
+            $this->gambarBerita()->create(['gambar' => $this->gambar, 'urutan' => 1]);
+            $gambar = $this->gambarBerita()->get();
+        }
+
+        return $gambar;
+    }
+
+    /** Rapikan nomor urut (1, 2, 3, ...) lalu salin path gambar pertama ke kolom gambar (sampul) */
+    public function rapikanDanSinkronkanSampul()
+    {
+        $no = 1;
+        foreach ($this->gambarBerita()->get() as $gambar) {
+            if ((int) $gambar->urutan !== $no) {
+                $gambar->update(['urutan' => $no]);
+            }
+            $no++;
+        }
+
+        $pertama = $this->gambarBerita()->first();
+        if ($pertama && $this->gambar !== $pertama->gambar) {
+            $this->forceFill(['gambar' => $pertama->gambar])->save();
+        }
+    }
+
     public function scopePublished($query)
     {
         return $query->where('status', 'published')
@@ -61,7 +117,7 @@ class NewsArticle extends Model
      */
     public function kontenAman()
     {
-        $konten = trim((string) $this->konten);
+        $konten = self::rapikanSpasi(trim((string) $this->konten));
         if ($konten === '') {
             return '';
         }
