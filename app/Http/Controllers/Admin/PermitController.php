@@ -34,6 +34,7 @@ class PermitController extends Controller
         $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         $permit = PermitType::create($validated);
+        $permit->sinkronkanUnduhan();
 
         if (!empty($request->syarat_list)) {
             $lines = explode("\n", str_replace("\r", "", $request->syarat_list));
@@ -70,6 +71,7 @@ class PermitController extends Controller
         $validated['urutan'] = ($validated['urutan'] ?? null) ?: 0;
 
         $permit->update($validated);
+        $permit->sinkronkanUnduhan();
 
         if ($request->has('syarat_list')) {
             PermitRequirement::where('permit_type_id', $permit->id)->delete();
@@ -93,6 +95,8 @@ class PermitController extends Controller
 
     public function destroy(PermitType $permit)
     {
+        // Dokumen Unduhan otomatis ikut terhapus; file hanya dihapus sekali (milik izin)
+        $permit->unduhanFormulir()->delete();
         GambarUnggah::hapus($permit->formulir_url, PermitType::FOLDER_FORMULIR);
         $permit->delete();
         return redirect()->route('admin.permits.index')->with('success', 'Master izin berhasil dihapus.');
