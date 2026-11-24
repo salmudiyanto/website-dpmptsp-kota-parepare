@@ -123,4 +123,28 @@ describe('CekPersyaratan.vue', () => {
     expect(w.vm.progressPercentage).toBe(0);
     expect(w.text()).toContain('0 dari 0 Siap');
   });
+  test('tombol unduh formulir memakai alamat unduh dan disembunyikan jika kosong', async () => {
+    const items = buatItems();
+    items[0].formulir_unduh_url = 'http://x.test/uploads/formulir/sip.pdf';
+    const w = pasang(items);
+    const tautan = () => w.findAll('a').filter(a => a.text().includes('Berkas / Formulir Terkait'));
+
+    expect(tautan()).toHaveLength(1);
+    expect(tautan().at(0).attributes('href')).toBe('http://x.test/uploads/formulir/sip.pdf');
+
+    w.vm.selectItem(w.vm.items[1]);
+    await w.vm.$nextTick();
+    expect(tautan()).toHaveLength(0);
+  });
+
+  test('pencarian menemukan izin dari singkatannya', async () => {
+    const items = buatItems();
+    items[0].singkatan = 'SIPD';
+    const w = pasang(items);
+
+    w.vm.searchQuery = 'sipd';
+    await w.vm.$nextTick();
+
+    expect(w.vm.filteredItems.map(i => i.nama)).toEqual(['Izin Praktik Dokter']);
+  });
 });

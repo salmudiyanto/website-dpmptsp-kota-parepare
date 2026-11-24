@@ -17,7 +17,10 @@
   $heroBarisAkhir = count($heroBaris) > 1 ? array_pop($heroBaris) : null;
   $heroSubheadline = \App\Models\SiteSetting::get('hero_subheadline');
   // Pencarian populer: jenis izin aktif dari menu Jenis Perizinan admin
-  $heroPopuler = \App\Models\PermitType::active()->take(4)->pluck('nama');
+  $heroPopuler = \App\Models\PermitType::active()->take(4)->get()->map(function ($izin) {
+      // Singkatan izin; nama lengkap sebagai cadangan untuk data lama
+      return $izin->singkatan ?: $izin->nama;
+  });
 @endphp
 
   <!-- SECTION 0: HERO SECTION DENGAN BACKGROUND BG.WEBP, PARALLAX, FEATURE CARDS & WAVE BRIDGE -->
