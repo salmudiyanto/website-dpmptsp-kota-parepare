@@ -26,16 +26,6 @@ class PengaturanKontenSeeder extends Seeder
                 'value' => 'Melayani • Transparan • Terintegrasi',
             ],
             [
-                'key' => 'newsletter_data',
-                'group' => 'beranda',
-                'type' => 'json',
-                'label' => 'Ajakan Newsletter Footer',
-                'value' => [
-                    'judul' => 'Berlangganan Kabar Perizinan & Peluang Investasi',
-                    'deskripsi' => 'Dapatkan pembaruan regulasi penanaman modal, jadwal asistensi perizinan, dan buletin peluang usaha Kota Parepare langsung ke email Anda.',
-                ],
-            ],
-            [
                 'key' => 'standar_risiko_data',
                 'group' => 'perizinan',
                 'type' => 'json',

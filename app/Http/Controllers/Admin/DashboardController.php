@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use App\Models\Download;
 use App\Models\InvestmentProject;
 use App\Models\ServiceApp;
-use App\Models\NewsletterSubscriber;
 use App\Models\PermitType;
 
 class DashboardController extends Controller
@@ -28,7 +27,6 @@ class DashboardController extends Controller
             'total_proyek' => InvestmentProject::count(),
             'total_aplikasi' => ServiceApp::count(),
             'total_izin' => PermitType::count(),
-            'total_subscribers' => NewsletterSubscriber::count(),
         ];
 
         $recentNews = NewsArticle::dapatDilihatOleh($user)->orderBy('created_at', 'desc')->take(5)->get();

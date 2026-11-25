@@ -549,7 +549,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // Setting konten tambahan (moto, newsletter, standar risiko, tips berkas, halaman pengaduan)
+        // Setting konten tambahan (moto, standar risiko, tips berkas, halaman pengaduan)
         $this->call(PengaturanKontenSeeder::class);
     }
 }
