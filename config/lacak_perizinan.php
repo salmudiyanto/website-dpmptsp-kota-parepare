@@ -2,60 +2,26 @@
 
 /*
 |--------------------------------------------------------------------------
-| Data contoh Lacak Perizinan (SEMENTARA)
+| Lacak Perizinan: koneksi ke database perizinan (ODBC)
 |--------------------------------------------------------------------------
 |
-| Hanya dipakai sampai halaman terhubung ke sistem perizinan asli.
-| Semua nama dan alamat di bawah fiktif. Tanggal null = tahap belum dilalui.
-| Data hanya boleh dibaca lewat App\Services\LacakPerizinanService.
+| Database perizinan dibaca lewat ODBC 64-bit (System DSN). Aplikasi hanya
+| menjalankan SELECT. Isi nilai di file .env (jangan tulis kredensial di sini).
+|
+|   LACAK_ODBC_DSN       nama DSN, mis. kpp (production). Kosong = layanan nonaktif.
+|   LACAK_ODBC_USER      user database (sebaiknya khusus baca); kosong jika DSN sudah menyimpannya
+|   LACAK_ODBC_PASSWORD  password user
+|   LACAK_ODBC_ENCODING  encoding teks database bila bukan UTF-8 (mis. Windows-1252)
 |
 */
 
 return [
-    'berkas' => [
-        [
-            'nomor' => 'REG-2026-0001',
-            'nama' => 'Budi Contoh',
-            'alamat' => 'Jl. Contoh Raya No. 1, Kota Parepare',
-            'izin' => 'Surat Izin Usaha Perdagangan (SIUP) - Contoh',
-            'status' => 'Berkas Diterima',
-            'tanggal_daftar' => '2026-11-02',
-            'tanggal_admin' => null,
-            'tanggal_tim_teknis' => null,
-            'tanggal_kepala_dinas' => null,
-        ],
-        [
-            'nomor' => 'REG-2026-0002',
-            'nama' => 'Siti Uji Coba',
-            'alamat' => 'Jl. Percobaan No. 22, Kota Parepare',
-            'izin' => 'Izin Mendirikan Usaha Kuliner - Contoh',
-            'status' => 'Disetujui Admin',
-            'tanggal_daftar' => '2026-10-20',
-            'tanggal_admin' => '2026-10-22',
-            'tanggal_tim_teknis' => null,
-            'tanggal_kepala_dinas' => null,
-        ],
-        [
-            'nomor' => 'REG-2026-0003',
-            'nama' => 'Andi Fiktif',
-            'alamat' => 'Jl. Dummy No. 7, Kota Parepare',
-            'izin' => 'Izin Usaha Jasa Konstruksi - Contoh',
-            'status' => 'Disetujui Tim Teknis',
-            'tanggal_daftar' => '2026-10-05',
-            'tanggal_admin' => '2026-10-07',
-            'tanggal_tim_teknis' => '2026-10-14',
-            'tanggal_kepala_dinas' => null,
-        ],
-        [
-            'nomor' => 'REG-2026-0004',
-            'nama' => 'Rina Sampel',
-            'alamat' => 'Jl. Sampel Indah No. 15, Kota Parepare',
-            'izin' => 'Izin Usaha Pariwisata - Contoh',
-            'status' => 'Izin Terbit',
-            'tanggal_daftar' => '2026-09-01',
-            'tanggal_admin' => '2026-09-03',
-            'tanggal_tim_teknis' => '2026-09-10',
-            'tanggal_kepala_dinas' => '2026-09-15',
-        ],
-    ],
+    'dsn' => env('LACAK_ODBC_DSN'),
+    'user' => env('LACAK_ODBC_USER'),
+    'password' => env('LACAK_ODBC_PASSWORD'),
+    'encoding' => env('LACAK_ODBC_ENCODING', 'Windows-1252'),
+    'timeout' => (int) env('LACAK_ODBC_TIMEOUT', 10),
+
+    // Pembatasan pencarian per IP: jumlah maksimal dalam 1 menit
+    'maks_pencarian_per_menit' => (int) env('LACAK_MAKS_PER_MENIT', 10),
 ];

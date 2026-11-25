@@ -2,85 +2,63 @@
 
 namespace App\Services;
 
-use Carbon\Carbon;
+use App\Services\Kpp\StatusPerizinan;
+use App\Services\Kpp\SumberDataPerizinan;
 
 /**
- * Pencarian berkas perizinan berdasarkan nomor pendaftaran.
- *
- * Sementara membaca data contoh dari config/lacak_perizinan.php.
- * Saat sistem perizinan asli siap, cukup ganti isi cari() dan contohNomor().
+ * Pencarian berkas perizinan berdasarkan nomor pendaftaran (t_daftar.keynum).
+ * Data dibaca dari SumberDataPerizinan (database kpp lewat ODBC); aturan status ada di StatusPerizinan.
  */
 class LacakPerizinanService
 {
-    /** Urutan tahap: kolom data => label di halaman */
-    protected $tahap = [
-        'tanggal_daftar' => 'Didaftarkan',
-        'tanggal_admin' => 'Disetujui Admin',
-        'tanggal_tim_teknis' => 'Disetujui Tim Teknis',
-        'tanggal_kepala_dinas' => 'Divalidasi Kepala Dinas',
-    ];
+    /** @var SumberDataPerizinan */
+    protected $sumber;
+
+    /** @var StatusPerizinan */
+    protected $status;
+
+    public function __construct(SumberDataPerizinan $sumber, StatusPerizinan $status)
+    {
+        $this->sumber = $sumber;
+        $this->status = $status;
+    }
 
     /**
      * @param  string|null  $nomor
      * @return array|null  Data berkas, atau null jika tidak ditemukan
+     *
+     * @throws \App\Exceptions\LayananLacakTidakTersedia
      */
     public function cari($nomor)
     {
-        $nomor = $this->normalisasi($nomor);
+        $nomor = trim((string) $nomor);
         if ($nomor === '') {
             return null;
         }
 
-        foreach ((array) config('lacak_perizinan.berkas', []) as $berkas) {
-            if ($this->normalisasi($berkas['nomor'] ?? '') === $nomor) {
-                return $this->susun($berkas);
-            }
+        $data = $this->sumber->ambil($nomor);
+        if ($data === null) {
+            return null;
         }
 
-        return null;
-    }
-
-    /** Nomor contoh yang bisa dicoba pengunjung selama memakai data dummy */
-    public function contohNomor()
-    {
-        $nomor = [];
-        foreach ((array) config('lacak_perizinan.berkas', []) as $berkas) {
-            $nomor[] = $berkas['nomor'];
-        }
-
-        return $nomor;
-    }
-
-    protected function normalisasi($nomor)
-    {
-        return strtoupper(trim((string) $nomor));
-    }
-
-    protected function susun(array $berkas)
-    {
-        $langkah = [];
+        $hasil = $this->status->hitung($data);
         $selesai = 0;
-        foreach ($this->tahap as $kolom => $label) {
-            $tanggal = $berkas[$kolom] ?? null;
-            if ($tanggal) {
+        foreach ($hasil['langkah'] as $langkah) {
+            if ($langkah['selesai']) {
                 $selesai++;
             }
-            $langkah[] = [
-                'label' => $label,
-                'tanggal' => $tanggal ? Carbon::parse($tanggal)->locale('id')->translatedFormat('j F Y') : null,
-                'selesai' => (bool) $tanggal,
-            ];
         }
 
         return [
-            'nomor' => $berkas['nomor'],
-            'nama' => $berkas['nama'],
-            'alamat' => $berkas['alamat'],
-            'izin' => $berkas['izin'],
-            'status' => $berkas['status'],
-            'langkah' => $langkah,
+            'nomor' => trim((string) $data['daftar']['keynum']),
+            'nama' => trim((string) $data['daftar']['nama1']),
+            'alamat' => trim((string) $data['daftar']['alamat1']),
+            'izin' => trim((string) $data['daftar']['nama_izin']) !== '' ? trim((string) $data['daftar']['nama_izin']) : '-',
+            'status' => $hasil['status'],
+            'jenis' => $hasil['jenis'],
+            'langkah' => $hasil['langkah'],
             'tahap_selesai' => $selesai,
-            'tahap_total' => count($this->tahap),
+            'tahap_total' => count($hasil['langkah']),
         ];
     }
 }

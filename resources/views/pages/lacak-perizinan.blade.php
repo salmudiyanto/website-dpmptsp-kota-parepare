@@ -20,7 +20,7 @@
           <label for="nomor" class="block text-sm font-bold text-slate-800 mb-2">Nomor Pendaftaran</label>
           <div class="flex flex-col sm:flex-row gap-3">
             <input type="text" id="nomor" name="nomor" value="{{ $nomor }}" maxlength="50" required autocomplete="off"
-                   placeholder="Contoh: REG-2026-0001"
+                   placeholder="Contoh: 2026090123" inputmode="numeric"
                    class="flex-1 rounded-full border border-slate-300 px-5 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             <button type="submit" id="tombolCari"
                     class="inline-flex items-center justify-center gap-2 rounded-full bg-[#0B57D0] hover:bg-[#0842A0] disabled:opacity-70 disabled:cursor-not-allowed text-white px-8 py-3 text-sm font-semibold shadow-sm transition">
@@ -35,11 +35,7 @@
         </form>
 
         <p class="mt-5 text-xs text-slate-500 leading-relaxed">
-          <strong class="text-slate-700">Data contoh:</strong> halaman ini masih memakai data contoh dan belum terhubung ke sistem perizinan.
-          Nomor yang bisa dicoba:
-          @foreach($contohNomor as $contoh)
-            <a href="{{ route('lacak-perizinan', ['nomor' => $contoh]) }}" class="font-semibold text-blue-700 hover:underline">{{ $contoh }}</a>@if(!$loop->last), @endif
-          @endforeach
+          Nomor pendaftaran berupa angka dan tercantum pada bukti pendaftaran permohonan Anda.
         </p>
       </div>
 
@@ -53,11 +49,23 @@
                 <h2 class="text-2xl font-extrabold text-slate-900">{{ $berkas['nomor'] }}</h2>
               </div>
               @php
-                $selesaiSemua = $berkas['tahap_selesai'] === $berkas['tahap_total'];
-                $badge = $selesaiSemua ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+                // Warna menurut jenis status: selesai (hijau), perlu tindakan pemohon (merah), diproses (biru)
+                $badgeJenis = [
+                    'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    'perlu_tindakan' => 'bg-rose-50 text-rose-700 border-rose-200',
+                    'proses' => 'bg-blue-50 text-blue-700 border-blue-200',
+                ];
+                $badge = isset($badgeJenis[$berkas['jenis']]) ? $badgeJenis[$berkas['jenis']] : $badgeJenis['proses'];
               @endphp
               <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border {{ $badge }}">{{ $berkas['status'] }}</span>
             </div>
+
+            @if($berkas['jenis'] === 'perlu_tindakan')
+              <p class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 leading-relaxed">
+                Berkas Anda dikembalikan karena ada yang kurang. Silakan lengkapi berkas, atau
+                <a href="{{ route('pengaduan') }}" class="font-semibold underline">hubungi layanan kami</a> untuk informasi lebih lanjut.
+              </p>
+            @endif
 
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
               <div><dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Nama Pemohon</dt><dd class="mt-1 text-slate-900 font-semibold">{{ $berkas['nama'] }}</dd></div>
