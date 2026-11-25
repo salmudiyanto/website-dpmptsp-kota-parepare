@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\LayananLacakTidakTersedia;
 use App\Services\LacakPerizinanService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 
 class LacakPerizinanController extends Controller
@@ -17,16 +19,32 @@ class LacakPerizinanController extends Controller
 
         if ($dicari) {
             $validator = Validator::make(['nomor' => $nomor], [
-                'nomor' => 'required|string|max:50',
+                'nomor' => ['required', 'regex:/^[0-9]+$/', 'max:20'],
             ], [
                 'nomor.required' => 'Nomor pendaftaran wajib diisi.',
-                'nomor.max' => 'Nomor pendaftaran terlalu panjang (maksimal 50 karakter).',
+                'nomor.regex' => 'Nomor pendaftaran hanya berisi angka.',
+                'nomor.max' => 'Nomor pendaftaran terlalu panjang (maksimal 20 angka).',
             ]);
 
             if ($validator->fails()) {
                 $pesanError = $validator->errors()->first('nomor');
             } else {
-                $berkas = $layanan->cari($nomor);
+                $kunci = 'lacak-perizinan:' . $request->ip();
+                $maks = (int) config('lacak_perizinan.maks_pencarian_per_menit', 10);
+
+                if (RateLimiter::tooManyAttempts($kunci, $maks)) {
+                    $pesanError = 'Terlalu banyak pencarian. Silakan coba lagi dalam beberapa saat.';
+                } else {
+                    RateLimiter::hit($kunci, 60);
+
+                    try {
+                        $berkas = $layanan->cari($nomor);
+                    } catch (LayananLacakTidakTersedia $e) {
+                        // Detail teknis hanya di log; pengunjung hanya melihat pesan ramah
+                        report($e);
+                        $pesanError = 'Layanan pelacakan sedang tidak tersedia, silakan coba beberapa saat lagi.';
+                    }
+                }
             }
         }
 
@@ -35,7 +53,6 @@ class LacakPerizinanController extends Controller
             'dicari' => $dicari,
             'berkas' => $berkas,
             'pesanError' => $pesanError,
-            'contohNomor' => $layanan->contohNomor(),
         ]);
     }
 }

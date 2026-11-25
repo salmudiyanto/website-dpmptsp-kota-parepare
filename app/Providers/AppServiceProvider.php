@@ -14,7 +14,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // Sumber data Lacak Perizinan: database perizinan (kpp) lewat ODBC; test memakai sumber data palsu
+        $this->app->bind(\App\Services\Kpp\SumberDataPerizinan::class, \App\Services\Kpp\SumberDataPerizinanKpp::class);
     }
 
     /**

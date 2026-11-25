@@ -23,6 +23,7 @@
         <server name="CACHE_DRIVER" value="array"/>
         <!-- Pengaman: test HANYA boleh memakai database *_test -->
         <env name="DB_DATABASE" value="db_dpmptsp_parepare_test" force="true"/>
+        <env name="LACAK_ODBC_DSN" value="" force="true"/>
         <server name="MAIL_MAILER" value="array"/>
         <server name="QUEUE_CONNECTION" value="sync"/>
         <server name="SESSION_DRIVER" value="array"/>

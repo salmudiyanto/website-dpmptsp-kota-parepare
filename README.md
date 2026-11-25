@@ -143,3 +143,21 @@ php artisan migrate
 php artisan unduhan:sinkron-formulir --dry-run   # lihat rencana
 php artisan unduhan:sinkron-formulir             # buat dokumen untuk izin lama yang sudah punya file formulir (aman diulang)
 ```
+
+## Lacak Perizinan (data asli lewat ODBC)
+
+Halaman `/lacak-perizinan` membaca database perizinan (SQL Anywhere) lewat **ODBC 64-bit**, hanya dengan query SELECT. Alur status: `t_daftar` → `t_verifikasi_berkas` → `t_master_data` → `t_list_ijin` (aturannya ada di `app/Services/Kpp/StatusPerizinan.php`).
+
+**Prasyarat server**
+- Ekstensi PHP `odbc` dan `pdo_odbc` aktif.
+- Driver SQL Anywhere 64-bit terpasang, dan **System DSN 64-bit** bernama `kpp` sudah dibuat (Windows: ODBC Data Source Administrator 64-bit).
+- Sebaiknya memakai user database khusus baca.
+
+**Pengaturan `.env`**
+```
+LACAK_ODBC_DSN=kpp
+LACAK_ODBC_USER=
+LACAK_ODBC_PASSWORD=
+LACAK_ODBC_ENCODING=Windows-1252
+```
+User dan password boleh dikosongkan bila sudah tersimpan di DSN. Untuk mencoba di lokal, isi `LACAK_ODBC_DSN` dengan DSN 64-bit yang tersedia di mesin Anda (mis. `kpp2`). Setelah mengubah `.env` jalankan `php artisan config:clear`. Bila DSN kosong atau gagal tersambung, halaman menampilkan "Layanan pelacakan sedang tidak tersedia" dan detail kesalahannya hanya masuk ke log. Pencarian dibatasi 10 kali per menit per IP (`LACAK_MAKS_PER_MENIT`).
