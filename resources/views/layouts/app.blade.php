@@ -70,7 +70,7 @@
       @yield('content')
     </main>
 
-    <!-- FOOTER & NEWSLETTER -->
+    <!-- FOOTER -->
     @include('partials.footer')
   </div>
 

@@ -135,7 +135,6 @@ class DataStatisTest extends TestCase
         $this->setting('instansi_deskripsi', 'DeskripsiFooterXyz');
         $this->setting('instansi_sosmed', ['instagram' => 'https://instagram.com/ujiXyz', 'facebook' => '', 'youtube' => '']);
         $this->setting('skm_data', ['url' => 'https://skm.example.go.id']);
-        $this->setting('newsletter_data', ['judul' => 'NewsletterJudulXyz', 'deskripsi' => 'NewsletterDeskXyz']);
         $this->setting('instansi_moto_singkat', 'MotoSingkatXyz');
         ServiceApp::factory()->create(['nama' => 'AplikasiIzinXyz', 'kategori' => 'Perizinan', 'url' => 'https://izin.example.go.id']);
         ServiceApp::factory()->create(['nama' => 'AplikasiAduanXyz', 'kategori' => 'Pengaduan', 'url' => 'https://aduan.example.go.id']);
@@ -147,7 +146,6 @@ class DataStatisTest extends TestCase
             ->assertSee('https://skm.example.go.id', false)
             ->assertSee('AplikasiIzinXyz')
             ->assertSee('AplikasiAduanXyz')
-            ->assertSee('NewsletterJudulXyz')
             ->assertSee('MotoSingkatXyz')
             // Tombol Portal Izin di header memakai aplikasi Perizinan pertama
             ->assertSee('title="AplikasiIzinXyz"', false);

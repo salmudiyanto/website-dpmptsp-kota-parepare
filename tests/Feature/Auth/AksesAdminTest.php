@@ -30,7 +30,6 @@ class AksesAdminTest extends TestCase
         '/admin/galleries' => 'editor',
         '/admin/faqs' => 'editor',
         '/admin/partners' => null,
-        '/admin/subscribers' => null,
         '/admin/users' => null,
     ];
 
@@ -101,7 +100,6 @@ class AksesAdminTest extends TestCase
             ->assertSee(route('admin.announcements.index'))
             ->assertSee(route('admin.faqs.index'))
             ->assertDontSee(route('admin.partners.index'))
-            ->assertDontSee(route('admin.subscribers.index'))
             ->assertDontSee(route('admin.settings.index'))
             ->assertDontSee(route('admin.users.index'));
     }

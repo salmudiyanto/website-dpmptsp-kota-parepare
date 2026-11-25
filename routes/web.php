@@ -14,7 +14,6 @@ use App\Models\Gallery;
 use App\Models\NewsArticle;
 use App\Models\Faq;
 use App\Models\Partner;
-use App\Models\NewsletterSubscriber;
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -33,7 +32,6 @@ use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\SubscriberController;
 use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\ComplaintController;
@@ -149,24 +147,6 @@ Route::get('/kontak', function () {
     return redirect()->route('pengaduan');
 })->name('kontak');
 
-// Newsletter subscription endpoint
-Route::post('/newsletter/subscribe', function (Request $request) {
-    $validated = $request->validate([
-        'email' => 'required|email|max:120',
-    ]);
-
-    NewsletterSubscriber::firstOrCreate(
-        ['email' => $validated['email']],
-        ['subscribed_at' => now(), 'is_active' => true]
-    );
-
-    if ($request->wantsJson()) {
-        return response()->json(['success' => true, 'message' => 'Terima kasih telah mendaftar buletin informasi DPMPTSP Kota Parepare!']);
-    }
-
-    return back()->with('success', 'Terima kasih telah mendaftar buletin informasi DPMPTSP Kota Parepare!');
-})->name('newsletter.subscribe');
-
 // ==========================================
 // 2. PUBLIC REST API (Vue Components Dynamic)
 // ==========================================
@@ -277,10 +257,8 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         // Indikator Capaian
         Route::resource('key-metrics', KeyMetricController::class)->except(['show']);
 
-        // Mitra & Langganan Warta
+        // Mitra
         Route::resource('partners', PartnerController::class)->except(['show']);
-        Route::get('/subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
-        Route::delete('/subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
 
         // Manajemen Pengguna & Operator
         Route::resource('users', UserController::class)->except(['show']);

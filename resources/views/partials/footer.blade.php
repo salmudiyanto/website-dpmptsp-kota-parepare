@@ -1,4 +1,4 @@
-<!-- FOOTER & NEWSLETTER (Background Dark Slate-900 dengan Aksen Kuning #F9B219) -->
+<!-- FOOTER (Background Dark Slate-900 dengan Aksen Kuning #F9B219) -->
 @php
   // Semua isi footer hanya dari database (Settings & Layanan Aplikasi); isian kosong disembunyikan.
   $footerAlamat = \App\Models\SiteSetting::get('instansi_alamat');
@@ -11,7 +11,6 @@
   $footerSosmed = array_filter(\App\Models\SiteSetting::getArray('instansi_sosmed'), function ($url) {
       return is_string($url) && trim($url) !== '';
   });
-  $footerNewsletter = \App\Models\SiteSetting::getArray('newsletter_data');
   $footerSkmUrl = \App\Models\SiteSetting::getArray('skm_data')['url'] ?? null;
 
   // Tautan aplikasi layanan diambil dari menu Layanan Aplikasi admin
@@ -30,92 +29,6 @@
   <!-- Subtle decorative light effect -->
   <div class="absolute top-0 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
   <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-  <!-- Newsletter Section (UI Mockup) -->
-  <div class="border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">
-      <div data-reveal="fade-up" class="bg-gradient-to-r from-blue-900/60 to-slate-800/80 rounded-2xl md:rounded-3xl p-6 sm:p-10 border border-slate-700/60 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
-        
-        <div class="max-w-xl text-center lg:text-left">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/20 mb-3">
-            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
-              <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
-            </svg>
-            <span>Warta & Informasi Terkini</span>
-          </div>
-          @if(!empty($footerNewsletter['judul']))
-          <h3 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
-            {{ $footerNewsletter['judul'] }}
-          </h3>
-          @endif
-          @if(!empty($footerNewsletter['deskripsi']))
-          <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
-            {{ $footerNewsletter['deskripsi'] }}
-          </p>
-          @endif
-        </div>
-
-        <!-- Form Newsletter Terhubung ke Database -->
-        <div class="w-full lg:max-w-md">
-          <form id="newsletterForm" onsubmit="submitNewsletter(event, this)" class="flex flex-col sm:flex-row gap-2.5">
-            @csrf
-            <div class="relative flex-1">
-              <input 
-                id="newsletterEmailInput"
-                name="email"
-                type="email" 
-                required 
-                placeholder="Masukkan alamat email Anda" 
-                class="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-              />
-            </div>
-            <button 
-              type="submit" 
-              class="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-xl bg-[#F9B219] hover:bg-[#e6a213] text-slate-900 font-bold text-sm shadow-md transition transform active:scale-95 shrink-0"
-            >
-              <span>Langganan</span>
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </button>
-          </form>
-          <p id="newsletterSuccess" class="hidden mt-2 text-xs text-emerald-400 font-medium">
-            ✓ Terima kasih! Alamat email Anda telah tercatat untuk berlangganan warta berita.
-          </p>
-          <script>
-            function submitNewsletter(e, form) {
-              e.preventDefault();
-              const email = document.getElementById('newsletterEmailInput').value;
-              fetch('{{ route('newsletter.subscribe') }}', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json',
-                  'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({ email: email })
-              }).then(function(res) {
-                return res.json();
-              }).then(function(data) {
-                document.getElementById('newsletterSuccess').classList.remove('hidden');
-                form.reset();
-              }).catch(function() {
-                document.getElementById('newsletterSuccess').classList.remove('hidden');
-                form.reset();
-              });
-            }
-          </script>
-            ✓ Terima kasih! Alamat email Anda telah tercatat untuk berlangganan warta berita.
-          </p>
-          <span class="block mt-2 text-[11px] text-slate-400 text-center sm:text-left">
-            * Kami menghormati privasi Anda. Bebas berhenti berlangganan kapan saja.
-          </span>
-        </div>
-
-      </div>
-    </div>
-  </div>
 
   <!-- Main Footer Content -->
   <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-12 lg:py-16">

@@ -398,7 +398,6 @@
             $halPengaduanForm = \App\Models\SiteSetting::getArray('pengaduan_halaman_data');
             $standarRisikoForm = \App\Models\SiteSetting::getArray('standar_risiko_data');
             $tipsBerkasForm = \App\Models\SiteSetting::getArray('tips_berkas_data');
-            $newsletterForm = \App\Models\SiteSetting::getArray('newsletter_data');
         @endphp
 
         <!-- Group 7: Jalur Cepat -->
@@ -587,14 +586,6 @@
                     <label class="{{ $kelasLabel }}">Label Periode Angka Capaian</label>
                     <input type="text" name="angka_kunci_periode" value="{{ optional($settings->get('angka_kunci_periode'))->value }}" placeholder="Contoh: Data Tahun 2025" class="{{ $kelasInput }}">
                     <p class="mt-1.5 text-[11px] text-slate-500">Badge di atas section Capaian Kinerja.</p>
-                </div>
-                <div class="sm:col-span-2">
-                    <label class="{{ $kelasLabel }}">Judul Ajakan Newsletter (Footer)</label>
-                    <input type="text" name="newsletter_data[judul]" value="{{ $newsletterForm['judul'] ?? '' }}" class="{{ $kelasInput }}">
-                </div>
-                <div class="sm:col-span-2">
-                    <label class="{{ $kelasLabel }}">Deskripsi Ajakan Newsletter (Footer)</label>
-                    <textarea name="newsletter_data[deskripsi]" rows="2" class="{{ $kelasInput }}">{{ $newsletterForm['deskripsi'] ?? '' }}</textarea>
                 </div>
             </div>
         </div>
