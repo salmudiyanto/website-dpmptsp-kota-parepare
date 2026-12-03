@@ -225,7 +225,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     // ==========================================
     // MENU ROLE: EDITOR & SUPERADMIN (Konten: Pengumuman, Berita, Galeri, FAQ)
     // ==========================================
-    Route::middleware(['role:editor'])->group(function () {
+    Route::middleware(['role:editor,perizinan'])->group(function () {
         Route::resource('announcements', AnnouncementController::class)->except(['show']);
         Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
         Route::resource('faqs', FaqController::class)->except(['show']);
