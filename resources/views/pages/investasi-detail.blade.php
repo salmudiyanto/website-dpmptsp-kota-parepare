@@ -31,15 +31,19 @@
             <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
               {{ $proyek['deskripsi'] }}
             </p>
-            <p class="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Proyek ini dirancang guna mengoptimalkan konektivitas simpul logistik Pelabuhan Nusantara dan jalur kereta api Trans-Sulawesi, memberikan efisiensi biaya distribusi dan waktu tempuh ke pasar regional Ajatappareng.
-            </p>
+            @if(!empty($proyek['deskripsi_lengkap']) && $proyek['deskripsi_lengkap'] !== $proyek['deskripsi'])
+              @foreach(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $proyek['deskripsi_lengkap'])), 'strlen') as $paragrafProyek)
+                <p class="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed">{{ $paragrafProyek }}</p>
+              @endforeach
+            @endif
 
             <div class="mt-6 pt-6 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+              @if(!empty($proyek['highlight']))
               <div class="p-4 bg-white rounded-xl border border-slate-200">
                 <span class="text-slate-400 block text-[11px] font-bold uppercase">Keunggulan Lokasi:</span>
                 <span class="font-bold text-slate-800">{{ $proyek['highlight'] }}</span>
               </div>
+              @endif
               <div class="p-4 bg-white rounded-xl border border-slate-200">
                 <span class="text-slate-400 block text-[11px] font-bold uppercase">Status Kesiapan:</span>
                 <span class="font-bold text-emerald-600">{{ $proyek['status'] }}</span>
@@ -65,30 +69,43 @@
                 <span>Lokasi:</span>
                 <strong class="text-slate-900">{{ $proyek['lokasi'] }}</strong>
               </div>
+              @if(!empty($proyek['skema_kerjasama']))
               <div class="flex justify-between">
                 <span>Skema Kerjasama:</span>
-                <strong class="text-slate-900">KPBU / Investasi Langsung</strong>
+                <strong class="text-slate-900">{{ $proyek['skema_kerjasama'] }}</strong>
               </div>
+              @endif
             </div>
 
             <div class="mt-8 space-y-3">
-              <a 
-                href="https://wa.me/6281234567890?text=Halo%20Tim%20Promosi%20DPMPTSP,%20saya%20tertarik%20diskusi%20tentang%20proyek%20{{ urlencode($proyek['judul']) }}" 
-                target="_blank" 
-                rel="noopener noreferrer" 
+              @php $waProyek = \App\Models\SiteSetting::whatsappLink('Halo Tim Promosi DPMPTSP, saya tertarik diskusi tentang proyek ' . $proyek['judul']); @endphp
+              @if($waProyek)
+              <a
+                href="{{ $waProyek }}"
+                target="_blank"
+                rel="noopener noreferrer"
                 class="btn-sheen w-full inline-flex items-center justify-center gap-2 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-bold text-sm py-3.5 rounded-xl shadow transition"
               >
                 <span>Konsultasi Proyek (WA)</span>
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </a>
+              @endif
 
-              <a 
-                href="#" 
+              @php
+                $prospektus = trim((string) $proyek['file_prospektus']);
+                $prospektusUrl = ($prospektus === '' || $prospektus === '#') ? null : (strpos($prospektus, 'http') === 0 ? $prospektus : asset($prospektus));
+              @endphp
+              @if($prospektusUrl)
+              <a
+                href="{{ $prospektusUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
                 class="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs py-3 rounded-xl transition"
               >
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 <span>Unduh Prospektus (PDF)</span>
               </a>
+              @endif
             </div>
           </div>
         </div>

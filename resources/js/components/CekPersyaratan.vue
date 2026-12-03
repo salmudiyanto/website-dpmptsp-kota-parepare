@@ -1,5 +1,11 @@
 <template>
   <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-9">
+    <!-- Pesan kosong saat belum ada data izin di database -->
+    <div v-if="items.length === 0" class="py-10 text-center text-sm text-slate-500">
+      Belum ada data persyaratan izin.
+    </div>
+
+    <template v-else>
     <!-- Header Filter & Search -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
       <!-- Search Input -->
@@ -150,7 +156,8 @@
             <!-- Bottom Action Buttons -->
             <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <a 
-                :href="selectedItem.formulir_url" 
+                v-if="selectedItem.formulir_unduh_url"
+                :href="selectedItem.formulir_unduh_url" 
                 class="btn-sheen inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-white bg-[#0B57D0] hover:bg-[#0842A0] px-4 py-2.5 rounded-xl shadow-sm transition"
               >
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -159,9 +166,10 @@
                 <span>Akses Berkas / Formulir Terkait</span>
               </a>
 
-              <a 
-                href="https://wa.me/6281234567890?text=Halo%20Admin%20DPMPTSP,%20saya%20ingin%20tanya%20syarat%20izin" 
-                target="_blank" 
+              <a
+                v-if="waUrl"
+                :href="waUrl"
+                target="_blank"
                 rel="noopener noreferrer" 
                 class="text-xs font-semibold text-slate-600 hover:text-blue-700 transition"
               >
@@ -178,6 +186,7 @@
       </div>
 
     </div>
+    </template>
   </div>
 </template>
 
@@ -189,6 +198,11 @@ export default {
       type: Array,
       required: true,
       default: () => []
+    },
+    // Tautan WhatsApp helpdesk (dari Settings admin). Kosong = tautan disembunyikan.
+    waUrl: {
+      type: String,
+      default: ''
     }
   },
   data() {
@@ -215,6 +229,7 @@ export default {
         const matchesCat = this.selectedCategory === 'Semua' || this.getKategori(item) === this.selectedCategory;
         const matchesQuery = this.searchQuery === '' || 
           item.nama.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+          (item.singkatan || '').toLowerCase().includes(this.searchQuery.toLowerCase()) ||
           this.getKategori(item).toLowerCase().includes(this.searchQuery.toLowerCase());
         return matchesCat && matchesQuery;
       });
@@ -243,7 +258,7 @@ export default {
     }
   },
   methods: {
-    // Label kategori = nama dinas OPD; fallback ke kategori teks untuk data cadangan config/landing.php
+    // Label kategori = nama dinas OPD (fallback ke field kategori jika ada)
     getKategori(item) {
       return item.nama_opd || item.kategori || '';
     },

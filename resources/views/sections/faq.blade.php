@@ -1,5 +1,5 @@
 @php
-  $faqs = isset($faqs) && is_countable($faqs) && count($faqs) > 0 ? $faqs : (class_exists(\App\Models\Faq::class) ? \App\Models\Faq::active()->get() : config('landing.faq'));
+  $faqs = isset($faqs) && is_countable($faqs) && count($faqs) > 0 ? $faqs : \App\Models\Faq::active()->get();
 @endphp
 
 <!-- SECTION 12: FAQ (Accordion Native <details>/<summary> & Schema JSON-LD) -->
@@ -15,7 +15,7 @@
 
     <!-- Accordion Native List -->
     <div class="mt-10 space-y-4">
-      @foreach($faqs as $index => $faq)
+      @forelse($faqs as $index => $faq)
         <details data-reveal="fade-up" data-reveal-delay="{{ $index * 70 }}" class="group bg-white rounded-2xl border border-slate-200/90 shadow-sm transition-all duration-200 open:shadow-md open:border-blue-300">
           <summary class="flex items-center justify-between p-5 sm:p-6 cursor-pointer list-none select-none font-bold text-sm sm:text-base text-slate-900 group-hover:text-blue-700 transition-colors">
             <span class="flex items-center gap-3">
@@ -32,7 +32,11 @@
             {{ $faq['jawaban'] }}
           </div>
         </details>
-      @endforeach
+      @empty
+        <div class="py-14 text-center bg-white border border-dashed border-slate-200 rounded-3xl">
+          <p class="text-sm font-semibold text-slate-600">Belum ada pertanyaan yang tersedia.</p>
+        </div>
+      @endforelse
     </div>
 
     <!-- Bottom Link -->
@@ -49,6 +53,7 @@
 </section>
 
 <!-- JSON-LD FAQPage Schema for Search Engine SEO -->
+@if(count($faqs) > 0)
 @push('schema')
 <script type="application/ld+json">
 {
@@ -69,4 +74,5 @@
 }
 </script>
 @endpush
+@endif
 

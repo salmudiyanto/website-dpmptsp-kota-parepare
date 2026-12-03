@@ -38,7 +38,7 @@
         <article class="spotlight-card group bg-slate-50 rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300">
           <div class="relative h-64 sm:h-80 w-full overflow-hidden bg-slate-100">
             <img 
-              src="{{ $beritaFeatured['gambar'] }}" 
+              src="{{ $beritaFeatured->gambar_url }}" 
               alt="{{ $beritaFeatured['judul'] }}" 
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               loading="lazy"
@@ -82,7 +82,7 @@
             
             <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-200">
               <img 
-                src="{{ $item['gambar'] }}" 
+                src="{{ $item->gambar_url }}" 
                 alt="{{ $item['judul'] }}" 
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"

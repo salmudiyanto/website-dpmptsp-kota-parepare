@@ -27,15 +27,19 @@
         <button type="button" onclick="filterAplikasi('all', this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-blue-700 shadow-sm">
           Semua
         </button>
-        <button type="button" onclick="filterAplikasi('Perizinan', this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
-          Perizinan
+        @php
+          // Tombol filter mengikuti kategori yang dipakai data aplikasi (urutan sesuai ServiceApp::KATEGORI)
+          $kategoriDipakai = collect($aplikasi)->pluck('kategori')->filter()->unique()->all();
+          $kategoriFilter = array_values(array_unique(array_merge(
+              array_values(array_intersect(\App\Models\ServiceApp::KATEGORI, $kategoriDipakai)),
+              array_values(array_diff($kategoriDipakai, \App\Models\ServiceApp::KATEGORI))
+          )));
+        @endphp
+        @foreach($kategoriFilter as $kategori)
+        <button type="button" data-kategori="{{ $kategori }}" onclick="filterAplikasi(this.dataset.kategori, this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
+          {{ $kategori }}
         </button>
-        <button type="button" onclick="filterAplikasi('Investasi', this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
-          Investasi
-        </button>
-        <button type="button" onclick="filterAplikasi('Pengaduan', this)" class="app-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900">
-          Pengaduan
-        </button>
+        @endforeach
       </div>
       @endif
     </div>
@@ -103,11 +107,13 @@
           </div>
 
           <!-- Bottom Action -->
+          @php $itemUrl = \App\Models\SiteSetting::resolveWhatsappUrl($item['url']); @endphp
           <div class="p-6 sm:p-7 pt-5 mt-5 border-t border-slate-100 flex items-center justify-between">
             <span class="text-xs font-semibold text-slate-400">Portal Online</span>
-            <a 
-              href="{{ $item['url'] }}" 
-              @if(strpos($item['url'], 'http') === 0) target="_blank" rel="noopener noreferrer" @endif
+            @if($itemUrl)
+            <a
+              href="{{ $itemUrl }}"
+              @if(strpos($itemUrl, 'http') === 0) target="_blank" rel="noopener noreferrer" @endif
               class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-700 hover:text-white group/btn bg-blue-50 hover:bg-[#0B57D0] px-4 py-2 rounded-xl transition"
             >
               <span>Buka Aplikasi</span>
@@ -115,6 +121,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
             </a>
+            @endif
           </div>
 
         </div>

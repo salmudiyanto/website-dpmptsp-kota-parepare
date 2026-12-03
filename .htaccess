@@ -1,0 +1,15 @@
+# Akses lokal (XAMPP) tanpa /public. Di production document root diarahkan ke folder public,
+# sehingga file ini tidak dipakai di sana.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # URL lama dengan /public dialihkan permanen (301) ke URL tanpa /public.
+    # THE_REQUEST hanya berisi request asli dari browser (bukan hasil penerusan internal),
+    # jadi tidak terjadi redirect berulang.
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s(.*?)/public(/[^\s?]*)?(\?[^\s]*)?\sHTTP/ [NC]
+    RewriteRule ^ %1%2%3 [R=301,L,NE]
+
+    # Teruskan semua request ke folder public secara internal.
+    RewriteRule ^$ public/ [L]
+    RewriteRule (.*) public/$1 [L]
+</IfModule>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $artikel['judul'] . ' - DPMPTSP Parepare')
-@section('meta_description', $artikel['ringkasan'] ?? substr($artikel['judul'], 0, 150))
+@section('meta_description', !empty($artikel['ringkasan']) ? $artikel['ringkasan'] : substr($artikel['judul'], 0, 150))
 
 @section('content')
 
@@ -18,33 +18,94 @@
         <span class="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full uppercase tracking-wider text-xs">
           {{ $artikel['kategori'] }}
         </span>
+        @if($artikel['tanggal'])
         <span>•</span>
         <span>{{ $artikel['tanggal'] }}</span>
+        @endif
+        @if(!empty($artikel['penulis']))
         <span>•</span>
-        <span>Humas DPMPTSP</span>
+        <span>{{ $artikel['penulis'] }}</span>
+        @endif
       </div>
 
+      @if(!empty($artikel->gambar_url))
       <!-- Featured Image -->
       <div class="rounded-3xl overflow-hidden mb-8 border border-slate-200 shadow-md">
-        <img 
-          src="{{ $artikel['gambar'] }}" 
-          alt="{{ $artikel['judul'] }}" 
+        <img
+          src="{{ $artikel->gambar_url }}"
+          alt="{{ $artikel['judul'] }}"
           class="w-full h-80 sm:h-96 object-cover"
         />
       </div>
+      @endif
 
-      <!-- Article Body -->
-      <div class="prose prose-slate max-w-none text-sm sm:text-base text-slate-700 leading-relaxed space-y-4">
+      <!-- Article Body: ringkasan + isi berita dari menu Berita admin -->
+      <div class="prose prose-slate max-w-none text-sm sm:text-base text-slate-700 leading-relaxed space-y-4 berita-konten break-words" style="overflow-wrap: anywhere;">
+        @if(!empty($artikel['ringkasan']))
         <p class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
-          {{ $artikel['ringkasan'] ?? 'Pemerintah Kota Parepare melalui Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu terus berkomitmen menghadirkan transformasi pelayanan publik yang inovatif dan terjangkau.' }}
+          {{ $artikel['ringkasan'] }}
         </p>
-        <p>
-          Pelayanan terpadu satu pintu di Mall Pelayanan Publik (MPP) Kota Parepare mengedepankan integrasi sistem digital melalui OSS Berbasis Risiko (OSS RBA) dan La-SIAP Online untuk mempermudah penerbitan izin berusaha serta izin non-berusaha. Hal ini dilakukan guna mendukung akselerasi pertumbuhan ekonomi masyarakat.
-        </p>
-        <p>
-          Kepala dinas menyampaikan bahwa sinergi lintas perangkat daerah, instansi vertikal, dan kementerian menjadi kunci utama terwujudnya iklim investasi yang kondusif di Parepare, kota niaga di pesisir Selat Makassar.
-        </p>
+        @endif
+        {!! $artikel->kontenAman() !!}
       </div>
+
+      @php
+        // Gambar pertama adalah sampul (tampil di atas); gambar lain tampil di bawah isi berita
+        $gambarTambahan = $artikel->gambarBerita->slice(1)->values();
+      @endphp
+
+      @if($gambarTambahan->count() > 0)
+      <!-- Galeri gambar berita -->
+      <div class="mt-10" id="galeriBerita">
+        <h2 class="text-base font-bold text-slate-900 mb-4">Foto Lainnya</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          @foreach($gambarTambahan as $i => $foto)
+            <button type="button" data-galeri-indeks="{{ $i }}" data-galeri-src="{{ $foto->gambar_url }}"
+                    class="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    aria-label="Perbesar foto {{ $i + 1 }}">
+              <img src="{{ $foto->gambar_url }}" alt="{{ $artikel['judul'] }} - foto {{ $i + 2 }}" loading="lazy"
+                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            </button>
+          @endforeach
+        </div>
+      </div>
+
+      <!-- Lightbox galeri berita -->
+      <div id="lightboxBerita" class="hidden fixed inset-0 z-[100] bg-black/90 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Foto berita">
+        <button type="button" id="lbTutup" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl" aria-label="Tutup">&times;</button>
+        <button type="button" id="lbSebelumnya" class="absolute left-3 sm:left-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl" aria-label="Foto sebelumnya">&#8249;</button>
+        <img id="lbGambar" src="" alt="" class="max-h-[85vh] max-w-full rounded-xl object-contain">
+        <button type="button" id="lbBerikutnya" class="absolute right-3 sm:right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl" aria-label="Foto berikutnya">&#8250;</button>
+      </div>
+      <script>
+        (function () {
+          var tombol = Array.prototype.slice.call(document.querySelectorAll('[data-galeri-src]'));
+          var modal = document.getElementById('lightboxBerita');
+          var gambar = document.getElementById('lbGambar');
+          if (!modal || !gambar || tombol.length === 0) { return; }
+          var aktif = 0;
+
+          function tampil(i) {
+            aktif = (i + tombol.length) % tombol.length;
+            gambar.src = tombol[aktif].getAttribute('data-galeri-src');
+          }
+          function buka(i) { tampil(i); modal.classList.remove('hidden'); modal.classList.add('flex'); }
+          function tutup() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+
+          tombol.forEach(function (b, i) { b.addEventListener('click', function () { buka(i); }); });
+          document.getElementById('lbTutup').addEventListener('click', tutup);
+          document.getElementById('lbSebelumnya').addEventListener('click', function () { tampil(aktif - 1); });
+          document.getElementById('lbBerikutnya').addEventListener('click', function () { tampil(aktif + 1); });
+          modal.addEventListener('click', function (e) { if (e.target === modal) { tutup(); } });
+          document.addEventListener('keydown', function (e) {
+            if (modal.classList.contains('hidden')) { return; }
+            if (e.key === 'Escape') { tutup(); }
+            if (e.key === 'ArrowLeft') { tampil(aktif - 1); }
+            if (e.key === 'ArrowRight') { tampil(aktif + 1); }
+          });
+        })();
+      </script>
+      @endif
 
       <!-- Share Box -->
       <div class="mt-12 pt-6 border-t border-slate-200 flex items-center justify-between">

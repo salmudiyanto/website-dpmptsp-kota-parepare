@@ -36,17 +36,20 @@
           <p class="mt-3 text-xs sm:text-sm text-blue-100 leading-relaxed">
             Pemerintah Kota Parepare memberikan keringanan pajak dan retribusi daerah bagi sektor investasi prioritas yang menyerap tenaga kerja lokal dan berkontribusi pada pengembangan kawasan industri.
           </p>
+          @php $waPromosi = \App\Models\SiteSetting::whatsappLink('Halo Tim Promosi Investasi Parepare, saya ingin konsultasi peluang investasi'); @endphp
+          @if($waPromosi)
           <div class="mt-6 flex flex-wrap gap-4">
-            <a 
-              href="https://wa.me/6281234567890?text=Halo%20Tim%20Promosi%20Investasi%20Parepare,%20saya%20ingin%20konsultasi%20peluang%20investasi" 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <a
+              href="{{ $waPromosi }}"
+              target="_blank"
+              rel="noopener noreferrer"
               class="btn-sheen inline-flex items-center gap-2 bg-[#F9B219] hover:bg-[#e6a213] text-slate-900 px-6 py-3 rounded-xl font-bold text-sm shadow transition"
             >
               <span>Hubungi Tim Promosi Investasi (WA)</span>
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </a>
           </div>
+          @endif
         </div>
       </div>
 

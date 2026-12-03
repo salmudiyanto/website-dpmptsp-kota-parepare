@@ -25,12 +25,11 @@ class AksesAdminTest extends TestCase
         '/admin/settings' => null,
         '/admin/about' => null,
         '/admin/key-metrics' => null,
-        '/admin/announcements' => null,
-        '/admin/news' => null,
-        '/admin/galleries' => null,
-        '/admin/faqs' => null,
+        '/admin/announcements' => 'editor',
+        '/admin/news' => 'editor',
+        '/admin/galleries' => 'editor',
+        '/admin/faqs' => 'editor',
         '/admin/partners' => null,
-        '/admin/subscribers' => null,
         '/admin/users' => null,
     ];
 
@@ -89,6 +88,30 @@ class AksesAdminTest extends TestCase
     {
         $this->loginSebagai($role);
         $this->get('/admin/dashboard')->assertOk();
+    }
+
+    public function test_sidebar_editor_hanya_menampilkan_menu_konten()
+    {
+        $this->loginSebagai('editor');
+        $this->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee(route('admin.news.index'))
+            ->assertSee(route('admin.galleries.index'))
+            ->assertSee(route('admin.announcements.index'))
+            ->assertSee(route('admin.faqs.index'))
+            ->assertDontSee(route('admin.partners.index'))
+            ->assertDontSee(route('admin.settings.index'))
+            ->assertDontSee(route('admin.users.index'));
+    }
+
+    public function test_editor_bisa_menyimpan_berita_dan_ditolak_menyimpan_mitra()
+    {
+        $this->loginSebagai('editor');
+        $this->post('/admin/faqs', ['pertanyaan' => 'Apa?', 'jawaban' => 'Begini.'])
+            ->assertSessionHasNoErrors();
+        $this->post('/admin/partners', ['nama' => 'Mitra X'])
+            ->assertRedirect(route('admin.dashboard'));
+        $this->assertDatabaseMissing('partners', ['nama' => 'Mitra X']);
     }
 
     public function test_role_ditolak_untuk_aksi_tulis()

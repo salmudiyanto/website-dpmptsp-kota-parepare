@@ -58,9 +58,15 @@ export default {
       required: true,
       default: () => []
     },
+    // Pusat peta dari koordinat kantor di Settings admin. Null = pakai titik pertama yang tersedia.
     center: {
       type: Array,
-      default: () => [-4.0104, 119.6251]
+      default: null
+    },
+    // Alamat halaman katalog investasi dari Blade (agar benar di subfolder)
+    katalogUrl: {
+      type: String,
+      default: "/investasi"
     },
     zoom: {
       type: Number,
@@ -106,6 +112,15 @@ export default {
     }
   },
   methods: {
+    // Pusat peta: prop center jika valid, jika tidak titik valid pertama, jika tidak ada sama sekali null
+    pusatPeta() {
+      if (Array.isArray(this.center) && this.center.length === 2 &&
+          isFinite(Number(this.center[0])) && isFinite(Number(this.center[1]))) {
+        return [Number(this.center[0]), Number(this.center[1])];
+      }
+      const pertama = this.validPoints[0];
+      return pertama ? [Number(pertama.lat), Number(pertama.lng)] : null;
+    },
     setupLazyInit() {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -126,10 +141,15 @@ export default {
         return;
       }
 
+      const pusat = this.pusatPeta();
+      if (!pusat) {
+        return;
+      }
+
       this.isInitialized = true;
       this.map = L.map(this.$refs.mapContainer, {
         scrollWheelZoom: false
-      }).setView(this.center, this.zoom);
+      }).setView(pusat, this.zoom);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors'
@@ -158,6 +178,7 @@ export default {
           fillOpacity: 0.9
         }).addTo(this.map);
 
+        const katalogUrl = this.katalogUrl;
         const popupContent = `
           <div style="font-family: inherit; font-size: 12px; line-height: 1.4; min-width: 170px;">
             <span style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #0B57D0; display: block; margin-bottom: 2px;">
@@ -169,7 +190,7 @@ export default {
             <span style="color: #059669; font-weight: 700; display: block; margin-bottom: 6px;">
               Est. Nilai: ${point.nilai}
             </span>
-            <a href="${this.investasiUrl}" style="color: #0B57D0; font-weight: 700; text-decoration: underline; font-size: 11px;">
+ main
               Lihat Katalog &rarr;
             </a>
           </div>

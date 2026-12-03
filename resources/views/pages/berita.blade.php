@@ -21,8 +21,8 @@
           @foreach($articles as $item)
             <article class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 hover:shadow-lg hover:border-blue-300 transition flex flex-col">
               <div class="relative h-48 w-full overflow-hidden bg-slate-200">
-                @if($item->gambar)
-                  <img src="{{ $item->gambar }}" alt="{{ $item->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                @if($item->gambar_url)
+                  <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
                 @endif
                 <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#0B57D0] text-white shadow">{{ $item->kategori }}</span>
               </div>

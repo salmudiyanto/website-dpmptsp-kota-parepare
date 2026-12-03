@@ -60,6 +60,13 @@
                 </div>
 
                 <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">URL / Path File Prospektus (PDF)</label>
+                    <input type="text" name="file_prospektus" value="{{ old('file_prospektus', $project->file_prospektus) }}" placeholder="https://... atau uploads/prospektus/nama-file.pdf"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="mt-1.5 text-[11px] text-slate-500">Jika dikosongkan, tombol "Unduh Prospektus" tidak ditampilkan di halaman detail proyek.</p>
+                </div>
+
+                <div class="sm:col-span-2">
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">URL Foto Utama Proyek</label>
                     <input type="text" name="gambar" value="{{ old('gambar', $project->gambar) }}" required placeholder="https://images.unsplash.com/... atau path lokal"
                            class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">

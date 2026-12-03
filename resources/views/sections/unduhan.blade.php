@@ -2,7 +2,7 @@
   // Hanya data dari database; tidak ada data contoh (dummy) saat kosong.
   $unduhan = isset($unduhan) && is_countable($unduhan)
     ? $unduhan
-    : \App\Models\Download::active()->where('kategori', '!=', 'Regulasi Daerah')->get();
+    : \App\Models\Download::active()->whereNotIn('kategori', array_merge(['Regulasi Daerah'], \App\Models\Download::KATEGORI_SEKRETARIAT))->get();
 @endphp
 
 <!-- SECTION 5: PUSAT UNDUHAN (Formulir, SOP & Standar Pelayanan) -->

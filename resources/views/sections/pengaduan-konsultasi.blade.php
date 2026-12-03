@@ -1,26 +1,35 @@
 @php
-  $aduan = config('landing.pengaduan_konsultasi');
-  if (class_exists(\App\Models\SiteSetting::class)) {
-      $pData = \App\Models\SiteSetting::get('pengaduan_data');
-      $kData = \App\Models\SiteSetting::get('konsultasi_data');
-      if ($pData && is_array($pData)) { $aduan['pengaduan'] = $pData; }
-      if ($kData && is_array($kData)) { $aduan['konsultasi'] = $kData; }
+  // Isi kartu hanya dari Settings admin (menu Pengaduan & Konsultasi); kartu tanpa judul tidak ditampilkan.
+  $kartuPengaduan = \App\Models\SiteSetting::getArray('pengaduan_data');
+  $kartuKonsultasi = \App\Models\SiteSetting::getArray('konsultasi_data');
+  $adaPengaduan = !empty($kartuPengaduan['judul']);
+  $adaKonsultasi = !empty($kartuKonsultasi['judul']);
+
+  // Nomor WA selalu dari Settings admin; tombol disembunyikan jika belum diisi.
+  // Teks pesan diambil dari isian "pesan"; data lama berupa URL wa.me tetap didukung.
+  if (!empty($kartuKonsultasi['pesan'])) {
+      $waKonsultasi = \App\Models\SiteSetting::whatsappLink($kartuKonsultasi['pesan']);
+  } else {
+      $waKonsultasi = \App\Models\SiteSetting::resolveWhatsappUrl($kartuKonsultasi['url'] ?? null) ?: \App\Models\SiteSetting::whatsappLink();
   }
+  $waNomorTampil = \App\Models\SiteSetting::get('instansi_whatsapp');
 @endphp
 
+@if($adaPengaduan || $adaKonsultasi)
 <!-- SECTION 13: PENGADUAN & KONSULTASI (SP4N-LAPOR! & WhatsApp Resmi) -->
 <section id="pengaduan-konsultasi" class="py-16 sm:py-24 bg-white relative">
   <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
-    
-    <x-section-header 
-      badge="Kanal Partisipasi & Bantuan" 
+
+    <x-section-header
+      badge="Kanal Partisipasi & Bantuan"
       badgeColor="blue"
       title="Pengaduan & Konsultasi Langsung"
       subtitle="Kami siap mendengar keluhan Anda melalui portal pengaduan resmi nasional dan menyediakan konsultasi perizinan langsung via WhatsApp."
     />
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 mt-10">
-      
+
+      @if($adaPengaduan)
       <!-- Card 1: Pengaduan SP4N-LAPOR! -->
       <div data-reveal="fade-up" data-reveal-delay="0" class="spotlight-card bg-rose-50/50 rounded-3xl p-7 sm:p-9 border border-rose-100 flex flex-col justify-between hover:border-rose-300 hover:shadow-lg transition duration-200">
         <div>
@@ -35,27 +44,33 @@
           </span>
 
           <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            {{ $aduan['pengaduan']['judul'] }}
+            {{ $kartuPengaduan['judul'] }}
           </h3>
 
+          @if(!empty($kartuPengaduan['deskripsi']))
           <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
-            {{ $aduan['pengaduan']['deskripsi'] }}
+            {{ $kartuPengaduan['deskripsi'] }}
           </p>
+          @endif
         </div>
 
+        @if(!empty($kartuPengaduan['url']) && !empty($kartuPengaduan['cta']))
         <div class="mt-8 pt-4">
-          <a 
-            href="{{ $aduan['pengaduan']['url'] }}" 
-            target="_blank" 
-            rel="noopener noreferrer" 
+          <a
+            href="{{ $kartuPengaduan['url'] }}"
+            target="_blank"
+            rel="noopener noreferrer"
             class="btn-sheen inline-flex items-center justify-center gap-2.5 w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm px-6 py-3.5 rounded-xl shadow-md transition"
           >
-            <span>{{ $aduan['pengaduan']['cta'] }}</span>
+            <span>{{ $kartuPengaduan['cta'] }}</span>
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
           </a>
         </div>
+        @endif
       </div>
+      @endif
 
+      @if($adaKonsultasi)
       <!-- Card 2: Konsultasi WhatsApp -->
       <div data-reveal="fade-up" data-reveal-delay="140" class="spotlight-card bg-emerald-50/50 rounded-3xl p-7 sm:p-9 border border-emerald-100 flex flex-col justify-between hover:border-emerald-300 hover:shadow-lg transition duration-200">
         <div>
@@ -70,29 +85,34 @@
           </span>
 
           <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            {{ $aduan['konsultasi']['judul'] }}
+            {{ $kartuKonsultasi['judul'] }}
           </h3>
 
+          @if(!empty($kartuKonsultasi['deskripsi']))
           <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
-            {{ $aduan['konsultasi']['deskripsi'] }}
+            {{ $kartuKonsultasi['deskripsi'] }}
           </p>
+          @endif
         </div>
 
+        @if($waKonsultasi)
         <div class="mt-8 pt-4">
-          <a 
-            href="{{ $aduan['konsultasi']['url'] }}" 
-            target="_blank" 
-            rel="noopener noreferrer" 
+          <a
+            href="{{ $waKonsultasi }}"
+            target="_blank"
+            rel="noopener noreferrer"
             class="btn-sheen inline-flex items-center justify-center gap-2.5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-6 py-3.5 rounded-xl shadow-md transition"
           >
-            <span>{{ $aduan['konsultasi']['cta'] }} ({{ $aduan['konsultasi']['nomor'] }})</span>
+            <span>{{ !empty($kartuKonsultasi['cta']) ? $kartuKonsultasi['cta'] : 'Chat WhatsApp' }}@if($waNomorTampil) ({{ $waNomorTampil }})@endif</span>
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           </a>
         </div>
+        @endif
       </div>
+      @endif
 
     </div>
 
   </div>
 </section>
-
+@endif

@@ -56,13 +56,25 @@ afterEach(() => {
 });
 
 describe('PetaPotensi.vue', () => {
-  test('points kosong tetap ter-render tanpa membuat marker', () => {
+  test('points kosong tanpa pusat tetap ter-render tanpa membuat peta dan marker', () => {
     const { markers } = pasangLeaflet();
     const w = pasang([]);
     expect(w.exists()).toBe(true);
     expect(w.vm.sektorList).toEqual(['Semua']);
-    expect(global.L.map).toHaveBeenCalledTimes(1);
+    expect(global.L.map).not.toHaveBeenCalled();
     expect(markers).toHaveLength(0);
+  });
+
+  test('pusat peta memakai prop center dari Settings jika diisi', () => {
+    const { map } = pasangLeaflet();
+    mount(PetaPotensi, { propsData: { points: buatPoints(), center: [-4.5, 119.9], zoom: 12 } });
+    expect(map.setView).toHaveBeenCalledWith([-4.5, 119.9], 12);
+  });
+
+  test('tanpa prop center, pusat peta memakai titik valid pertama', () => {
+    const { map } = pasangLeaflet();
+    pasang([{ id: 9, nama: 'Tanpa', sektor: 'X', lat: null, lng: null }].concat(buatPoints()));
+    expect(map.setView).toHaveBeenCalledWith([-4.01, 119.62], 13);
   });
 
   test('jumlah marker sama dengan jumlah titik', () => {
@@ -150,6 +162,13 @@ describe('PetaPotensi.vue', () => {
     expect(wrapper.vm.sektorList).toEqual(['Semua', 'Pariwisata', 'Perikanan']);
     expect(wrapper.vm.getCount('Semua')).toBe(3);
     expect(wrapper.vm.getCount('Pariwisata')).toBe(2);
+  });
+
+
+  test('tautan katalog di popup memakai alamat dari prop katalogUrl', () => {
+    const { markers } = pasangLeaflet();
+    mount(PetaPotensi, { propsData: { points: buatPoints(), katalogUrl: 'http://x.test/sub/investasi' } });
+    expect(markers[0].bindPopup.mock.calls[0][0]).toContain('href="http://x.test/sub/investasi"');
   });
 
   test('koordinat berupa teks angka tetap dianggap valid', () => {

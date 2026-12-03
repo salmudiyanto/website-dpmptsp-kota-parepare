@@ -17,8 +17,8 @@ return [
         'deskripsi' => 'DPMPTSP Kota Parepare hadir memberikan pelayanan perizinan yang mudah, cepat, transparan, dan berintegritas demi kemajuan kota dan kenyamanan berusaha.',
         'alamat' => 'Mall Pelayanan Publik (MPP), Jl. Veteran No. 28, Kel. Mallusetasi, Kec. Ujung, Kota Parepare, Sulawesi Selatan 91111',
         'telepon' => '(0421) 21102',
-        'whatsapp' => '081234567890',
-        'whatsapp_url' => 'https://wa.me/6281234567890?text=Halo%20Admin%20DPMPTSP%20Kota%20Parepare,%20saya%20ingin%20konsultasi%20layanan%20perizinan',
+        // Nomor WhatsApp diisi admin lewat menu Pengaturan Web (bukan di sini)
+        'whatsapp' => '',
         'email' => 'dpmptsp@pareparekota.go.id',
         'jam_layanan' => [
             'senin_kamis' => 'Senin – Kamis: 08.00 – 15.30 WITA',
@@ -58,7 +58,7 @@ return [
             'tautan_cepat' => [
                 ['label' => 'Peluang Proyek Strategis', 'url' => '#peluang-investasi', 'eksternal' => false],
                 ['label' => 'Peta Geospasial Potensi', 'url' => '#peta-potensi', 'eksternal' => false],
-                ['label' => 'Konsultasi Tim Promosi', 'url' => 'https://wa.me/6281234567890?text=Halo%20DPMPTSP%20Parepare,%20saya%20tertarik%20dengan%20peluang%20investasi', 'eksternal' => true],
+                ['label' => 'Konsultasi Tim Promosi', 'url' => 'https://wa.me/?text=Halo%20DPMPTSP%20Parepare,%20saya%20tertarik%20dengan%20peluang%20investasi', 'eksternal' => true],
             ],
             'cta_label' => 'Jelajahi Potensi Investasi',
             'cta_url' => '#mengapa-parepare',
@@ -133,7 +133,7 @@ return [
             'pengelola' => 'DPMPTSP Kota Parepare',
             'kategori' => 'Konsultasi',
             'deskripsi' => 'Layanan asistensi pendampingan langsung bagi pelaku usaha mikro yang membutuhkan bimbingan teknis perizinan di MPP.',
-            'url' => 'https://wa.me/6281234567890?text=Halo%20Helpdesk%20DPMPTSP%20Parepare,%20saya%20butuh%20panduan',
+            'url' => 'https://wa.me/?text=Halo%20Helpdesk%20DPMPTSP%20Parepare,%20saya%20butuh%20panduan',
             'badge' => 'Bantuan Langsung',
             'icon' => 'user-group',
             'warna' => 'cyan',
@@ -587,8 +587,8 @@ return [
         'konsultasi' => [
             'judul' => 'Konsultasi Cepat via WhatsApp',
             'deskripsi' => 'Butuh kejelasan syarat perizinan atau panduan pengisian dokumen? Hubungi petugas helpdesk konsultasi perizinan kami pada hari dan jam kerja.',
-            'nomor' => '+62 812-3456-7890',
-            'url' => 'https://wa.me/6281234567890?text=Halo%20Admin%20DPMPTSP%20Kota%20Parepare,%20saya%20ingin%20konsultasi%20layanan',
+            // Nomor dan tautan WA otomatis memakai nomor dari menu Pengaturan Web
+            'url' => 'https://wa.me/?text=Halo%20Admin%20DPMPTSP%20Kota%20Parepare,%20saya%20ingin%20konsultasi%20layanan',
             'cta' => 'Chat WhatsApp Petugas',
         ],
     ],

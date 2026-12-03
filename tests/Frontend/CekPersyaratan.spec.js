@@ -15,11 +15,23 @@ function pasang(items) {
 }
 
 describe('CekPersyaratan.vue', () => {
-  test('data kosong menampilkan pesan tidak ditemukan dan petunjuk memilih izin', () => {
+  test('data kosong menampilkan pesan belum ada data tanpa panel pencarian', () => {
     const w = pasang([]);
-    expect(w.text()).toContain('Tidak ditemukan izin yang cocok');
-    expect(w.text()).toContain('Pilih salah satu izin');
+    expect(w.text()).toContain('Belum ada data persyaratan izin.');
+    expect(w.find('input[type="text"]').exists()).toBe(false);
     expect(w.vm.selectedItem).toBeNull();
+  });
+
+  test('tautan WhatsApp memakai prop waUrl', () => {
+    const w = mount(CekPersyaratan, { propsData: { items: buatItems(), waUrl: 'https://wa.me/628111?text=Halo' } });
+    const tautan = w.findAll('a').filter(a => a.attributes('href') === 'https://wa.me/628111?text=Halo');
+    expect(tautan).toHaveLength(1);
+  });
+
+  test('tautan WhatsApp disembunyikan jika waUrl kosong', () => {
+    const w = pasang(buatItems());
+    expect(w.html()).not.toContain('wa.me');
+    expect(w.text()).not.toContain('Tanya Petugas via WA');
   });
 
   test('data berisi menampilkan semua izin dan memilih izin pertama otomatis', () => {
@@ -110,5 +122,29 @@ describe('CekPersyaratan.vue', () => {
     expect(w.findAll('input[type="checkbox"]')).toHaveLength(0);
     expect(w.vm.progressPercentage).toBe(0);
     expect(w.text()).toContain('0 dari 0 Siap');
+  });
+  test('tombol unduh formulir memakai alamat unduh dan disembunyikan jika kosong', async () => {
+    const items = buatItems();
+    items[0].formulir_unduh_url = 'http://x.test/uploads/formulir/sip.pdf';
+    const w = pasang(items);
+    const tautan = () => w.findAll('a').filter(a => a.text().includes('Berkas / Formulir Terkait'));
+
+    expect(tautan()).toHaveLength(1);
+    expect(tautan().at(0).attributes('href')).toBe('http://x.test/uploads/formulir/sip.pdf');
+
+    w.vm.selectItem(w.vm.items[1]);
+    await w.vm.$nextTick();
+    expect(tautan()).toHaveLength(0);
+  });
+
+  test('pencarian menemukan izin dari singkatannya', async () => {
+    const items = buatItems();
+    items[0].singkatan = 'SIPD';
+    const w = pasang(items);
+
+    w.vm.searchQuery = 'sipd';
+    await w.vm.$nextTick();
+
+    expect(w.vm.filteredItems.map(i => i.nama)).toEqual(['Izin Praktik Dokter']);
   });
 });

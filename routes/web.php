@@ -14,7 +14,6 @@ use App\Models\Gallery;
 use App\Models\NewsArticle;
 use App\Models\Faq;
 use App\Models\Partner;
-use App\Models\NewsletterSubscriber;
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -33,7 +32,6 @@ use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\SubscriberController;
 use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\ComplaintController;
@@ -49,9 +47,13 @@ use App\Http\Controllers\ComplaintController;
 // 1. PUBLIC PORTAL ROUTES (SSR & Eloquent)
 // ==========================================
 
-Route::get('/', function () {
+Route::get('/home', function () {
     return view('welcome');
 })->name('home');
+
+Route::get('/', function () {
+    return view('portal.home');
+})->name('portal');
 
 Route::get('/tentang-kami', function () {
     $about = SiteSetting::getAboutData();
@@ -65,25 +67,23 @@ Route::get('/layanan', function () {
 
 Route::get('/alur-perizinan', function () {
     $alur = PermitStep::active()->get();
-    if ($alur->isEmpty()) {
-        $alur = config('landing.alur_perizinan');
-    }
     return view('pages.alur-perizinan', compact('alur'));
 })->name('alur-perizinan');
 
+Route::get('/lacak-perizinan', [\App\Http\Controllers\LacakPerizinanController::class, 'index'])->name('lacak-perizinan');
+
 Route::get('/cek-persyaratan', function () {
     $persyaratan = PermitType::active()->with('requirements', 'opd')->get();
-    if ($persyaratan->isEmpty()) {
-        $persyaratan = config('landing.persyaratan');
-    }
     return view('pages.cek-persyaratan', compact('persyaratan'));
 })->name('cek-persyaratan');
 
 Route::get('/unduhan', function () {
     // Regulasi Daerah punya blok tersendiri di bawah daftar dokumen
-    $unduhan = Download::active()->where('kategori', '!=', 'Regulasi Daerah')->get();
+    // Dokumen sekretariat (Renja, Renstra, LKPJ, dst.) punya blok sendiri dan tidak ikut daftar umum
+    $unduhan = Download::active()->whereNotIn('kategori', array_merge(['Regulasi Daerah'], Download::KATEGORI_SEKRETARIAT))->get();
     $regulasi = Download::active()->where('kategori', 'Regulasi Daerah')->get();
-    return view('pages.unduhan', compact('unduhan', 'regulasi'));
+    $perencanaan = Download::active()->whereIn('kategori', Download::KATEGORI_SEKRETARIAT)->get();
+    return view('pages.unduhan', compact('unduhan', 'regulasi', 'perencanaan'));
 })->name('unduhan');
 
 Route::get('/unduhan/{id}/download', function ($id) {
@@ -132,9 +132,6 @@ Route::get('/berita/{slug}', function ($slug) {
 
 Route::get('/faq', function () {
     $faqs = Faq::active()->get();
-    if ($faqs->isEmpty()) {
-        $faqs = config('landing.faq');
-    }
     return view('pages.faq', compact('faqs'));
 })->name('faq');
 
@@ -150,24 +147,6 @@ Route::get('/kontak', function () {
     return redirect()->route('pengaduan');
 })->name('kontak');
 
-// Newsletter subscription endpoint
-Route::post('/newsletter/subscribe', function (Request $request) {
-    $validated = $request->validate([
-        'email' => 'required|email|max:120',
-    ]);
-
-    NewsletterSubscriber::firstOrCreate(
-        ['email' => $validated['email']],
-        ['subscribed_at' => now(), 'is_active' => true]
-    );
-
-    if ($request->wantsJson()) {
-        return response()->json(['success' => true, 'message' => 'Terima kasih telah mendaftar buletin informasi DPMPTSP Kota Parepare!']);
-    }
-
-    return back()->with('success', 'Terima kasih telah mendaftar buletin informasi DPMPTSP Kota Parepare!');
-})->name('newsletter.subscribe');
-
 // ==========================================
 // 2. PUBLIC REST API (Vue Components Dynamic)
 // ==========================================
@@ -180,7 +159,8 @@ Route::get('/api/persyaratan', function () {
 Route::get('/api/peta-potensi', function () {
     $points = InvestmentProject::forMap()->get();
     return response()->json([
-        'center' => [-4.0104, 119.6251],
+        // Pusat peta = koordinat kantor di Settings; null jika belum diisi
+        'center' => SiteSetting::pusatPeta(),
         'zoom' => 13,
         'titik' => $points,
     ]);
@@ -225,6 +205,12 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::resource('permit-steps', PermitStepController::class)->except(['show']);
         Route::resource('opds', OpdController::class)->except(['show']);
         Route::resource('permits', PermitController::class)->except(['show']);
+    });
+
+    // ==========================================
+    // MENU ROLE: PERIZINAN, SEKRETARIAT & SUPERADMIN (Unduhan; datanya dibatasi per kelompok kategori)
+    // ==========================================
+    Route::middleware(['role:perizinan,sekretariat'])->group(function () {
         Route::resource('downloads', DownloadController::class)->except(['show']);
     });
 
@@ -234,6 +220,26 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     Route::middleware(['role:penanaman_modal'])->group(function () {
         Route::resource('investment-factors', InvestmentFactorController::class)->except(['show']);
         Route::resource('investment-projects', InvestmentProjectController::class)->except(['show']);
+    });
+
+    // ==========================================
+    // MENU ROLE: EDITOR & SUPERADMIN (Konten: Pengumuman, Berita, Galeri, FAQ)
+    // ==========================================
+    Route::middleware(['role:editor'])->group(function () {
+        Route::resource('announcements', AnnouncementController::class)->except(['show']);
+        Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
+        Route::resource('faqs', FaqController::class)->except(['show']);
+    });
+
+    // ==========================================
+    // MENU ROLE: EDITOR, SEKRETARIAT & SUPERADMIN (Berita & Galeri; sekretariat hanya milik sendiri)
+    // ==========================================
+    Route::middleware(['role:editor,sekretariat'])->group(function () {
+        Route::resource('news', NewsController::class)->except(['show']);
+        Route::post('/news/{news}/images', [\App\Http\Controllers\Admin\NewsImageController::class, 'store'])->name('news.images.store');
+        Route::delete('/news/{news}/images/{image}', [\App\Http\Controllers\Admin\NewsImageController::class, 'destroy'])->name('news.images.destroy');
+        Route::post('/news/{news}/images/{image}/pindah', [\App\Http\Controllers\Admin\NewsImageController::class, 'pindah'])->name('news.images.pindah');
+        Route::resource('galleries', GalleryController::class)->except(['show']);
     });
 
     // ==========================================
@@ -251,15 +257,8 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         // Indikator Capaian
         Route::resource('key-metrics', KeyMetricController::class)->except(['show']);
 
-        // Media, Berita, Galeri, Pengumuman, FAQ & Mitra
-        Route::resource('announcements', AnnouncementController::class)->except(['show']);
-        Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
-        Route::resource('news', NewsController::class)->except(['show']);
-        Route::resource('galleries', GalleryController::class)->except(['show']);
-        Route::resource('faqs', FaqController::class)->except(['show']);
+        // Mitra
         Route::resource('partners', PartnerController::class)->except(['show']);
-        Route::get('/subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
-        Route::delete('/subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
 
         // Manajemen Pengguna & Operator
         Route::resource('users', UserController::class)->except(['show']);

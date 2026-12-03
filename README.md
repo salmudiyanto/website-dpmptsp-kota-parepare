@@ -67,14 +67,97 @@ Test memakai database terpisah `db_dpmptsp_parepare_test` (dibuat otomatis). Tes
 tidak berakhiran `_test`, sehingga database utama aman.
 
 ```bash
-docker compose up -d db                                          # pastikan database jalan
-docker compose run --rm test                                     # semua test back end
-docker compose run --rm test php artisan test --filter=OpdTest   # satu file test
+php artisan test                       # semua test back end (pastikan MySQL jalan)
+php artisan test --filter=OpdTest      # satu file test
 ```
 
 ### Front end (Jest + Vue Test Utils)
 ```bash
-docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -v "$PWD":/app -w /app node:18 npm test
+npm test
 ```
 
 Catatan temuan bug selama penulisan test: [tests/TEMUAN.md](tests/TEMUAN.md).
+
+## URL tanpa `/public`
+
+Portal dibuka tanpa `/public` di URL. URL lama dengan `/public` dialihkan permanen (301).
+
+**Lokal (XAMPP, Apache):**
+- `.htaccess` di root proyek meneruskan semua request ke folder `public`.
+- Isi `.env`: `APP_URL=http://localhost/nama-folder` (tanpa garis miring di akhir). Alamat tautan dan aset mengikuti host yang dipakai pengunjung (localhost atau IP lokal); APP_URL hanya menentukan skema https.
+- Buka `http://localhost/nama-folder/`, bukan `.../public/`.
+
+**Production (Apache):**
+1. Arahkan document root virtual host ke folder `public` proyek, dan aktifkan `AllowOverride All`.
+2. `.env`: `APP_URL=https://dpmptsp.pareparekota.go.id` (tanpa garis miring di akhir), `APP_ENV=production`, `APP_DEBUG=false`.
+3. Jika di belakang proxy/load balancer yang menangani HTTPS, atur `TrustProxies` (`app/Http/Middleware/TrustProxies.php`).
+4. Alihkan `http://` ke `https://` di konfigurasi Apache.
+5. Setelah `git pull`: `php artisan config:clear`, `php artisan view:clear`, lalu `php artisan config:cache` jika dipakai.
+6. Pastikan `/.env`, `/composer.json`, dan `/vendor/autoload.php` tidak bisa dibuka (harus 404/403).
+
+## Gambar berita dan galeri
+
+Gambar sampul berita dan foto galeri diunggah lewat admin (jpg, jpeg, png, webp, maksimal 2 MB) dan disimpan di
+`public/uploads/berita` dan `public/uploads/galeri`. Data lama yang gambarnya masih berupa URL diunduh dan dipindahkan
+ke file upload dengan perintah berikut. Lakukan backup database lebih dulu.
+
+```bash
+php artisan gambar:migrasi-url --dry-run   # hanya menampilkan rencana
+php artisan gambar:migrasi-url             # jalankan; aman diulang
+```
+
+Gambar yang gagal diunduh (mati, bukan gambar, atau lebih dari 5 MB) dilewati dan tetap berupa URL; ganti lewat form admin.
+
+## Role Sekretariat
+
+User dengan role **Sekretariat** (dibuat oleh Superadmin di menu Pengguna) dapat:
+- mengunggah dokumen perencanaan dan pelaporan (Renja, Renstra, LKPJ, LKjIP, Perjanjian Kinerja, RKA/DPA, lainnya) di menu Unduhan. File wajib PDF, maksimal 10 MB. Dokumen tampil di `/unduhan` pada bagian "Dokumen Perencanaan & Pelaporan";
+- menambah Warta Berita dan Galeri Dokumentasi, serta mengubah/menghapus **hanya yang ia buat sendiri**.
+
+Setelah `git pull`, jalankan `php artisan migrate` (menambah role `sekretariat` dan kolom pembuat `user_id` di berita dan galeri).
+
+## Banyak gambar per berita
+
+Satu berita bisa punya sampai 10 gambar (jpg, jpeg, png, webp, maks 2 MB per gambar). Saat menambah berita, unggah gambar sampul
+seperti biasa. Gambar tambahan diunggah di halaman **ubah berita**: pilih beberapa file sekaligus, browser mengirimnya satu per satu.
+Gambar pertama dalam urutan adalah sampul (beranda dan daftar berita); gambar lain tampil di bawah isi berita.
+
+Setelah `git pull`, jalankan `php artisan migrate` (membuat tabel `news_images` dan memindahkan gambar berita yang sudah ada).
+
+## Master Izin & Syarat
+
+- **Biaya / Retribusi**: pilih "Rp. 0,- (Gratis)" atau input manual (angka rupiah, tampil sebagai `Rp 50.000,-`).
+- **Formulir terkait**: diunggah sebagai file PDF, DOC, atau DOCX (maks 5 MB) dan wajib untuk setiap izin. Izin lama yang formulirnya masih berupa URL harus diunggah ulang saat diubah.
+- **Singkatan perizinan** (wajib, maks 20 karakter) tampil pada pencarian populer di beranda dan bisa dipakai mencari izin di Cek Persyaratan.
+
+Setelah `git pull`, jalankan `php artisan migrate` (menambah kolom `singkatan` dan `biaya_nominal`).
+
+## Formulir izin otomatis masuk ke Unduhan Formulir
+
+File formulir yang diunggah di **Master Izin & Syarat** otomatis menjadi dokumen "Formulir [Nama Izin]" (kategori Formulir) di menu Unduhan dan halaman `/unduhan`. Satu file dipakai bersama: mengganti file di Master Izin memperbarui dokumen Unduhan, dan menghapus izin menghapus dokumennya. Di menu Unduhan, dokumen otomatis hanya bisa diubah judul, tanggal publikasi, dan statusnya.
+
+Setelah `git pull`, jalankan:
+
+```bash
+php artisan migrate
+php artisan unduhan:sinkron-formulir --dry-run   # lihat rencana
+php artisan unduhan:sinkron-formulir             # buat dokumen untuk izin lama yang sudah punya file formulir (aman diulang)
+```
+
+## Lacak Perizinan (data asli lewat ODBC)
+
+Halaman `/lacak-perizinan` membaca database perizinan (SQL Anywhere) lewat **ODBC 64-bit**, hanya dengan query SELECT. Alur status: `t_daftar` → `t_verifikasi_berkas` → `t_master_data` → `t_list_ijin` (aturannya ada di `app/Services/Kpp/StatusPerizinan.php`).
+
+**Prasyarat server**
+- Ekstensi PHP `odbc` dan `pdo_odbc` aktif.
+- Driver SQL Anywhere 64-bit terpasang, dan **System DSN 64-bit** bernama `kpp` sudah dibuat (Windows: ODBC Data Source Administrator 64-bit).
+- Sebaiknya memakai user database khusus baca.
+
+**Pengaturan `.env`**
+```
+LACAK_ODBC_DSN=kpp
+LACAK_ODBC_USER=
+LACAK_ODBC_PASSWORD=
+LACAK_ODBC_ENCODING=Windows-1252
+```
+User dan password boleh dikosongkan bila sudah tersimpan di DSN. Untuk mencoba di lokal, isi `LACAK_ODBC_DSN` dengan DSN 64-bit yang tersedia di mesin Anda (mis. `kpp2`). Setelah mengubah `.env` jalankan `php artisan config:clear`. Bila DSN kosong atau gagal tersambung, halaman menampilkan "Layanan pelacakan sedang tidak tersedia" dan detail kesalahannya hanya masuk ke log. Pencarian dibatasi 10 kali per menit per IP (`LACAK_MAKS_PER_MENIT`).

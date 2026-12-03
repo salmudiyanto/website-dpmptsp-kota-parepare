@@ -1,9 +1,9 @@
 @php
-  $metricsDb = class_exists(\App\Models\KeyMetric::class) ? \App\Models\KeyMetric::active()->get() : null;
-  $angkaKunci = config('landing.angka_kunci');
-  if ($metricsDb && $metricsDb->isNotEmpty()) {
-      $angkaKunci['items'] = $metricsDb;
-  }
+  // Angka dan label periode hanya dari database (menu Angka Capaian & Settings); badge periode disembunyikan jika kosong
+  $angkaKunci = [
+      'periode' => \App\Models\SiteSetting::get('angka_kunci_periode'),
+      'items' => \App\Models\KeyMetric::active()->get(),
+  ];
 @endphp
 
 <!-- SECTION 6: ANGKA KUNCI (Section Highlight: Gradien Biru #0B57D0 -> #0842A0) -->
@@ -25,7 +25,7 @@
 
     <!-- Grid 4 Statistik -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mt-12">
-      @foreach($angkaKunci['items'] as $index => $item)
+      @forelse($angkaKunci['items'] as $index => $item)
         <div data-reveal="zoom-in" data-reveal-delay="{{ $index * 110 }}" class="bg-white/10 backdrop-blur-md rounded-2xl p-6 sm:p-7 border border-white/15 hover:bg-white/15 hover:-translate-y-1 transition duration-300 flex flex-col justify-between text-center sm:text-left">
           
           <div>
@@ -44,12 +44,12 @@
             </p>
           </div>
 
-          <div class="mt-5 pt-3 border-t border-white/10 text-[11px] text-blue-200/80 font-medium">
-            Terverifikasi Sistem Pelayanan
-          </div>
-
         </div>
-      @endforeach
+      @empty
+        <div class="col-span-full py-12 text-center rounded-2xl border border-dashed border-white/30 text-sm font-semibold text-blue-100">
+          Belum ada data capaian kinerja.
+        </div>
+      @endforelse
     </div>
 
   </div>

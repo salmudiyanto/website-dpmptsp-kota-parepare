@@ -1,195 +1,259 @@
-# Rencana Perbaikan Temuan Test (tests/TEMUAN.md)
+﻿# Rencana Pengujian: Data Statis di Portal Publik
 
-> Dokumen ini adalah rencana tingkat tinggi untuk memperbaiki 5 temuan di `tests/TEMUAN.md`.
-> Rencana test yang sudah selesai dipindahkan ke `tests/RENCANA-TEST.md`.
+> Dokumen ini adalah rencana tingkat tinggi. Rencana sebelumnya (role editor, nomor WhatsApp, data contoh, dashboard) sudah selesai dan tersimpan di riwayat git.
+>
+> Tugas ini **hanya menguji dan mencatat**. Jangan memperbaiki temuan apa pun. Perbaikan akan direncanakan terpisah berdasarkan hasil di bagian 8.
 
 ## 1. Tujuan
 
-- Memperbaiki 5 bug/kekurangan yang ditemukan saat menulis test.
-- Menghapus data contoh (dummy) berita dan peta potensi yang masih tampil di portal publik.
-- Mengaktifkan kembali test yang saat ini di-*skip* karena temuan tersebut, dan memastikan semua test lolos.
+1. Menemukan semua data statis yang masih tampil di portal publik.
+2. Mengelompokkan setiap temuan menjadi **Berat**, **Sedang**, atau **Ringan** berdasarkan urgensi perbaikannya.
+3. Mencatat hasilnya di bagian 8 dokumen ini, supaya bisa langsung dipakai untuk menyusun rencana perbaikan.
 
-## 2. Aturan Wajib
+## 2. Definisi Data Statis
 
-1. **Kompatibel PHP 7.3** (lihat `rule.md`): tanpa arrow function `fn()`, tanpa typed property, tanpa `match`, tanpa named argument, tanpa operator `?->`. Operator `??` boleh dipakai.
-2. **Jangan mengubah struktur database** (tanpa migration baru, tanpa mengubah kolom).
-3. **Ikuti gaya tampilan yang sudah ada** (Tailwind, warna, font, dan tombol sesuai `rule.md`). Komponen kartu berita di beranda boleh dijadikan acuan.
-4. **Setiap perbaikan harus disertai test.** Untuk test yang sedang di-*skip*, hapus `markTestSkipped(...)`-nya lalu pastikan lolos.
-5. Kerjakan **satu temuan per commit** agar mudah ditinjau.
-6. Jika menemukan hal di luar rencana ini, catat di `tests/TEMUAN.md`, jangan langsung diperbaiki.
+**Data statis** adalah semua teks, angka, gambar, tautan, atau daftar yang tampil di halaman publik tetapi **tidak diambil dari database**, sehingga admin tidak bisa mengubahnya lewat panel admin.
 
-## 3. Cara Menjalankan Test
+Sumbernya bisa berupa:
+- teks, angka, atau tautan yang ditulis langsung di file Blade (`resources/views`);
+- data yang ditulis langsung di komponen Vue (`resources/js/components`);
+- data dari file config, terutama `config/landing.php` dan `config/about.php`;
+- nilai cadangan (fallback) yang tampil saat data database kosong;
+- gambar atau file yang ditanam langsung di folder `public` dan tidak bisa diganti dari admin.
 
-```bash
-# Back end (PHPUnit)
-docker compose run --rm test
+**Bukan data statis** (tidak perlu dicatat):
+- Label antarmuka umum, misalnya tulisan tombol "Kirim", "Selengkapnya", "Cari", placeholder form, dan pesan validasi.
+- Logo dan aset desain (ikon, ilustrasi dekoratif, warna).
+- Teks yang sudah berasal dari database, termasuk dari menu Settings admin.
 
-# Front end (Jest)
-docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -v "$PWD":/app -w /app node:18 npm test
-```
+Jika ragu apakah sesuatu termasuk data statis, **catat saja** dan beri keterangan "ragu" di kolom catatan.
 
-Kondisi awal sebelum perbaikan: PHPUnit 477 lolos, 5 skip. Jest 21 lolos, 1 skip.
+## 3. Aturan Wajib
 
-Setelah mengubah file `.vue` atau `.js` di `resources/js`, build ulang aset (`npm run production`) agar `public/js/app.js` ikut terbarui.
+1. **Jangan mengubah kode aplikasi** selama pengujian. Satu-satunya file yang diubah adalah `issue.md` ini.
+2. **Jangan mengosongkan database utama** (`db_dpmptsp_parepare`). Gunakan database terpisah untuk uji kondisi kosong (lihat bagian 4).
+3. Setiap temuan harus punya **bukti lokasi kode**, yaitu file dan, jika ada, key config atau nama variabel.
+4. Satu temuan = satu baris di tabel hasil. Jika data yang sama muncul di beberapa halaman, cukup satu baris dengan semua lokasi disebut.
+5. Pengelompokan wajib mengikuti kriteria di bagian 6, bukan selera pribadi.
 
----
+## 4. Persiapan
 
-## 4. Temuan #1: Paginasi Halaman Arsip `/berita`
+1. Pastikan aplikasi berjalan di lokal (`php artisan serve`) dan aset sudah di-build.
+2. Siapkan **dua kondisi data**:
+   - **Kondisi A, database berisi:** database utama yang sudah di-seed.
+   - **Kondisi B, database kosong:** database terpisah (misalnya `db_dpmptsp_parepare_kosong`) yang hanya dimigrasi tanpa seeder. Ubah `DB_DATABASE` di `.env` saat menguji kondisi ini, lalu kembalikan setelah selesai.
+3. Pelajari daftar menu di panel admin. Ini penting untuk menilai apakah sebuah data **seharusnya** bisa diatur admin.
 
-**Masalah:** route `/berita` sudah mengirim `$articles` (9 per halaman), tetapi view `pages/berita.blade.php` hanya meng-include section beranda (1 unggulan + 3 terbaru). Berita lama tidak bisa diakses dari daftar.
+## 5. Langkah Pengujian
 
-**Keputusan:** halaman arsip menampilkan **grid kartu, 9 berita per halaman, urut terbaru, dengan paginasi**. Section berita di beranda **tidak diubah**.
+Kerjakan untuk **setiap halaman** di daftar bagian 5.1.
 
-**Langkah:**
-1. Di `resources/views/pages/berita.blade.php`, ganti `@include('sections.berita')` dengan grid kartu yang meng-*loop* `$articles`.
-   - Setiap kartu berisi gambar sampul, kategori, judul, tanggal terbit, ringkasan singkat, dan tautan ke `/berita/{slug}`.
-   - Semua berita terbit tampil di grid, termasuk berita unggulan.
-   - Grid responsif: 1 kolom di HP, 2 kolom di tablet, 3 kolom di desktop.
-2. Tambahkan tombol paginasi di bawah grid (`$articles->links()`). Pastikan tampilannya sesuai Tailwind; jika perlu, pakai view paginasi Tailwind bawaan Laravel.
-3. Pastikan urutan data dari route adalah **terbaru dahulu** (`published_at` menurun). Jika scope `published()` belum mengurutkan, tambahkan pengurutan di route.
-4. Jika tidak ada berita, tampilkan pesan kosong, misalnya "Belum ada berita yang diterbitkan."
+1. **Telusuri kode.** Buka route dan view halaman tersebut, termasuk section, partial, dan komponen Vue yang dipakainya. Tandai setiap data yang tidak berasal dari database.
+2. **Cek di browser, kondisi A.** Buka halaman, lalu cocokkan apa yang tampil dengan hasil penelusuran kode. Coba ubah satu data lewat panel admin, lalu pastikan perubahan itu benar-benar tampil di halaman.
+3. **Cek di browser, kondisi B.** Buka halaman yang sama dengan database kosong. Apa pun yang **masih tampil** selain label antarmuka umum hampir pasti data statis atau data cadangan.
+4. **Catat** setiap temuan di tabel bagian 8 sesuai kelompoknya.
+5. Centang halaman di bagian 5.1 setelah selesai.
 
-**Test:**
-- Aktifkan kembali `Publik/BeritaTest::test_paginasi_9_per_halaman`.
-- Tambahkan skenario:
-  - Halaman 2 menampilkan berita ke-10 dan seterusnya.
-  - Berita draft / belum terbit tidak tampil.
-  - Urutan terbaru di atas.
-  - Pesan kosong tampil saat tidak ada berita.
+### 5.1 Daftar Halaman yang Wajib Diuji
 
----
+**Bagian umum (tampil di semua halaman)**
+- [x] Header dan menu navigasi
+- [x] Footer
+- [x] Modal pengumuman
+- [x] Tombol Helpdesk WhatsApp melayang
 
-## 5. Hapus Berita Contoh di `/berita` dan Detail Berita
+**Beranda (`/`), uji bagian hero dan setiap section:**
+- [x] Hero (bagian paling atas)
+- [x] Jalur Cepat
+- [x] Layanan Aplikasi
+- [x] Alur Perizinan
+- [x] Cek Persyaratan (komponen Vue)
+- [x] Unduhan
+- [x] Angka Kunci
+- [x] Mengapa Parepare
+- [x] Peluang Investasi
+- [x] Peta Potensi (komponen Vue)
+- [x] Video dan Galeri
+- [x] Berita
+- [x] FAQ
+- [x] Pengaduan dan Konsultasi
+- [x] Survei Kepuasan Masyarakat (SKM)
+- [x] Kontak
+- [x] Instansi Terkait
 
-**Masalah:** jika database kosong, `/berita` dan `/berita/{slug}` memakai berita contoh dari `config('landing.berita')`.
+**Halaman tersendiri**
+- [x] Tentang Kami (`/tentang-kami`)
+- [x] Layanan (`/layanan`)
+- [x] Alur Perizinan (`/alur-perizinan`)
+- [x] Cek Persyaratan (`/cek-persyaratan`)
+- [x] Unduhan (`/unduhan`)
+- [x] Investasi (`/investasi`) dan detail investasi (`/investasi/{slug}`)
+- [x] Berita (`/berita`) dan detail berita (`/berita/{slug}`)
+- [x] FAQ (`/faq`)
+- [x] Galeri (`/galeri`)
+- [x] Pengaduan (`/pengaduan`)
+- [x] Kontak (`/kontak`)
 
-**Keputusan:** berita contoh **tidak dipakai lagi** di halaman arsip dan halaman detail.
+**Endpoint data untuk komponen Vue**
+- [x] `/api/persyaratan`
+- [x] `/api/peta-potensi`
 
-**Langkah:**
-1. Halaman arsip `/berita`: cukup selesaikan Temuan #1. Halaman ini tidak lagi memakai config, jadi saat database kosong yang tampil adalah pesan kosong.
-2. Route `/berita/{slug}` di `routes/web.php`: hapus blok yang mencari slug di `config('landing.berita')`. Jika artikel tidak ditemukan di database, langsung `abort(404)`.
-3. Pertimbangkan juga agar berita **draft** tidak bisa dibuka lewat slug oleh publik (cukup pakai scope `published()`).
-4. Periksa apakah view `pages/berita-detail.blade.php` punya kode khusus untuk data berbentuk array (dari config). Jika ada, sederhanakan agar hanya menangani model `NewsArticle`.
-5. **Jangan hapus** `config('landing.berita')` dulu, karena section berita di beranda masih memakainya (lihat bagian 10, Di Luar Cakupan).
+## 6. Kriteria Pengelompokan
 
-**Test** (di `Publik/BeritaTest`):
-- Slug berita contoh dari config sekarang menghasilkan 404.
-- Slug berita draft menghasilkan 404.
-- Slug berita terbit tampil dan `views_count` bertambah 1 (test lama, pastikan tetap lolos).
+Tentukan kelompok dengan menjawab pertanyaan di bawah **secara berurutan**. Berhenti di kelompok pertama yang cocok.
 
----
+### Berat: perbaiki segera
+Pilih **Berat** jika salah satu ini benar:
+- Data bisa **menyesatkan atau merugikan warga** jika salah, misalnya nomor telepon atau WhatsApp, email, alamat kantor, jam layanan, tautan ke aplikasi layanan, persyaratan izin, biaya, atau lama proses.
+- Data adalah **data contoh atau palsu** yang tampil ke publik, misalnya nama orang fiktif, angka karangan, berita contoh, tautan `#`, atau tautan mati.
+- Halaman **tetap menampilkan data cadangan** saat database kosong, sehingga warga tidak bisa membedakan data asli dan data contoh.
+- Data **sudah punya menu admin**, tetapi halaman tidak memakai data dari menu tersebut. Artinya admin mengubah data, tetapi halaman tidak berubah.
 
-## 6. Temuan #2: Error 500 Saat Field Opsional Tidak Dikirim
+### Sedang: perbaiki di tahap berikutnya
+Pilih **Sedang** jika tidak masuk Berat, dan salah satu ini benar:
+- Data benar, tetapi **cukup sering berubah** dan saat ini hanya bisa diubah oleh programmer, misalnya statistik, daftar mitra atau instansi, video profil, struktur organisasi, nama pejabat, atau daftar layanan.
+- Data bersifat **informasi resmi** yang suatu saat perlu diperbarui, misalnya dasar hukum, visi misi, tupoksi, dan fasilitas.
 
-**Masalah:** controller admin membaca field opsional langsung, misalnya `$validated['slug']`. Jika field tidak ada di request, terjadi `Undefined index` (HTTP 500).
+### Ringan: perbaiki jika sempat
+Pilih **Ringan** jika tidak masuk dua kelompok di atas, misalnya:
+- Judul dan teks pengantar section.
+- Teks penjelasan umum yang jarang berubah.
+- Hal kosmetik, misalnya tahun hak cipta di footer.
 
-**Langkah umum:**
-- Setiap field yang aturannya `nullable` / `sometimes` (tidak `required`) dibaca dengan nilai bawaan: `$validated['x'] ?? <nilai bawaan>`.
-- Untuk checkbox (`is_active`, `is_featured`, `tampil_di_peta`, `is_highlight_full`), gunakan `$request->boolean('x')` atau `$request->has('x')`, sama seperti perilaku form saat ini.
-- Nilai bawaan harus **sama dengan perilaku form saat ini**. Contoh: slug kosong dibuat dari judul/nama dengan `Str::slug()`, `urutan` kosong menjadi 0, dan `published_at` kosong menjadi waktu sekarang. Lihat dulu logika yang sudah ada di masing-masing controller.
+## 7. Format Pencatatan
 
-**Controller yang perlu diperiksa** (method `store` dan `update`):
+Setiap baris di tabel hasil berisi:
 
-| Controller | Field yang dibaca langsung |
+| Kolom | Isi |
 | :-- | :-- |
-| NewsController | slug, penulis, published_at, is_featured |
-| InvestmentProjectController | slug, urutan, warna_marker, is_featured, tampil_di_peta |
-| PermitController | slug, urutan |
-| ServiceAppController | urutan, gambar |
-| PermitStepController | urutan |
-| GalleryController | urutan |
-| KeyMetricController | urutan |
-| FaqController | urutan |
-| PartnerController | singkatan, urutan |
-| InvestmentFactorController | badges, urutan, is_highlight_full |
-| DownloadController | tipe_file, ukuran_file, file_path, unduh_count (lihat juga Temuan #3) |
-| UserController | password (pastikan saat update, password kosong berarti tidak diubah) |
-
-Field yang `required` di validasi (misalnya `judul`, `nama`) tidak perlu diubah.
-
-**Test:**
-- Aktifkan kembali `Admin/PermitTest::test_slug_dan_urutan_boleh_tidak_dikirim_tanpa_error`.
-- Tambahkan **satu skenario umum** di `tests/Feature/Admin/CrudAdminTestCase.php`, misalnya "simpan hanya dengan field wajib tidak error". Skenario ini mengirim data yang hanya berisi field wajib, lalu memastikan hasilnya redirect sukses dan data tersimpan. Dengan begitu skenario ini otomatis berlaku untuk semua menu turunan.
-- Untuk controller yang tidak memakai `CrudAdminTestCase` (Download, ServiceApp, User), tambahkan skenario serupa di test masing-masing.
+| No | Nomor urut per kelompok, misalnya B1, S1, R1. |
+| Halaman / Bagian | Tempat data tampil, misalnya "Beranda, section Angka Kunci". |
+| Data yang Tampil | Contoh singkat datanya, misalnya "Jumlah investor: 1.250". |
+| Sumber di Kode | File dan key atau variabel, misalnya `config/landing.php` key `angka_kunci`. |
+| Tampil saat DB Kosong? | Ya atau Tidak. |
+| Sudah Ada Menu Admin? | Ya (sebut nama menunya) atau Tidak. |
+| Alasan Kelompok | Satu kalimat yang merujuk ke kriteria bagian 6. |
+| Catatan | Opsional, misalnya "ragu" atau saran singkat. |
 
 ---
 
-## 7. Temuan #3: Ubah Dokumen Unduhan dengan Field Kosong
+## 8. Hasil Pengujian
 
-**Masalah:** `DownloadController::update()` tidak memberi nilai bawaan untuk `tipe_file`, `ukuran_file`, dan `file_path` seperti di `store()`. Jika dikosongkan, terjadi error database "Column cannot be null".
+> Diisi oleh pelaksana. Tanggal pengujian: 22 November 2026 · Pelaksana: Claude Code (Claude Opus 5.5)
+>
+> **Cara uji:** penelusuran kode seluruh halaman di bagian 5.1, lalu semua halaman dibuka di dua server lokal. Server pertama memakai database utama (kondisi A). Server kedua memakai database `db_dpmptsp_parepare_kosong` yang hanya dimigrasi (kondisi B). Database dipilih lewat variabel lingkungan, jadi `.env` tidak pernah diubah. Untuk meniru perubahan dari admin, beberapa setting diisi nilai uji **di database kosong** (bukan database utama), lalu halaman diperiksa ulang. Semua halaman terbuka dengan HTTP 200 di kedua kondisi. Detail berita dan detail investasi wajar 404 di kondisi B karena datanya tidak ada. Database uji sudah dihapus setelah selesai.
 
-**Langkah:**
-1. Samakan perilaku `update()` dengan `store()`. Kalau perlu, buat satu method privat bersama agar logikanya tidak ditulis dua kali.
-2. Aturan saat update:
-   - Jika ada **file baru diunggah**, `file_path`, `tipe_file`, dan `ukuran_file` diambil dari file baru.
-   - Jika **tidak ada file baru** dan field dikosongkan, **pertahankan nilai lama** dari database. Jangan menyimpan null.
-3. Pastikan `unduh_count` tidak ter-reset menjadi 0 saat dokumen diubah, kecuali admin memang mengisinya.
+### 8.1 Berat
 
-**Test** (di `Admin/DownloadTest`):
-- Aktifkan kembali `test_ubah_dengan_tipe_ukuran_path_kosong_tidak_error`. Pastikan nilai lama tetap tersimpan.
-- Ubah dokumen dengan file baru: path, tipe, dan ukuran ikut berubah.
-- Ubah dokumen tanpa mengirim `unduh_count`: jumlah unduhan tetap.
+| No | Halaman / Bagian | Data yang Tampil | Sumber di Kode | Tampil saat DB Kosong? | Sudah Ada Menu Admin? | Alasan Kelompok | Catatan |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| B1 | Footer (semua halaman), section Kontak (beranda, Pengaduan, Kontak) | Alamat "Jl. Veteran No. 28", telepon "(0421) 21102", email, jam layanan "08.00–15.30 WITA" | Teks cadangan di `partials/footer.blade.php`; `config/landing.php` key `instansi` di `sections/kontak.blade.php` | Ya | Ya (Settings: alamat, telepon, email, jam layanan) | Kontak warga tetap tampil dari data cadangan saat Settings kosong. | Saat Settings terisi, nilainya ikut berubah (terbukti uji). |
+| B2 | Section Kontak (beranda, Pengaduan, Kontak) | Tautan telepon `tel:042121102` | Ditulis langsung di `sections/kontak.blade.php` | Ya | Ya (Settings: telepon) | Menu admin ada, tetapi tautan tidak ikut berubah. | Uji: telepon diubah ke "(0421) 99999", teks berubah tetapi tautan tetap ke nomor lama. |
+| B3 | Tentang Kami (keterangan foto gedung), schema SEO di section Kontak | "Jl. Veteran No. 28, Mallusetasi, Kec. Ujung" dan kode pos 91111 | Ditulis langsung di `pages/tentang-kami.blade.php` dan blok JSON-LD `sections/kontak.blade.php` | Ya | Ya (Settings: alamat) | Alamat kantor tidak ikut Settings. | Uji: alamat diubah, Tentang Kami tetap menampilkan alamat lama. |
+| B4 | Section Kontak, Peta Potensi (beranda, Investasi), `/api/peta-potensi` | Koordinat kantor -4.0104, 119.6251 untuk peta, tautan Google Maps, schema SEO, dan pusat peta | Ditulis langsung di `sections/kontak.blade.php` dan `routes/web.php`; `config/landing.php` key `peta_potensi`; nilai bawaan di `PetaPotensi.vue` | Ya | Tidak (setting `instansi_koordinat` ada di database, tetapi tidak ada form dan tidak dipakai) | Lokasi kantor menyesatkan warga jika salah. | Uji: `instansi_koordinat` diubah, peta tidak berubah. Database seeder juga berisi proyek "Mall Pelayanan Publik (MPP) / Kantor DPMPTSP", sehingga titik kantor bisa muncul dua kali. |
+| B5 | Header (tombol Portal Izin), footer kolom Perizinan dan Investasi & Info, halaman Pengaduan | Tautan OSS, La-SIAP Online, SIMBG, SP4N-LAPOR!, SKM | Ditulis langsung di `partials/header.blade.php`, `partials/footer.blade.php`, `pages/pengaduan.blade.php` | Ya | Ya (Layanan Aplikasi untuk OSS, La-SIAP, SIMBG, LAPOR; Settings SKM untuk URL survei) | Tautan aplikasi layanan tidak ikut menu admin. | |
+| B6 | Beranda, section Angka Kunci | Badge "Tahun 2025 (Data Simulasi Kinerja)" | `config/landing.php` key `angka_kunci.periode` | Ya | Tidak | Data contoh tampil ke publik dengan kata "Simulasi". | Tampil di kondisi A dan B. |
+| B7 | Beranda, section SKM | Nilai IKM 88.65, predikat "A (Sangat Baik)", periode "Semester I – 2025", label "Sangat Baik (Kategori A)" | `config/landing.php` key `skm` dipakai per isian yang kosong; label kategori ditulis langsung di `sections/skm.blade.php` | Ya | Ya (Settings: SKM) | Data cadangan tampil saat kosong, dan label kategori tidak ikut nilai dari admin. | Uji: nilai IKM diisi 55.10, label tetap "Sangat Baik (Kategori A)", predikat dan periode tetap dari config. |
+| B8 | Beranda, section Jalur Cepat | Judul, deskripsi, tautan cepat (termasuk oss.go.id), dan tombol dua kartu | `config/landing.php` key `jalur_cepat` | Ya | Tidak (key `jalur_cepat_*` ada di database tanpa form) | Data cadangan tampil saat database kosong. | |
+| B9 | Beranda, section Pengaduan & Konsultasi | Judul, deskripsi, tautan SP4N-LAPOR!, teks tombol | `config/landing.php` key `pengaduan_konsultasi` | Ya | Tidak (key `pengaduan_data` dan `konsultasi_data` ada di database tanpa form) | Data cadangan tampil saat database kosong. | Tombol WhatsApp sudah benar, disembunyikan saat nomor kosong. |
+| B10 | Tentang Kami (seluruh bagian) | Latar belakang, dasar hukum, visi misi, tupoksi, pejabat lengkap dengan NIP, staf, fasilitas, prestasi (mis. "Capaian Realisasi Investasi Melampaui Target Daerah (132%)"), angka "2016", "120+", "24 Instansi" | `config/about.php` lewat `SiteSetting::getAboutData()`; nilai bawaan ditulis langsung di `pages/tentang-kami.blade.php` | Ya | Ya (Tentang Kami) | Data cadangan tampil saat database kosong. | Ragu: nama pejabat, NIP, dan prestasi perlu dicek keasliannya. Semua foto pejabat masih avatar contoh. |
+| B11 | Detail Berita (`/berita/{slug}`) | Dua paragraf isi yang sama di semua berita; penulis selalu "Humas DPMPTSP"; ringkasan cadangan | Ditulis langsung di `pages/berita-detail.blade.php` | Tidak (halaman 404) | Ya (Berita: kolom isi dan penulis) | Isi artikel dari admin tidak ditampilkan dan diganti teks contoh. | Paling berdampak: warga tidak pernah melihat isi berita yang asli. |
+| B12 | Detail Investasi (`/investasi/{slug}`) | Paragraf "Proyek ini dirancang guna mengoptimalkan konektivitas…" yang sama di semua proyek; "Skema Kerjasama: KPBU / Investasi Langsung"; tombol "Unduh Prospektus (PDF)" mengarah ke `#` | Ditulis langsung di `pages/investasi-detail.blade.php` | Tidak (halaman 404) | Ya (Peluang Investasi punya kolom deskripsi lengkap, skema kerja sama, dan file prospektus) | Data contoh dan tautan `#`, padahal kolom admin tersedia. | |
+| B13 | Beranda, hero | Judul "Melayani Perizinan, Mendorong Investasi, Membangun Parepare"; subjudul cadangan; badge hero tidak tampil | `welcome.blade.php` | Ya | Ya (Settings: Hero) | Isian admin diabaikan. | Judul dari Settings diganti teks tetap jika isinya kosong **atau sama dengan nilai bawaan seeder**. Uji: badge hero diisi, tidak muncul di halaman. |
+| B14 | Halaman Alur Perizinan | Tabel standar waktu OSS RBA: "Instan (< 15 Menit)", "3 – 5 Hari Kerja", "5 – 14 Hari Kerja" | Ditulis langsung di `pages/alur-perizinan.blade.php` | Ya | Tidak | Lama proses menyesatkan warga jika salah. | |
+| B15 | Halaman Pengaduan dan Kontak | "Standar Respons Pelayanan: Maks. 1 x 24 Jam Kerja" | Ditulis langsung di `pages/pengaduan.blade.php` | Ya | Tidak | Janji waktu layanan menyesatkan warga jika salah. | |
+| B16 | Beranda dan halaman Alur Perizinan | Subjudul "Panduan 5 langkah mudah…" | Ditulis langsung di `sections/alur-perizinan.blade.php` | Ya | Ya (Alur Perizinan) | Jumlah langkah diatur admin, tetapi angka "5" tetap. | Di kondisi B tertulis "5 langkah" padahal datanya kosong. |
 
----
+### 8.2 Sedang
 
-## 8. Temuan #4: `PetaPotensi.vue` Tidak Melewati Titik Tanpa Koordinat
+| No | Halaman / Bagian | Data yang Tampil | Sumber di Kode | Tampil saat DB Kosong? | Sudah Ada Menu Admin? | Alasan Kelompok | Catatan |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| S1 | Footer (semua halaman) | Tautan Instagram, Facebook, YouTube | Ditulis langsung di `partials/footer.blade.php` | Ya | Tidak (setting `instansi_sosmed` ada di database tanpa form dan tidak dipakai) | Bisa berubah, tetapi hanya bisa diubah programmer. | Uji: `instansi_sosmed` diubah, footer tetap memakai tautan lama. |
+| S2 | Beranda, hero | Tombol pencarian populer: SIP Dokter, PBG Bangunan, Izin Reklame, Izin Klinik | Ditulis langsung di `welcome.blade.php` | Ya | Tidak | Daftar layanan bisa berubah dan hanya bisa diubah programmer. | Tombol tetap tampil walau jenis izin itu tidak ada di database. |
+| S3 | Halaman Cek Persyaratan | Tips validasi berkas, termasuk "ukuran maksimal 2 MB per file" | Ditulis langsung di `pages/cek-persyaratan.blade.php` | Ya | Tidak | Informasi prosedur resmi yang suatu saat perlu diperbarui. | Ragu: bisa jadi Berat jika batas 2 MB tidak sesuai aturan yang berlaku. |
+| S4 | Halaman Investasi | Paragraf "Fasilitas Insentif & Kepastian Berusaha" tentang keringanan pajak dan retribusi | Ditulis langsung di `pages/investasi.blade.php` | Ya | Tidak | Informasi kebijakan resmi yang perlu diperbarui. | |
+| S5 | Halaman Pengaduan dan Kontak | Alur tindak lanjut pengaduan 3 langkah dan penjelasan SP4N-LAPOR! | Ditulis langsung di `pages/pengaduan.blade.php` | Ya | Tidak | Informasi prosedur resmi. | |
+| S6 | Beranda dan Investasi, section Mengapa Parepare | Badge, judul, dan subjudul berisi klaim "ekosistem 5 pelabuhan" dan "IPRO" | `config/landing.php` key `mengapa_parepare` | Ya | Tidak | Informasi resmi yang berisi klaim faktual. | |
 
-**Masalah:** jika ada titik tanpa `lat` / `lng`, Leaflet melempar error dan peta gagal tampil.
+### 8.3 Ringan
 
-**Langkah:**
-1. Di `resources/js/components/PetaPotensi.vue`, saring titik sebelum membuat marker. Hanya titik dengan `lat` dan `lng` berupa angka valid yang digambar; sisanya dilewati tanpa error.
-2. Penyaringan sebaiknya dilakukan di satu tempat, misalnya computed `validPoints`. Gunakan computed ini juga untuk filter sektor dan jumlah titik per sektor, agar angka di tombol filter sesuai dengan titik yang tampil.
-3. Build ulang aset.
+| No | Halaman / Bagian | Data yang Tampil | Sumber di Kode | Tampil saat DB Kosong? | Sudah Ada Menu Admin? | Alasan Kelompok | Catatan |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| R1 | Semua section beranda dan semua halaman | Badge, judul, dan subjudul section serta header halaman | Atribut `x-section-header` dan `x-page-header` di tiap view | Ya | Tidak | Judul dan teks pengantar section. | |
+| R2 | Semua halaman (tag `<head>`) | Judul tab, meta description, dan keywords (mis. halaman Investasi menyebut "BACUKIKI" dan "Mattirotasi") | `layouts/app.blade.php` dan `@section('title')`/`meta_description` di tiap halaman | Ya | Tidak | Teks umum yang jarang berubah. | Tidak terlihat di halaman, tetapi terbaca mesin pencari. |
+| R3 | Beranda, hero | Empat kartu fitur: Cepat & Mudah, Transparan, Terintegrasi, Dukung Investasi | Ditulis langsung di `welcome.blade.php` | Ya | Tidak | Teks penjelasan umum. | |
+| R4 | Preloader dan footer | Tagline "Melayani • Transparan • Terintegrasi", deskripsi instansi di footer, teks ajakan newsletter | `layouts/app.blade.php`, `partials/footer.blade.php` | Ya | Tidak (setting `instansi_deskripsi` ada di database tanpa form dan tidak dipakai) | Teks penjelasan umum. | Uji: `instansi_deskripsi` diubah, footer tidak berubah. |
+| R5 | Beberapa section | Label kecil "Terverifikasi Sistem Pelayanan" (Angka Kunci), "• Kepastian Investasi" (kartu faktor ke-5), "Saluran Aspirasi Resmi Nasional", "Bantuan Cepat Hari Kerja", keterangan peta "Mall Pelayanan Publik Parepare" | Ditulis langsung di section terkait | Sebagian (yang di Angka Kunci dan Mengapa Parepare hanya tampil jika ada data) | Tidak | Hal kosmetik dan label pendek. | Label "Terverifikasi Sistem Pelayanan" menempel di semua angka, termasuk angka hasil seeder. |
+| R6 | Beranda dan Layanan, section Layanan Aplikasi | Tombol filter kategori: Semua, Perizinan, Investasi, Pengaduan | Ditulis langsung di `sections/layanan-aplikasi.blade.php` | Tidak (disembunyikan saat kosong) | Tidak (daftar kategori ada di kode model) | Hal kosmetik. | Kategori "Konsultasi" dari model tidak punya tombol filter. Dicatat juga di `tests/TEMUAN.md`. |
 
-**Test:**
-- Aktifkan kembali test yang di-*skip* di `tests/Frontend/PetaPotensi.spec.js`.
-- Tambahkan skenario: data campuran (valid + tanpa koordinat + koordinat berupa teks kosong) hanya menggambar titik yang valid, dan jumlah per sektor sesuai.
+### 8.4 Ringkasan
 
----
+| Kelompok | Jumlah Temuan |
+| :-- | :-- |
+| Berat | 16 |
+| Sedang | 6 |
+| Ringan | 6 |
 
-## 9. Temuan #5: Titik Contoh di Peta Potensi
-
-**Masalah:** jika database kosong, section Peta Potensi (beranda dan `/investasi`) menampilkan 4 titik contoh dari `config('landing.peta_potensi')`: 3 proyek dummy dan 1 Kantor DPMPTSP/MPP.
-
-**Keputusan:**
-- **3 proyek dummy dihapus.**
-- **Titik Kantor DPMPTSP / MPP dipertahankan dan selalu tampil**, baik saat database kosong maupun berisi proyek.
-
-**Langkah:**
-1. Di `config/landing.php` bagian `peta_potensi.titik`, hapus 3 proyek dummy dan sisakan hanya titik Kantor DPMPTSP/MPP. Tujuannya agar koordinatnya bisa diubah di satu tempat. Nama key boleh diganti agar jelas, misalnya `kantor`.
-2. Di `resources/views/sections/peta-potensi.blade.php`, ubah logikanya:
-   - Daftar titik = titik kantor + proyek dari database (`InvestmentProject::forMap()`).
-   - Jangan lagi "mengganti" daftar titik hanya jika database berisi data.
-3. Pastikan format titik kantor **sama dengan format titik dari database** (field yang dipakai komponen Vue: `nama`, `sektor`, `lat`, `lng`, `nilai`, `warna`). Bandingkan dengan isi JSON `/api/peta-potensi`. Jika nama field berbeda, sesuaikan titik kantor.
-4. **Tidak perlu mengubah** `/api/peta-potensi`. Endpoint ini tetap mengembalikan proyek dari database saja.
-
-**Test:**
-- Buat `tests/Feature/Publik/PetaPotensiTest.php` (atau tambahkan ke `BerandaTest` dan `InvestasiTest`):
-  - Database kosong: halaman beranda dan `/investasi` hanya memuat titik kantor, dan nama 3 proyek dummy **tidak muncul**.
-  - Database berisi proyek: titik kantor **dan** proyek dari database muncul.
-  - Proyek nonaktif / `tampil_di_peta` = 0 / tanpa koordinat tidak muncul.
-- Perbarui baris Temuan #5 di `tests/TEMUAN.md`.
-
----
-
-## 10. Di Luar Cakupan
-
-Bagian berikut **tidak** dikerjakan dalam rencana ini. Jika ingin dikerjakan, buat issue terpisah:
-- Section berita di **beranda** masih memakai berita contoh dari config saat database kosong.
-- Fallback config lain yang masih ada: alur perizinan, cek persyaratan, FAQ, dan galeri.
-- Dashboard admin mengirim `$latestSubscribers` tetapi tidak menampilkannya.
+**Catatan pelaksana:**
+- Bagian yang sudah bersih dari data statis: Layanan Aplikasi, Unduhan dan Regulasi, Angka Kunci (nilai), Peluang Investasi, Video dan Galeri, Berita (daftar), FAQ, Instansi Terkait, Modal Pengumuman, tombol WhatsApp melayang, komponen Cek Persyaratan, dan endpoint `/api/persyaratan`.
+- Database hasil seeder juga berisi banyak data contoh, misalnya gambar stok Unsplash dan angka simulasi. Data itu berasal dari database, jadi tidak dihitung sebagai data statis. Rinciannya ada di `tests/TEMUAN.md`.
 
 ---
 
-## 11. Kriteria Selesai
+## 9. Di Luar Cakupan
 
-- [x] Temuan #1: `/berita` menampilkan grid 9 berita per halaman dengan paginasi; section beranda tidak berubah.
-- [x] Berita contoh dari config tidak lagi dipakai di `/berita` dan `/berita/{slug}` (slug contoh → 404).
-- [x] Temuan #2: tidak ada lagi error 500 saat field opsional tidak dikirim di semua controller pada tabel bagian 6.
-- [x] Temuan #3: ubah dokumen unduhan dengan field kosong mempertahankan nilai lama, tanpa error.
-- [x] Temuan #4: `PetaPotensi.vue` melewati titik tanpa koordinat; aset sudah di-build ulang.
-- [x] Temuan #5: peta hanya menampilkan titik Kantor DPMPTSP + proyek dari database.
-- [x] Semua test yang tadinya di-*skip* karena temuan sudah aktif kembali dan lolos.
-- [x] PHPUnit dan Jest lolos 100%. Skip yang tersisa hanya yang memang tidak berlaku, seperti "menu tanpa is_active".
-- [x] `tests/TEMUAN.md` diperbarui: setiap temuan diberi status **Sudah diperbaiki** beserta referensi commit.
-- [x] Kode tetap kompatibel PHP 7.3.
+- Halaman panel admin (`/admin/...`).
+- Perbaikan temuan. Tugas ini hanya menguji dan mengelompokkan.
+- Masalah lain yang bukan data statis, misalnya bug tampilan atau error. Jika menemukannya, catat singkat di `tests/TEMUAN.md`.
+
+## 10. Kriteria Selesai
+
+- [x] Semua halaman di bagian 5.1 sudah dicentang.
+- [x] Setiap halaman sudah diuji dalam kondisi database berisi dan kosong.
+- [x] Setiap temuan punya sumber di kode dan alasan kelompok.
+- [x] Tabel ringkasan di bagian 8.4 sudah diisi.
+- [x] `.env` sudah dikembalikan ke database utama.
+- [x] Tidak ada perubahan kode aplikasi selain `issue.md`.
+
+---
+
+## 11. Status Perbaikan
+
+> Dikerjakan 22 November 2026. Atas keputusan pemilik proyek, **S4, S6, R1, R2, dan R3 tidak diperbaiki**. Untuk R5, tindakannya hanya menghapus label "Terverifikasi Sistem Pelayanan" dan "• Kepastian Investasi".
+>
+> Prinsip perbaikan: halaman publik hanya menampilkan data dari database. Data yang sebelumnya ditulis langsung kini bisa diatur di admin, dan bagian yang kosong disembunyikan atau menampilkan pesan kosong.
+
+| No | Status | Tindakan |
+| :-- | :-- | :-- |
+| B1 | Selesai | Footer dan section Kontak hanya memakai Settings. Isian kosong disembunyikan, dan section Kontak menampilkan "Belum ada data kontak." |
+| B2 | Selesai | Tautan `tel:` dibuat dari nomor telepon di Settings. |
+| B3 | Selesai | Keterangan foto gedung di Tentang Kami dan schema SEO memakai alamat dari Settings. |
+| B4 | Selesai | Koordinat kantor diambil dari Settings (isian baru Latitude/Longitude). Peta kantor, Google Maps, schema, titik kantor Peta Potensi, pusat peta, dan `/api/peta-potensi` ikut berubah. Tanpa koordinat, peta kantor diganti pesan. |
+| B5 | Selesai | Tombol Portal Izin di header dan tautan Perizinan/Pengaduan di footer diambil dari menu Layanan Aplikasi. Tautan SKM dari Settings SKM. Tautan SP4N-LAPOR! di halaman Pengaduan dari Settings Pengaduan. |
+| B6 | Selesai | Badge periode Angka Kunci memakai isian baru "Label Periode Angka Capaian" dan tersembunyi jika kosong. |
+| B7 | Selesai | SKM tanpa cadangan config. Label kategori dihitung otomatis dari nilai IKM (PermenPAN-RB No. 14 Tahun 2017). Form SKM ditambah judul, deskripsi, dan teks tombol. |
+| B8 | Selesai | Jalur Cepat tanpa cadangan config. Form admin baru untuk kedua kartu. Section tersembunyi jika kosong. |
+| B9 | Selesai | Pengaduan & Konsultasi tanpa cadangan config. Form admin baru, termasuk teks pesan awal WhatsApp. |
+| B10 | Selesai | Tentang Kami tanpa cadangan `config/about.php`. Setiap bagian menampilkan pesan kosong jika belum diisi. Nilai bawaan "2016", "120+", "24 Instansi" dihapus dari halaman dan form admin. **Keaslian nama pejabat, NIP, dan prestasi tetap perlu dicek oleh dinas.** |
+| B11 | Selesai | Detail berita menampilkan isi dan penulis dari database. Isi HTML disaring (hanya tag format dasar, tanpa skrip dan atribut event). |
+| B12 | Selesai | Detail investasi memakai deskripsi lengkap, skema kerja sama, dan file prospektus dari database. Form admin ditambah isian file prospektus. Tombol prospektus tersembunyi jika kosong. |
+| B13 | Selesai | Hero memakai judul dari Settings apa adanya (termasuk badge). Baris terakhir judul diberi aksen. Judul kosong memakai Tagline Utama. Isian judul di admin diubah menjadi textarea. |
+| B14 | Selesai | Tabel standar waktu OSS RBA diatur dari Settings (grup Informasi Perizinan). |
+| B15 | Selesai | Standar respons pengaduan diatur dari Settings (grup Pengaduan & Konsultasi). |
+| B16 | Selesai | Subjudul Alur Perizinan menghitung jumlah langkah dari database. |
+| S1 | Selesai | Ikon media sosial memakai isian baru URL Instagram/Facebook/YouTube dan hanya tampil jika diisi. |
+| S2 | Selesai | Tombol pencarian populer di hero diambil dari 4 jenis izin aktif. |
+| S3 | Selesai | Tips berkas diatur dari Settings (grup Informasi Perizinan). |
+| S4 | Tidak dikerjakan | Dikecualikan pemilik proyek. |
+| S5 | Selesai | Alur tindak lanjut pengaduan dan keterangan SP4N-LAPOR! diatur dari Settings. |
+| S6 | Tidak dikerjakan | Dikecualikan pemilik proyek. |
+| R1, R2, R3 | Tidak dikerjakan | Dikecualikan pemilik proyek. |
+| R4 | Selesai | Moto layar pembuka, deskripsi footer, dan teks ajakan newsletter diatur dari Settings. |
+| R5 | Selesai | Label "Terverifikasi Sistem Pelayanan" dan "• Kepastian Investasi" dihapus. Label lain di R5 tidak diubah. |
+| R6 | Selesai | Tombol filter Layanan Aplikasi dibuat dari kategori yang dipakai data, sehingga "Konsultasi" ikut muncul. |
+
+**Catatan penerapan:**
+- Isi awal untuk setting baru (moto, newsletter, standar risiko, tips berkas, halaman pengaduan) ada di `database/seeders/PengaturanKontenSeeder.php`. Seeder ini hanya membuat key yang belum ada, jadi aman dijalankan di server: `php artisan db:seed --class=PengaturanKontenSeeder`.
+- Isi awal B14 dan B15 masih memakai teks lama (mis. "Maks. 1 x 24 Jam Kerja"). Dinas perlu memastikan nilainya benar lewat menu Settings.
+- Setelah deploy, periksa atau isi isian baru di Settings: koordinat kantor, URL media sosial, label periode Angka Capaian, dan teks pesan WhatsApp konsultasi.
+- Test baru: `tests/Feature/Publik/DataStatisTest.php`, tambahan di `tests/Feature/Admin/SettingTest.php`, `tests/Feature/Publik/PetaPotensiTest.php`, dan `tests/Frontend/PetaPotensi.spec.js`.

@@ -17,7 +17,7 @@
         @forelse($galleries as $g)
             <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg group hover:border-slate-700 transition">
                 <div class="aspect-video relative overflow-hidden bg-slate-950">
-                    <img src="{{ $g->gambar }}" alt="{{ $g->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <img src="{{ $g->gambar_url }}" alt="{{ $g->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                     <span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-900/80 backdrop-blur text-blue-400 border border-slate-700/50">
                         {{ $g->kategori }}
                     </span>

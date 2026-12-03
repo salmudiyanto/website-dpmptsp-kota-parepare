@@ -30,6 +30,9 @@
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-3.5 px-4 font-bold text-white">
                             {{ $p->nama }}
+                            @if($p->singkatan)
+                                <span class="ml-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 align-middle">{{ $p->singkatan }}</span>
+                            @endif
                             <div class="text-xs font-normal text-slate-400 truncate max-w-sm">{{ $p->dasar_hukum }}</div>
                         </td>
                         <td class="py-3.5 px-4">

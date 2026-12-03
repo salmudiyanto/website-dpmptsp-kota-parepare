@@ -49,7 +49,10 @@
       </div>
       <div class="mt-4 text-center">
         <span class="block text-sm font-extrabold tracking-tight text-slate-900">DPMPTSP KOTA PAREPARE</span>
-        <span class="block text-[10px] font-bold tracking-widest text-blue-700 uppercase mt-0.5">Melayani &bull; Transparan &bull; Terintegrasi</span>
+        @php $motoSingkat = \App\Models\SiteSetting::get('instansi_moto_singkat'); @endphp
+        @if($motoSingkat)
+          <span class="block text-[10px] font-bold tracking-widest text-blue-700 uppercase mt-0.5">{{ $motoSingkat }}</span>
+        @endif
       </div>
       <!-- Animated Progress Bar -->
       <div class="mt-4 w-36 h-1 bg-slate-200 rounded-full overflow-hidden">
@@ -67,15 +70,17 @@
       @yield('content')
     </main>
 
-    <!-- FOOTER & NEWSLETTER -->
+    <!-- FOOTER -->
     @include('partials.footer')
   </div>
 
   <!-- FLOATING QUICK-ACTION & BACK-TO-TOP INDICATOR -->
   <div id="floatingActionGroup" class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5 opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
-    <!-- Quick WhatsApp Helpdesk Pill -->
-    <a 
-      href="{{ config('landing.instansi.whatsapp_url', 'https://wa.me/6281234567890') }}" 
+    <!-- Quick WhatsApp Helpdesk Pill (tampil hanya jika nomor WA sudah diisi di Settings admin) -->
+    @php $waHelpdesk = \App\Models\SiteSetting::whatsappLink('Halo Admin DPMPTSP Kota Parepare, saya ingin konsultasi layanan perizinan'); @endphp
+    @if($waHelpdesk)
+    <a
+      href="{{ $waHelpdesk }}"
       target="_blank" 
       rel="noopener noreferrer"
       aria-label="Konsultasi WhatsApp"
@@ -86,6 +91,7 @@
       </svg>
       <span class="hidden sm:inline text-xs font-bold pr-1">Helpdesk WA</span>
     </a>
+    @endif
 
     <!-- Back-to-Top Button with SVG Progress Ring -->
     <a 
@@ -133,7 +139,7 @@
       if (header) {
         function handleHeaderScroll() {
           const isScrolled = window.scrollY > 30;
-          const isNotHome = window.location.pathname !== '/' && window.location.pathname !== '';
+          const isNotHome = header.getAttribute('data-beranda') !== '1';
 
           if (isScrolled || isNotHome) {
             header.classList.remove('bg-transparent', 'pt-3', 'md:pt-5');
