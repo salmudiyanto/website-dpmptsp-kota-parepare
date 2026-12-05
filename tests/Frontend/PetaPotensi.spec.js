@@ -177,4 +177,11 @@ describe('PetaPotensi.vue', () => {
 
     expect(markers).toHaveLength(1);
   });
+
+  test('tautan katalog di popup memakai investasiUrl dari props', () => {
+    const { markers } = pasangLeaflet();
+    mount(PetaPotensi, { propsData: { points: buatPoints(), investasiUrl: '/website/investasi' } });
+
+    expect(markers[0].bindPopup.mock.calls[0][0]).toContain('href="/website/investasi"');
+  });
 });
