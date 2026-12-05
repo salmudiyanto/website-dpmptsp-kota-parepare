@@ -105,6 +105,26 @@
                     @error('konten')<p class="mt-1.5 text-xs font-semibold text-rose-400">{{ $message }}</p>@enderror
                 </div>
 
+                <div class="sm:col-span-2" id="bagianVideo">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Video Berita <span class="text-slate-500 normal-case font-normal">(opsional)</span></label>
+                    @if($article->exists && $article->video_url)
+                        <div id="videoSaatIni" class="mb-3">
+                            <video src="{{ $article->video_url }}" controls preload="metadata" playsinline class="max-h-56 w-auto max-w-full rounded-xl border border-slate-800 bg-black"></video>
+                            <label class="mt-2 flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" name="hapus_video" id="hapusVideo" value="1" {{ old('hapus_video') ? 'checked' : '' }}
+                                       class="w-4 h-4 rounded bg-slate-950 border-slate-800 text-rose-600 focus:ring-rose-500">
+                                <span class="text-xs text-rose-300 font-semibold">Hapus video ini</span>
+                            </label>
+                            <p class="mt-1 text-[11px] text-slate-500">Untuk mengganti video, pilih file baru di bawah. Video lama otomatis dihapus.</p>
+                        </div>
+                    @endif
+                    <input type="file" name="video" id="inputVideo" accept="video/mp4"
+                           class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-300 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white">
+                    <p id="infoVideo" class="mt-1.5 text-[11px] text-slate-500">Satu video, format MP4, maksimal 50 MB. Video tampil di halaman berita setelah isi berita. Mengunggah video bisa memakan waktu beberapa menit.</p>
+                    <p id="galatVideo" class="mt-1.5 text-xs font-semibold text-rose-400 hidden" role="alert"></p>
+                    @error('video')<p class="mt-1.5 text-xs font-semibold text-rose-400">{{ $message }}</p>@enderror
+                </div>
+
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Status Publikasi</label>
                     <select name="status" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -124,11 +144,35 @@
 
             <div class="flex items-center justify-end gap-3 pt-6 border-t border-slate-800">
                 <a href="{{ route('admin.news.index') }}" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition">Batal</a>
-                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-blue-600/30">
-                    {{ $article->exists ? 'Simpan Perubahan' : 'Terbitkan Berita' }}
+                <button type="submit" id="tombolSimpan" class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-70 disabled:cursor-wait text-white rounded-xl text-xs font-bold transition shadow-lg shadow-blue-600/30">
+                    <svg id="spinnerSimpan" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
+                    <span id="teksSimpan" data-awal="{{ $article->exists ? 'Simpan Perubahan' : 'Terbitkan Berita' }}">{{ $article->exists ? 'Simpan Perubahan' : 'Terbitkan Berita' }}</span>
                 </button>
             </div>
         </form>
+    </div>
+</div>
+
+{{-- Layar progres saat video diunggah --}}
+<div id="overlayUnggah" class="hidden fixed inset-0 z-[200] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="judulUnggah" aria-describedby="catatanUnggah">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl">
+        <div class="flex items-center gap-3 mb-4">
+            <svg id="ikonUnggah" class="w-7 h-7 text-blue-400 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
+            <div>
+                <h2 id="judulUnggah" class="text-sm font-bold text-white">Mengunggah video...</h2>
+                <p id="rincianUnggah" class="text-xs text-slate-400">Menyiapkan...</p>
+            </div>
+            <span id="persenUnggah" class="ml-auto text-lg font-extrabold text-blue-400 tabular-nums">0%</span>
+        </div>
+        <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barUnggah">
+            <div id="isiBarUnggah" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-[width] duration-200 ease-out"></div>
+        </div>
+        <p id="catatanUnggah" class="mt-4 text-[11px] leading-relaxed text-amber-300">Proses ini bisa memakan waktu beberapa menit tergantung ukuran video dan kecepatan internet. Jangan tutup atau muat ulang halaman ini.</p>
+        <div id="galatUnggah" class="hidden mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs font-semibold text-rose-300" role="alert"></div>
+        <div class="mt-5 flex justify-end gap-2">
+            <button type="button" id="tombolBatalUnggah" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition">Batalkan</button>
+            <button type="button" id="tombolTutupGalat" class="hidden px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 transition">Kembali ke form</button>
+        </div>
     </div>
 </div>
 @endsection
@@ -140,6 +184,7 @@
   #editorKonten .ql-editor { min-height: 260px; line-height: 1.7; }
   #editorKonten .ql-editor h2 { font-size: 1.4em; font-weight: 700; }
   #editorKonten .ql-editor h3 { font-size: 1.2em; font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { #overlayUnggah .animate-spin, #tombolSimpan .animate-spin { animation-duration: 3s; } }
 </style>
 @endpush
 
@@ -371,6 +416,178 @@
     });
 
     render();
+  })();
+</script>
+<script>
+  // Simpan berita: tombol menampilkan loading; bila ada video, kirim lewat AJAX dengan progres upload
+  (function () {
+    var tombol = document.getElementById('tombolSimpan');
+    var input = document.getElementById('inputVideo');
+    if (!tombol || !input) { return; }
+    var form = tombol.form;
+    var MAKS = 50 * 1024 * 1024;
+
+    var spinner = document.getElementById('spinnerSimpan');
+    var teksTombol = document.getElementById('teksSimpan');
+    var galatVideo = document.getElementById('galatVideo');
+    var overlay = document.getElementById('overlayUnggah');
+    var judul = document.getElementById('judulUnggah');
+    var rincian = document.getElementById('rincianUnggah');
+    var persenEl = document.getElementById('persenUnggah');
+    var bar = document.getElementById('barUnggah');
+    var isiBar = document.getElementById('isiBarUnggah');
+    var ikon = document.getElementById('ikonUnggah');
+    var catatan = document.getElementById('catatanUnggah');
+    var galatBox = document.getElementById('galatUnggah');
+    var tombolBatal = document.getElementById('tombolBatalUnggah');
+    var tombolTutup = document.getElementById('tombolTutupGalat');
+    var xhr = null;
+    var mengunggah = false;
+
+    function ukuran(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+
+    function tampilGalatVideo(teks) {
+      galatVideo.textContent = teks || '';
+      galatVideo.classList.toggle('hidden', !teks);
+    }
+
+    function setTombol(sibuk, teks) {
+      tombol.disabled = sibuk;
+      spinner.classList.toggle('hidden', !sibuk);
+      teksTombol.textContent = sibuk ? teks : teksTombol.getAttribute('data-awal');
+    }
+
+    function setProgres(persen) {
+      var p = Math.max(0, Math.min(100, Math.round(persen)));
+      persenEl.textContent = p + '%';
+      isiBar.style.width = p + '%';
+      bar.setAttribute('aria-valuenow', p);
+    }
+
+    function bukaOverlay() {
+      galatBox.classList.add('hidden');
+      tombolTutup.classList.add('hidden');
+      tombolBatal.classList.remove('hidden');
+      ikon.classList.add('animate-spin');
+      catatan.classList.remove('hidden');
+      judul.textContent = 'Mengunggah video...';
+      rincian.textContent = 'Menyiapkan...';
+      setProgres(0);
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function tutupOverlay() {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function gagal(teks) {
+      mengunggah = false;
+      xhr = null;
+      judul.textContent = 'Unggahan gagal';
+      rincian.textContent = 'Berita belum disimpan.';
+      ikon.classList.remove('animate-spin');
+      catatan.classList.add('hidden');
+      galatBox.textContent = teks;
+      galatBox.classList.remove('hidden');
+      tombolBatal.classList.add('hidden');
+      tombolTutup.classList.remove('hidden');
+      setTombol(false);
+    }
+
+    input.addEventListener('change', function () {
+      tampilGalatVideo('');
+      var file = input.files && input.files[0];
+      if (!file) { return; }
+      if (file.type !== 'video/mp4' && !/\.mp4$/i.test(file.name)) {
+        tampilGalatVideo('Format video harus MP4.');
+        input.value = '';
+      } else if (file.size > MAKS) {
+        tampilGalatVideo('Ukuran video ' + ukuran(file.size) + ' melebihi batas 50 MB. Kompres video terlebih dahulu.');
+        input.value = '';
+      }
+    });
+
+    tombolTutup.addEventListener('click', tutupOverlay);
+    tombolBatal.addEventListener('click', function () {
+      if (xhr) { xhr.abort(); }
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+      if (mengunggah) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    form.addEventListener('submit', function (e) {
+      if (tombol.disabled) { e.preventDefault(); return; }
+      var file = input.files && input.files[0];
+
+      // Tanpa video: kirim form biasa, tombol hanya menampilkan loading
+      if (!file) {
+        setTimeout(function () { setTombol(true, 'Menyimpan...'); }, 0);
+        return;
+      }
+
+      e.preventDefault();
+      setTombol(true, 'Mengunggah video...');
+      bukaOverlay();
+      mengunggah = true;
+      var mulai = Date.now();
+
+      xhr = new XMLHttpRequest();
+      xhr.open('POST', form.action);
+      xhr.setRequestHeader('Accept', 'application/json');
+      xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+      xhr.upload.addEventListener('progress', function (ev) {
+        if (!ev.lengthComputable) { return; }
+        setProgres(ev.loaded / ev.total * 100);
+        var detik = Math.max(1, (Date.now() - mulai) / 1000);
+        var kecepatan = ev.loaded / detik;
+        var sisa = kecepatan > 0 ? Math.ceil((ev.total - ev.loaded) / kecepatan) : 0;
+        rincian.textContent = ukuran(ev.loaded) + ' dari ' + ukuran(ev.total) + ' · ' + (kecepatan / 1048576).toFixed(1) + ' MB/dtk' +
+          (sisa > 1 ? ' · sisa ±' + (sisa >= 60 ? Math.ceil(sisa / 60) + ' menit' : sisa + ' detik') : '');
+      });
+
+      // File sudah terkirim seluruhnya; tinggal menunggu server menyimpan
+      xhr.upload.addEventListener('load', function () {
+        setProgres(100);
+        judul.textContent = 'Menyimpan berita...';
+        rincian.textContent = 'Video terkirim. Menunggu server selesai memproses.';
+        setTombol(true, 'Menyimpan...');
+      });
+
+      xhr.addEventListener('load', function () {
+        var data = {};
+        try { data = JSON.parse(xhr.responseText); } catch (err) { data = {}; }
+
+        if (xhr.status >= 200 && xhr.status < 300 && data.redirect) {
+          mengunggah = false;
+          judul.textContent = 'Berhasil disimpan';
+          rincian.textContent = 'Mengalihkan...';
+          window.location.href = data.redirect;
+          return;
+        }
+
+        var teks = data.message || 'Terjadi kesalahan (' + xhr.status + '). Coba lagi.';
+        if (xhr.status === 422 && data.errors) {
+          teks = Object.keys(data.errors).map(function (k) { return data.errors[k][0]; }).join(' ');
+        } else if (xhr.status === 419) {
+          teks = 'Sesi login berakhir. Muat ulang halaman dan login kembali.';
+        }
+        gagal(teks);
+      });
+
+      xhr.addEventListener('error', function () { gagal('Koneksi terputus saat mengunggah. Periksa internet Anda lalu coba lagi.'); });
+      xhr.addEventListener('abort', function () {
+        mengunggah = false;
+        xhr = null;
+        tutupOverlay();
+        setTombol(false);
+      });
+
+      xhr.send(new FormData(form));
+    });
   })();
 </script>
 @endpush

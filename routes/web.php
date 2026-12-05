@@ -136,9 +136,22 @@ Route::get('/faq', function () {
 })->name('faq');
 
 Route::get('/galeri', function () {
-    $galeri = Gallery::active()->get();
-    return view('pages.galeri', compact('galeri'));
+    $albums = Gallery::active()->withCount(['fotoMedia', 'videoMedia'])->paginate(12);
+    return view('pages.galeri', compact('albums'));
 })->name('galeri');
+
+Route::get('/galeri/{slug}', function ($slug) {
+    $album = Gallery::where('is_active', 1)->where('slug', $slug)->first();
+    if (!$album) {
+        abort(404, 'Album galeri tidak ditemukan');
+    }
+
+    $foto = $album->daftarFoto();
+    $video = $album->videoUrut()->get();
+    $lainnya = Gallery::active()->where('id', '!=', $album->id)->withCount(['fotoMedia', 'videoMedia'])->take(4)->get();
+
+    return view('pages.galeri-detail', compact('album', 'foto', 'video', 'lainnya'));
+})->name('galeri.detail');
 
 Route::get('/pengaduan', [ComplaintController::class, 'index'])->name('pengaduan');
 Route::post('/pengaduan', [ComplaintController::class, 'store'])->name('pengaduan.store');
@@ -240,6 +253,10 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::delete('/news/{news}/images/{image}', [\App\Http\Controllers\Admin\NewsImageController::class, 'destroy'])->name('news.images.destroy');
         Route::post('/news/{news}/images/{image}/pindah', [\App\Http\Controllers\Admin\NewsImageController::class, 'pindah'])->name('news.images.pindah');
         Route::resource('galleries', GalleryController::class)->except(['show']);
+        Route::post('/galleries/{gallery}/foto', [\App\Http\Controllers\Admin\GalleryMediaController::class, 'storeFoto'])->name('galleries.foto.store');
+        Route::post('/galleries/{gallery}/video', [\App\Http\Controllers\Admin\GalleryMediaController::class, 'storeVideo'])->name('galleries.video.store');
+        Route::delete('/galleries/{gallery}/media/{media}', [\App\Http\Controllers\Admin\GalleryMediaController::class, 'destroy'])->name('galleries.media.destroy');
+        Route::post('/galleries/{gallery}/media/{media}/pindah', [\App\Http\Controllers\Admin\GalleryMediaController::class, 'pindah'])->name('galleries.media.pindah');
     });
 
     // ==========================================

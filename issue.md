@@ -1,173 +1,184 @@
-﻿# Rencana Perubahan: Lacak Perizinan dengan Data Asli (ODBC kpp)
+﻿# Rencana Perubahan: Album Galeri Dokumentasi (Foto, Video, Caption, Halaman Detail)
 
-> Dokumen ini adalah rencana tingkat tinggi. Rencana sebelumnya (formulir izin otomatis ke Unduhan, issue #20) tersimpan di riwayat git.
+> Dokumen ini adalah rencana tingkat tinggi. Rencana sebelumnya (video pada warta berita) tersimpan di riwayat git.
 
 ## 1. Tujuan
 
-1. Halaman **Lacak Perizinan** (`/lacak-perizinan`) berhenti memakai data dummy dan membaca **data asli** dari database perizinan.
-2. Pencarian memakai **nomor pendaftaran** (`t_daftar.keynum`).
-3. Koneksi memakai **ODBC 64-bit** dengan nama DSN **`kpp`** (database SQL Anywhere). Nama DSN, user, dan password diatur di `.env`.
-4. Status berkas ditentukan dari alur tabel `t_daftar` → `t_verifikasi_berkas` → `t_master_data` → `t_list_ijin` (lihat bagian 3).
-5. Detail yang tampil: nama, alamat, nama izin, status, dan tanggal-tanggal tahapan.
+1. Galeri dokumentasi berubah dari **satu foto per item** menjadi **album**: satu album (mis. satu kegiatan) berisi beberapa foto dan video.
+2. Video **diunggah sebagai file MP4**, bukan link.
+3. Setiap album punya **caption** (cerita atau keterangan kegiatan).
+4. Ada **halaman detail album** baru. Saat album di grid galeri diklik, pengunjung dibawa ke halaman ini, bukan lightbox.
 
 ## 2. Kondisi Saat Ini
 
-- Halaman: `resources/views/pages/lacak-perizinan.blade.php`, controller `LacakPerizinanController`, route `lacak-perizinan`.
-- Data dibaca lewat `App\Services\LacakPerizinanService` dari data dummy `config/lacak_perizinan.php`. Halaman menampilkan catatan "data contoh" dan daftar nomor contoh.
-- Test: `tests/Feature/Publik/LacakPerizinanTest.php` (memakai data dummy).
-- PHP lokal (XAMPP, 64-bit) sudah memuat ekstensi `odbc` dan `pdo_odbc`. Di laptop pengembang ada DSN `kpp2` (driver SQL Anywhere 11), belum ada DSN `kpp`.
+- Tabel `galleries` (model `App\Models\Gallery`): satu baris = satu foto, dengan kolom `judul`, `kategori`, `gambar`, `tanggal_kegiatan`, `urutan`, `is_active`, `user_id`. Saat ini ada 3 data di database.
+- Admin: `App\Http\Controllers\Admin\GalleryController` dan view `resources/views/admin/galleries/` (index dan form). Hak akses: role editor, sekretariat (hanya milik sendiri), dan superadmin (lihat `routes/web.php`).
+- Publik:
+  - Section `resources/views/sections/video-galeri.blade.php` dipakai di beranda (`/home`) dan halaman `/galeri`. Section ini menampilkan video profil YouTube (dari Settings) dan grid foto galeri. Klik foto membuka **lightbox**.
+  - Halaman `resources/views/pages/galeri.blade.php` (route `galeri`) hanya meng-include section tersebut.
+- Fitur serupa yang **bisa dijadikan contoh**:
+  - Berita punya banyak foto (`news_images`, `NewsImageController`). Foto pertama menjadi sampul. Ada pengelola foto di halaman ubah (unggah banyak, atur urutan, hapus).
+  - Berita punya video MP4 dengan **layar progres upload** (`resources/views/admin/news/form.blade.php`). Penanganan file terlalu besar ada di `app/Exceptions/Handler.php`.
+  - Helper file: `App\Support\GambarUnggah` (`simpan`, `simpanBerkas`, `hapus`).
+- Perintah `php artisan` `MigrasiGambarUrl` (`app/Console/Commands/MigrasiGambarUrl.php`) juga membaca kolom `galleries.gambar`.
 
-## 3. Aturan Status (dari pemilik proyek)
-
-Langkah dijalankan berurutan. Tahap yang lebih jauh **menggantikan** status tahap sebelumnya.
-
-| Urutan | Cek | Kondisi | Status yang tampil |
-| :-- | :-- | :-- | :-- |
-| 1 | `t_daftar` dengan `keynum` = nomor pendaftaran | tidak ditemukan | **Data tidak ditemukan** |
-| 2 | `t_daftar.kd_verifikasi` | `0` | Pendaftaran baru, menunggu verifikasi Front Office |
-| | | `6` | Diserahkan ke Tim Teknis |
-| | | `2` | Kekurangan berkas, dikembalikan ke pemohon |
-| | | `3` | Berkas telah diperbarui, menunggu verifikasi Front Office |
-| | | `1` | Rekomendasi telah terbit, menunggu verifikasi Kepala Seksi |
-| | | `5` | Telah diverifikasi Back Office, menunggu disposisi |
-| 3 | Hanya jika `kd_verifikasi = 5`: `t_verifikasi_berkas` dengan `no_berkas` = nomor pendaftaran | ditemukan | Menunggu izin diterbitkan |
-| 4 | Jika langkah 3 ditemukan: `t_master_data` dengan `no_berkas` = nomor pendaftaran | ditemukan | Menunggu disposisi ke Kepala Bidang |
-| 5 | Jika langkah 4 ditemukan: `t_list_ijin` dengan `keynum` = `t_master_data.keynum` | `kd_verifikasi2 = 0` | Menunggu verifikasi Kepala Bidang |
-| | | `kd_verifikasi2 = 1` | Telah diverifikasi Kepala Bidang, menunggu validasi Kepala Dinas |
-| 6 | `t_list_ijin.kd_validasi` | `1` | **Izin telah selesai** |
-
-Catatan:
-- Nomor pendaftaran (`t_daftar.keynum`) sama dengan `no_berkas` di `t_verifikasi_berkas` dan `t_master_data`.
-- Penghubung ke `t_list_ijin` adalah `keynum` **milik `t_master_data`** (bukan `keynum` milik `t_daftar`).
-- Nilai `kd_verifikasi` di luar daftar di atas ditampilkan sebagai "Sedang diproses" (jangan error).
-
-## 4. Sumber Data Detail (dari pemilik proyek)
-
-| Data di halaman | Sumber |
-| :-- | :-- |
-| Nama pemohon | `t_daftar.nama1` |
-| Alamat | `t_daftar.alamat1` |
-| Nama izin | `tmenu.fname`, dengan `t_daftar.kodeijin = tmenu.fcode` |
-| Tanggal daftar | `t_daftar.tgldaftar` |
-| Tanggal rekomendasi | `t_daftar.tgl_rekomendasi` |
-| Tanggal verifikasi berkas | `t_verifikasi_berkas.tgl_verifikasi` |
-| Tanggal verifikasi Kepala Bidang | `t_list_ijin.tgl_verifikasii2` (lihat catatan di bagian 5) |
-| Tanggal validasi Kepala Dinas | `t_list_ijin.tgl_validasi` |
-
-## 5. Keputusan yang Sudah Disepakati
+## 3. Keputusan yang Sudah Disepakati
 
 | Hal | Keputusan |
 | :-- | :-- |
-| Data dummy | **Dihapus sepenuhnya** (config dummy, nomor contoh, catatan "data contoh"). Test memakai sumber data palsu (mock), bukan data dummy di aplikasi |
-| Koneksi | DSN, user, dan password di `.env` (mis. `LACAK_ODBC_DSN=kpp`, `LACAK_ODBC_USER`, `LACAK_ODBC_PASSWORD`). Lokal boleh diisi `kpp2` untuk mencoba |
-| Hak akses database | **Hanya SELECT**, memakai user database khusus baca |
-| Data pribadi | Nama dan alamat **tampil lengkap** |
-| Pembatasan | Jumlah pencarian **dibatasi** per IP (mis. 10 kali per menit) |
+| Struktur | **Satu item galeri = satu album** berisi foto dan video |
+| Sumber video | **Upload file MP4**, maksimal **50 MB** per video |
+| Batas isi album | Maksimal **20 foto** dan **3 video** per album |
+| Sampul album | **Foto urutan pertama** otomatis menjadi sampul. Album **wajib punya minimal 1 foto** |
+| Caption | **Satu caption per album** (foto/video tidak punya keterangan sendiri) |
+| Klik di grid galeri | **Langsung ke halaman detail album**. Lightbox di grid dihapus |
+| Video profil YouTube di Settings | **Tidak berubah** (tetap seperti sekarang) |
 
-**Perlu dicek pelaksana saat memeriksa struktur tabel (lalu dikonfirmasi ke pemilik proyek bila berbeda):**
-- Ejaan kolom `tgl_verifikasii2` (dua huruf `i`) di `t_list_ijin`.
-- `kd_validasi` berada di tabel `t_list_ijin`.
-- Tipe data `keynum` dan `no_berkas` (angka atau teks) dan format nomor pendaftaran.
-- Apakah satu nomor bisa punya **lebih dari satu baris** di `t_verifikasi_berkas`, `t_master_data`, atau `t_list_ijin`; jika ya, tentukan baris mana yang dipakai (mis. yang terbaru).
-- Encoding teks dari database (mis. Windows-1252), agar nama/alamat tampil benar di UTF-8.
+## 4. Keputusan Teknis (ditetapkan dalam rencana ini)
 
-## 6. Aturan Wajib
+| Hal | Keputusan |
+| :-- | :-- |
+| Alamat halaman detail | `/galeri/{slug}`, slug dibuat otomatis dari judul dan harus unik |
+| Format caption | **Teks biasa** (textarea), paragraf dipisah baris kosong, maksimal 5.000 karakter. Ditampilkan dengan escape (bukan HTML) |
+| Penyimpanan media | Tabel baru untuk isi album (foto dan video), kolom `galleries.gambar` tetap dipakai sebagai salinan path sampul (pola yang sama dengan berita) |
+| Folder file | Foto: `public/uploads/galeri`. Video: `public/uploads/galeri-video` |
+| Data lama | Setiap foto galeri yang sudah ada otomatis menjadi **album berisi 1 foto** |
+| Daftar album di `/galeri` | **12 album per halaman** (pagination Laravel) |
+| Album nonaktif | Tidak tampil di grid; halaman detailnya **404** |
 
-1. **Kompatibel PHP 7.3** (lihat `rule.md`): tanpa arrow function `fn()`, typed property, `match`, named argument, atau `?->`.
-2. **Hanya query SELECT.** Aplikasi tidak boleh mengubah data di database kpp.
-3. **Semua query memakai parameter (prepared statement)**, tidak boleh menyambung nomor pendaftaran langsung ke teks SQL (mencegah SQL injection).
-4. **Kredensial tidak boleh ditulis di kode** atau di-commit; hanya di `.env`. Perbarui `.env.example` dengan nama variabel tanpa nilai rahasia.
-5. Jika koneksi gagal atau query error: halaman menampilkan pesan **"Layanan pelacakan sedang tidak tersedia, silakan coba beberapa saat lagi"**, kesalahan dicatat di log, dan **tidak ada detail teknis** (nama tabel, pesan error, DSN) yang tampil ke pengunjung.
-6. Logika status (bagian 3) ditulis di **satu tempat** yang mudah dibaca dan diuji, terpisah dari kode koneksi.
-7. **Setiap perubahan disertai test.** Test tidak boleh membutuhkan koneksi kpp sungguhan.
-8. Kerjakan **satu bagian per commit** (bagian 7 sampai 11) agar mudah ditinjau.
-9. Jika menemukan masalah di luar rencana ini, catat di `tests/TEMUAN.md`, jangan langsung diperbaiki.
+Jika pelaksana menemukan alasan kuat untuk menyimpang dari tabel ini, catat di `tests/TEMUAN.md` dan konfirmasi ke pemilik proyek terlebih dahulu.
 
-## 7. Koneksi ODBC ke kpp
+## 5. Aturan Wajib
+
+1. **Kompatibel PHP 7.3 dan Laravel 8** (lihat `rule.md`): tanpa arrow function `fn()`, typed property, `match`, named argument, atau `?->`.
+2. Halaman publik memakai **Blade (SSR)** untuk SEO, sesuai `rule.md`: semantic HTML, meta description, Open Graph (gambar = sampul album), dan JSON-LD.
+3. **Ikuti pola yang sudah ada** di fitur berita (pengelola foto, video dengan layar progres, helper `GambarUnggah`). Jangan membuat cara baru bila pola lama bisa dipakai.
+4. Batas 20 foto dan 3 video dicek **di server**, bukan hanya di form.
+5. File diberi **nama acak** buatan sistem. File **wajib dihapus** dari server saat media dihapus, diganti, atau albumnya dihapus.
+6. Data lama **tidak boleh hilang**: 3 foto galeri yang ada harus tetap tampil sebagai album setelah migrasi.
+7. Tidak menambah package composer atau npm baru.
+8. **Setiap perubahan disertai test.** Test hanya boleh dijalankan pada database berakhiran `_test`, dan **cadangkan folder `public/uploads` sebelum menjalankan test**. Pernah terjadi file unggahan asli terhapus oleh test.
+9. Kerjakan **satu bagian per commit** (bagian 6 sampai 11) agar mudah ditinjau.
+10. Masalah di luar rencana ini dicatat di `tests/TEMUAN.md`, jangan langsung diperbaiki.
+
+## 6. Struktur Data dan Migrasi Data Lama
 
 **Langkah:**
-1. Tambahkan pengaturan di `config` (mis. `config/lacak_perizinan.php` diganti isinya menjadi pengaturan koneksi) yang membaca `LACAK_ODBC_DSN`, `LACAK_ODBC_USER`, `LACAK_ODBC_PASSWORD`, dan batas waktu koneksi.
-2. Buat kelas kecil untuk koneksi dan query baca (mis. `App\Services\Kpp\KoneksiKpp`) yang:
-   - membuka koneksi ODBC hanya saat dibutuhkan (saat ada pencarian);
-   - menjalankan SELECT dengan parameter;
-   - mengubah teks hasil ke UTF-8 bila perlu;
-   - mengubah kegagalan koneksi/query menjadi satu jenis exception milik aplikasi (mis. `LayananLacakTidakTersedia`).
-3. Uji koneksi di lokal dengan DSN `kpp2` (jika berisi data yang sama), dan catat hasilnya di bagian Hasil Pengujian.
-4. Tuliskan prasyarat server di `README.md`: ekstensi `odbc`/`pdo_odbc` aktif, driver SQL Anywhere 64-bit terpasang, dan **System DSN `kpp` 64-bit** sudah dibuat di server production.
+1. Tambahkan ke tabel `galleries`:
+   - `slug` (unik): alamat halaman detail;
+   - `caption` (teks, boleh kosong).
+2. Buat tabel baru untuk isi album (mis. `gallery_media`, model `GalleryMedia`) dengan isi kurang lebih: album pemilik (relasi ke `galleries`, ikut terhapus bila album dihapus), jenis (`foto` atau `video`), path file, dan urutan.
+3. Di migration, untuk setiap baris `galleries` yang sudah ada:
+   - buat slug dari judul (pastikan unik, mis. tambahkan angka di belakang bila sama);
+   - salin `gambar` menjadi media **foto urutan 1**.
+4. Di model `Gallery`: tambahkan relasi ke isi album (foto dan video terpisah, masing-masing terurut), konstanta batas (`MAKS_FOTO = 20`, `MAKS_VIDEO = 3`), dan method untuk menyalin foto pertama ke kolom `gambar` (sampul), seperti `rapikanDanSinkronkanSampul()` di `NewsArticle`.
+5. Pastikan perintah `MigrasiGambarUrl` tetap berjalan (kolom `gambar` masih ada). Bila perlu, sesuaikan agar juga memperbarui media foto yang terkait.
 
 **Test:**
-- Tanpa konfigurasi atau saat koneksi gagal, kelas koneksi melempar exception aplikasi (bukan error PHP mentah).
+- Migration berjalan dan bisa dibatalkan (`migrate:rollback`).
+- Data galeri lama menjadi album dengan 1 foto, slug terisi dan unik, sampul tidak berubah.
 
 ---
 
-## 8. Pengambilan Data dan Logika Status
+## 7. Admin: Tambah dan Ubah Album
+
+Alurnya mengikuti berita: **buat album dulu, lalu kelola isinya di halaman ubah.**
 
 **Langkah:**
-1. Buat kelas sumber data (mis. `App\Services\Kpp\SumberDataPerizinanKpp`) yang mengambil, untuk satu nomor pendaftaran:
-   - data `t_daftar` (beserta `tmenu.fname` sebagai nama izin);
-   - baris `t_verifikasi_berkas`, `t_master_data`, dan `t_list_ijin` sesuai urutan di bagian 3 (hanya query tahap berikutnya bila tahap sebelumnya ditemukan).
-2. Buat **antarmuka (interface)** untuk sumber data tersebut agar test bisa memakai sumber data palsu. Daftarkan implementasi kpp di service container Laravel.
-3. Pindahkan logika status ke kelas/method tersendiri yang **hanya menerima data mentah** (hasil keempat tabel) dan mengembalikan: teks status, jenis status (untuk warna badge: proses, perlu tindakan pemohon, selesai), dan daftar tahapan beserta tanggalnya.
-4. Ubah `LacakPerizinanService` agar memakai sumber data dan logika status tersebut. Bentuk data yang dikirim ke view tetap mirip sekarang (nomor, nama, alamat, izin, status, langkah).
-5. Tahapan (timeline) di halaman menjadi:
-   1. Didaftarkan (`tgldaftar`)
-   2. Rekomendasi terbit (`tgl_rekomendasi`)
-   3. Verifikasi berkas (`tgl_verifikasi`)
-   4. Verifikasi Kepala Bidang (`tgl_verifikasii2`)
-   5. Validasi Kepala Dinas (`tgl_validasi`)
-   Tanggal kosong tampil "Belum". Format tanggal Indonesia (mis. `12 Januari 2026`).
-6. Rapikan input: hapus spasi di awal/akhir. Tolak nomor yang tidak sesuai format (sesuaikan dengan tipe data `keynum` yang ditemukan di bagian 5).
+1. **Form tambah album:** judul, kategori (dropdown lama), tanggal kegiatan, caption (textarea), status aktif, urutan, dan **foto sampul (wajib)**. Foto ini menjadi foto urutan 1. Setelah disimpan, arahkan ke **halaman ubah album** agar admin bisa langsung menambah foto dan video lain.
+2. **Form ubah album:** kolom yang sama (kecuali foto sampul), ditambah:
+   - **Pengelola foto**: unggah banyak foto sekaligus (antrean satu per satu), atur urutan (naik/turun), hapus. Foto pertama ditandai "Sampul". Foto terakhir tidak bisa dihapus (album wajib punya minimal 1 foto). Tiru `NewsImageController` dan skrip pengelola gambar di form berita.
+   - **Pengelola video**: daftar video yang sudah ada (pratinjau kecil + tombol hapus) dan tombol tambah video. Upload video **satu per satu** dengan **layar progres** (persen, MB terkirim, perkiraan sisa waktu, tombol Batalkan) seperti di form berita. Tombol tambah nonaktif bila sudah 3 video.
+   - Penghitung "x / 20 foto" dan "x / 3 video".
+3. **Slug:** terisi otomatis dari judul saat tambah. Di form ubah, slug boleh diedit dan harus unik.
+4. **Validasi** (pesan dalam Bahasa Indonesia):
+   - foto: jpg, jpeg, png, webp, maksimal 2 MB;
+   - video: MP4, maksimal 50 MB;
+   - menolak penambahan bila album sudah berisi 20 foto atau 3 video;
+   - caption maksimal 5.000 karakter.
+5. **Hapus album:** hapus semua file foto dan video milik album.
+6. **Daftar album di admin:** tampilkan sampul kecil, judul, kategori, tanggal, jumlah foto dan video, dan status aktif. Ubah teks yang masih menyebut "foto" menjadi "album" (mis. "Album dokumentasi berhasil ditambahkan.").
+7. **Hak akses tidak berubah:** editor dan superadmin bisa mengelola semua album, sekretariat hanya album miliknya. Semua aksi media (unggah, urut, hapus) juga harus memeriksa hak ini.
+8. Untuk upload video, gunakan penanganan "file terlalu besar" yang sudah ada di `Handler.php`.
 
-**Test (unit, tanpa koneksi sungguhan):**
-- Setiap nilai `kd_verifikasi` (0, 6, 2, 3, 1, 5) menghasilkan teks status yang benar.
-- `kd_verifikasi = 5` + ada di `t_verifikasi_berkas` → "Menunggu izin diterbitkan".
-- Ada di `t_master_data` → "Menunggu disposisi ke Kepala Bidang".
-- Ada di `t_list_ijin` dengan `kd_verifikasi2 = 0` / `1` → status yang sesuai.
-- `kd_validasi = 1` → "Izin telah selesai".
-- Nilai `kd_verifikasi` lain → "Sedang diproses".
-- Tanggal kosong → "Belum".
+**Test (feature):**
+- Tambah album dengan foto sampul: album dan foto urutan 1 tersimpan, slug terisi, lalu diarahkan ke halaman ubah.
+- Tambah album tanpa foto ditolak.
+- Unggah foto ke album: tersimpan. Foto ke-21 ditolak.
+- Unggah video MP4: tersimpan. Video ke-4 ditolak. File bukan MP4 atau di atas 50 MB ditolak.
+- Ubah urutan foto: foto pertama yang baru menjadi sampul (`galleries.gambar` ikut berubah).
+- Hapus foto atau video: file terhapus. Foto terakhir tidak bisa dihapus.
+- Hapus album: semua file foto dan video terhapus.
+- Sekretariat tidak bisa mengelola album milik user lain (termasuk unggah atau hapus media).
 
 ---
 
-## 9. Halaman Lacak Perizinan
+## 8. Halaman Publik: Daftar Album
 
 **Langkah:**
-1. Hapus data dummy: `config` berisi nomor contoh, daftar "nomor yang bisa dicoba", dan catatan "data contoh".
-2. Tetap pertahankan perilaku yang sudah ada: form GET, tombol Cari menjadi loading, validasi nomor kosong/terlalu panjang, pesan "data tidak ditemukan".
-3. Tampilkan status dengan warna badge sesuai jenisnya (mis. biru = diproses, kuning/merah = kekurangan berkas, hijau = selesai). Status "kekurangan berkas" sebaiknya disertai saran menghubungi layanan/mengunggah kelengkapan.
-4. Tampilkan pesan "Layanan pelacakan sedang tidak tersedia…" bila sumber data melempar exception layanan tidak tersedia.
-5. Batasi jumlah pencarian (mis. middleware `throttle` 10 per menit per IP). Saat melewati batas, tampilkan pesan yang ramah (bukan halaman error mentah).
-6. Semua teks dari database ditampilkan dengan escape Blade (`{{ }}`).
+1. Section `video-galeri.blade.php` (beranda dan `/galeri`):
+   - grid menampilkan **album** (sampul, judul, tanggal, kategori, dan lencana jumlah, mis. "12 foto · 2 video");
+   - album yang punya video diberi ikon play kecil di sampulnya;
+   - klik kartu album membuka **halaman detail** (`/galeri/{slug}`). **Hapus lightbox lama** dari section ini;
+   - di beranda tetap dibatasi beberapa album terbaru, dengan tautan "Lihat Semua Album" ke `/galeri`.
+2. Halaman `/galeri`: tampilkan semua album aktif, **12 per halaman** dengan pagination. Video profil YouTube tetap tampil seperti sekarang.
+3. Urutan album: mengikuti kolom `urutan`, lalu tanggal kegiatan terbaru.
 
-**Test (feature, memakai sumber data palsu yang didaftarkan di container):**
-- Nomor ditemukan: semua kolom detail dan tahapan tampil.
-- Nomor tidak ditemukan: pesan "data tidak ditemukan".
-- Sumber data error: pesan layanan tidak tersedia, tanpa detail teknis.
-- Lebih dari batas pencarian: ditolak dengan pesan ramah.
-- Teks berbahaya dari database tampil sebagai teks biasa.
-- Halaman tidak lagi menampilkan "data contoh" atau nomor contoh.
+**Test (feature):**
+- Album aktif tampil dengan tautan ke halaman detailnya. Album nonaktif tidak tampil.
+- Lencana jumlah foto dan video benar.
+- Pagination: album ke-13 ada di halaman 2.
+- Beranda tetap tampil normal, dengan atau tanpa album.
 
 ---
 
-## 10. Pengaturan dan Dokumentasi
+## 9. Halaman Publik: Detail Album
 
 **Langkah:**
-1. Tambahkan variabel `LACAK_ODBC_DSN`, `LACAK_ODBC_USER`, `LACAK_ODBC_PASSWORD` ke `.env.example` (tanpa nilai rahasia).
-2. Tambahkan ke `README.md`: prasyarat server (bagian 7.4), cara mengisi `.env`, dan cara mencoba di lokal dengan DSN lain.
-3. Pastikan `php artisan config:cache` di production tidak merusak pembacaan konfigurasi (baca `.env` hanya lewat `config()`).
+1. Route baru `galeri.detail` (`/galeri/{slug}`). Album tidak ada atau nonaktif menghasilkan **404**.
+2. Isi halaman (urutan dari atas):
+   1. breadcrumb (Beranda › Galeri › judul album);
+   2. judul, kategori, tanggal kegiatan;
+   3. **caption** (teks biasa, paragraf dan baris baru dipertahankan, aman dari HTML);
+   4. **video** (bila ada): pemutar `<video>` bawaan browser dengan `controls`, `preload="metadata"`, tidak autoplay, responsif, dan sampul album sebagai `poster`;
+   5. **grid foto**: klik foto membuka tampilan besar di halaman ini (boleh memakai pola lightbox di `berita-detail.blade.php`, dengan tombol sebelumnya/berikutnya);
+   6. **album lainnya** (mis. 3–4 album terbaru selain album ini) dan tombol kembali ke `/galeri`.
+3. SEO: `<title>` dan meta description dari judul dan potongan caption, Open Graph image = sampul album, dan JSON-LD (mis. `ImageGallery`).
+4. Tampilan rapi di HP: grid foto 2 kolom, video selebar layar.
+5. Pastikan skrip interaktif (lightbox) tetap berfungsi setelah Vue memasang `#app`. Taruh skrip di `@push('scripts')` dan jalankan setelah DOM siap. Lihat catatan di `sections/unduhan.blade.php`: Vue membuat ulang DOM di dalam `#app` sehingga event listener yang dipasang lebih awal akan hilang.
+
+**Test (feature):**
+- Detail album aktif tampil: judul, caption, semua foto, dan video.
+- Caption berisi `<script>` tampil sebagai teks biasa.
+- Album nonaktif atau slug salah menghasilkan 404.
+- Album tanpa video tidak menampilkan tag `<video>`.
+- Meta Open Graph memakai sampul album.
+
+---
+
+## 10. Batas Upload dan Dokumentasi
+
+**Langkah:**
+1. Pengaturan `php.ini` untuk video 50 MB sudah ada (lihat `README.md` bagian video berita, dan `docker/php.ini`). Pastikan juga berlaku untuk galeri, tanpa perubahan tambahan.
+2. Tambahkan `public/uploads/galeri-video/` ke `.gitignore`.
+3. Tambahkan ke `README.md`: ringkasan fitur album galeri, batas isi album, dan langkah setelah `git pull` (`php artisan migrate`).
 
 ---
 
 ## 11. Pengujian Manual
 
-Uji di Apache XAMPP dengan DSN yang tersedia (mis. `kpp2`), lalu di server production dengan DSN `kpp`:
-- [ ] Cari beberapa nomor pendaftaran nyata dengan status berbeda (0, 6, 2, 3, 1, 5, sudah di `t_list_ijin`, selesai). Status dan tanggal sesuai dengan aplikasi perizinan.
-- [ ] Nama izin sesuai `tmenu.fname`.
-- [ ] Nama/alamat dengan huruf khusus tampil benar.
-- [ ] Nomor salah: "data tidak ditemukan".
-- [ ] Ubah DSN di `.env` menjadi salah: halaman menampilkan "layanan sedang tidak tersedia", tanpa detail teknis; error tercatat di log.
-- [ ] Coba lebih dari 10 pencarian dalam satu menit: ditolak dengan pesan ramah.
-- [ ] Waktu respon pencarian wajar (catat rata-rata).
+Uji di lokal (Docker atau XAMPP), lalu di server production:
+- [ ] Setelah migrate, 3 foto galeri lama tampil sebagai 3 album dan detailnya bisa dibuka.
+- [ ] Buat album baru dengan foto sampul, lalu tambah 5 foto sekaligus dan 1 video sekitar 40 MB. Layar progres tampil selama upload.
+- [ ] Coba tambah foto ke-21 dan video ke-4: ditolak dengan pesan jelas.
+- [ ] Ubah urutan foto: sampul di grid ikut berubah.
+- [ ] Hapus video dan foto: file hilang dari folder upload.
+- [ ] Hapus album: semua file album terhapus.
+- [ ] Klik album di beranda dan di `/galeri`: membuka halaman detail, tidak muncul lightbox.
+- [ ] Di halaman detail: caption tampil rapi, video bisa diputar, foto bisa diperbesar dan digeser sebelumnya/berikutnya.
+- [ ] Buka di HP (Android dan iPhone): grid, video, dan tampilan besar foto berfungsi.
+- [ ] Login sebagai sekretariat: hanya bisa mengelola album milik sendiri.
+- [ ] Bagikan tautan album ke WhatsApp: pratinjau memakai sampul album.
 
 ## 12. Hasil Pengujian
 
@@ -175,10 +186,10 @@ Uji di Apache XAMPP dengan DSN yang tersedia (mis. `kpp2`), lalu di server produ
 
 | Bagian | Hasil (Lolos / Gagal) | Catatan |
 | :-- | :-- | :-- |
-| Pemeriksaan struktur tabel (bagian 5) | | |
-| 7. Koneksi ODBC | | |
-| 8. Data dan logika status | | |
-| 9. Halaman | | |
+| 6. Struktur data dan migrasi | | |
+| 7. Admin: album, foto, video | | |
+| 8. Publik: daftar album | | |
+| 9. Publik: detail album | | |
 | 11. Pengujian manual (lokal) | | |
 | 11. Pengujian manual (production) | | |
 | PHPUnit dan Jest | | |
@@ -187,19 +198,21 @@ Uji di Apache XAMPP dengan DSN yang tersedia (mis. `kpp2`), lalu di server produ
 
 ## 13. Di Luar Cakupan
 
-- Mengubah data di database perizinan (hanya baca).
-- Pencarian selain nomor pendaftaran (mis. nama, NIK).
-- Notifikasi status (email/WhatsApp).
-- Cache hasil pencarian.
-- Membuat atau mengatur DSN dan user database di server (dilakukan admin server; rencana ini hanya menuliskan prasyaratnya).
+- Video dari link (YouTube dan sebagainya) di dalam album.
+- Keterangan atau caption per foto/video.
+- Kompresi atau konversi video otomatis di server.
+- Perubahan pada video profil YouTube di menu Settings.
+- Komentar, like, atau unduh massal album.
+- Mengubah fitur berita.
 
 ## 14. Kriteria Selesai
 
-- [ ] Halaman Lacak Perizinan membaca data asli lewat ODBC (DSN dari `.env`), tanpa data dummy.
-- [ ] Status mengikuti aturan bagian 3, dan detail mengikuti sumber di bagian 4.
-- [ ] Semua query hanya SELECT dan memakai parameter.
-- [ ] Koneksi gagal menampilkan pesan ramah tanpa detail teknis; error tercatat di log.
-- [ ] Pencarian dibatasi per IP.
-- [ ] Test berjalan tanpa koneksi kpp (memakai sumber data palsu).
-- [ ] Prasyarat server dan pengaturan `.env` tercatat di `README.md`.
-- [ ] Kode tetap kompatibel PHP 7.3.
+- [ ] Galeri berbentuk album: satu album berisi 1–20 foto dan 0–3 video MP4 (maks. 50 MB per video).
+- [ ] Foto urutan pertama otomatis menjadi sampul album.
+- [ ] Album punya caption, dan tampil aman (teks biasa) di halaman detail.
+- [ ] Klik album di beranda dan `/galeri` membuka halaman detail `/galeri/{slug}`. Lightbox lama di grid sudah dihapus.
+- [ ] Data galeri lama tetap tampil sebagai album berisi 1 foto.
+- [ ] File terhapus saat media atau album dihapus.
+- [ ] Hak akses sekretariat (hanya milik sendiri) berlaku untuk album dan isinya.
+- [ ] Halaman detail memenuhi aturan SEO di `rule.md`.
+- [ ] Semua test lama dan baru lolos. Kode tetap kompatibel PHP 7.3.

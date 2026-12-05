@@ -31,6 +31,7 @@
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-3.5 px-4 font-bold text-white max-w-md">
                             {{ $art->judul }}
+                            @if($art->video)<span class="ml-1 inline-block align-middle px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" title="Berita ini punya video">▶ Video</span>@endif
                             <div class="text-xs font-normal text-slate-400 font-mono truncate">{{ $art->slug }}</div>
                         </td>
                         <td class="py-3.5 px-4">

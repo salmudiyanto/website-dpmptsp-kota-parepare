@@ -6,10 +6,10 @@
 @section('content')
 <div class="space-y-6">
     <div class="flex items-center justify-between">
-        <p class="text-xs text-slate-400">Dokumentasi foto kegiatan tatap muka MPP, kunjungan lapangan tim teknis, dan forum konsultasi publik.</p>
+        <p class="text-xs text-slate-400">Album dokumentasi kegiatan (foto dan video): tatap muka MPP, kunjungan lapangan tim teknis, dan forum konsultasi publik.</p>
         <a href="{{ route('admin.galleries.create') }}" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-blue-600/30">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span>Tambah Foto</span>
+            <span>Tambah Album</span>
         </a>
     </div>
 
@@ -20,6 +20,9 @@
                     <img src="{{ $g->gambar_url }}" alt="{{ $g->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                     <span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-900/80 backdrop-blur text-blue-400 border border-slate-700/50">
                         {{ $g->kategori }}
+                    </span>
+                    <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-900/80 backdrop-blur text-slate-200 border border-slate-700/50">
+                        {{ max($g->foto_media_count, 1) }} foto @if($g->video_media_count > 0)&bull; {{ $g->video_media_count }} video @endif
                     </span>
                 </div>
                 <div class="p-4">
@@ -33,7 +36,7 @@
                         </span>
                         <div class="flex items-center gap-2">
                             <a href="{{ route('admin.galleries.edit', $g->id) }}" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-white">Edit</a>
-                            <form action="{{ route('admin.galleries.destroy', $g->id) }}" method="POST" onsubmit="return confirm('Hapus foto ini?')">
+                            <form action="{{ route('admin.galleries.destroy', $g->id) }}" method="POST" onsubmit="return confirm('Hapus album ini beserta semua foto dan videonya?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="px-2 py-1 rounded bg-rose-500/10 hover:bg-rose-500 text-xs text-rose-400 hover:text-white transition">Hapus</button>
@@ -44,7 +47,7 @@
             </div>
         @empty
             <div class="col-span-full py-12 text-center text-xs text-slate-500 bg-slate-900/50 rounded-2xl border border-slate-800">
-                Belum ada dokumentasi foto kegiatan.
+                Belum ada album dokumentasi kegiatan.
             </div>
         @endforelse
     </div>

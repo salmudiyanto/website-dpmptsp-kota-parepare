@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\NewsArticle;
+use Illuminate\Http\UploadedFile;
 
 class NewsTest extends CrudAdminTestCase
 {
@@ -14,7 +15,17 @@ class NewsTest extends CrudAdminTestCase
                 @unlink(public_path($path));
             }
         }
+        foreach (NewsArticle::pluck('video') as $path) {
+            if ($path && strpos($path, 'uploads/berita-video/') === 0 && is_file(public_path($path))) {
+                @unlink(public_path($path));
+            }
+        }
         parent::tearDown();
+    }
+
+    private function videoPalsu($nama = 'klip.mp4', $kb = 500)
+    {
+        return UploadedFile::fake()->create($nama, $kb, 'video/mp4');
     }
 
     protected function url()
@@ -288,5 +299,117 @@ class NewsTest extends CrudAdminTestCase
         $this->get('/berita')->assertOk()
             ->assertSee(asset('uploads/berita/foto.png'), false)
             ->assertSee('https://images.unsplash.com/lama.jpg', false);
+    }
+
+    public function test_tambah_berita_dengan_video_menyimpan_file_dan_path()
+    {
+        $this->post($this->url(), array_merge($this->dataValid(), ['video' => $this->videoPalsu()]))->assertSessionHasNoErrors();
+
+        $berita = NewsArticle::first();
+        $this->assertStringStartsWith('uploads/berita-video/', $berita->video);
+        $this->assertStringEndsWith('.mp4', $berita->video);
+        $this->assertFileExists(public_path($berita->video));
+        $this->assertSame(asset($berita->video), $berita->video_url);
+    }
+
+    public function test_tambah_berita_tanpa_video_tetap_berhasil()
+    {
+        $this->post($this->url(), $this->dataValid())->assertSessionHasNoErrors();
+
+        $this->assertNull(NewsArticle::first()->video);
+        $this->assertNull(NewsArticle::first()->video_url);
+    }
+
+    public function test_video_selain_mp4_atau_lebih_dari_50mb_ditolak()
+    {
+        $this->post($this->url(), array_merge($this->dataValid(), ['video' => UploadedFile::fake()->create('klip.avi', 100, 'video/x-msvideo')]))
+            ->assertSessionHasErrors('video');
+        $this->post($this->url(), array_merge($this->dataValid(), ['video' => UploadedFile::fake()->image('foto.jpg')]))
+            ->assertSessionHasErrors('video');
+        $this->post($this->url(), array_merge($this->dataValid(), ['video' => $this->videoPalsu('besar.mp4', 51300)]))
+            ->assertSessionHasErrors('video');
+
+        $this->assertSame(0, NewsArticle::count());
+    }
+
+    public function test_kirim_lewat_ajax_mengembalikan_json_redirect()
+    {
+        $this->postJson($this->url(), array_merge($this->dataValid(), ['video' => $this->videoPalsu()]))
+            ->assertOk()
+            ->assertJson(['redirect' => url('/admin/news')]);
+
+        $this->assertNotNull(NewsArticle::first()->video);
+    }
+
+    public function test_kirim_lewat_ajax_dengan_video_salah_mengembalikan_422()
+    {
+        $this->postJson($this->url(), array_merge($this->dataValid(), ['video' => UploadedFile::fake()->create('klip.avi', 100, 'video/x-msvideo')]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('video');
+    }
+
+    public function test_ubah_dengan_video_baru_menghapus_video_lama()
+    {
+        $this->post($this->url(), array_merge($this->dataValid(), ['video' => $this->videoPalsu()]));
+        $berita = NewsArticle::first();
+        $lama = $berita->video;
+
+        $this->put($this->url() . '/' . $berita->id, array_merge($this->dataUpdate($berita), ['video' => $this->videoPalsu('baru.mp4')]))
+            ->assertSessionHasNoErrors();
+
+        $berita = $berita->fresh();
+        $this->assertNotSame($lama, $berita->video);
+        $this->assertFileDoesNotExist(public_path($lama));
+        $this->assertFileExists(public_path($berita->video));
+    }
+
+    public function test_centang_hapus_video_mengosongkan_kolom_dan_menghapus_file()
+    {
+        $this->post($this->url(), array_merge($this->dataValid(), ['video' => $this->videoPalsu()]));
+        $berita = NewsArticle::first();
+        $lama = $berita->video;
+
+        $this->put($this->url() . '/' . $berita->id, array_merge($this->dataUpdate($berita), ['hapus_video' => '1']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($berita->fresh()->video);
+        $this->assertFileDoesNotExist(public_path($lama));
+    }
+
+    public function test_ubah_tanpa_menyentuh_video_mempertahankannya()
+    {
+        $this->post($this->url(), array_merge($this->dataValid(), ['video' => $this->videoPalsu()]));
+        $berita = NewsArticle::first();
+        $lama = $berita->video;
+
+        $this->put($this->url() . '/' . $berita->id, $this->dataUpdate($berita))->assertSessionHasNoErrors();
+
+        $this->assertSame($lama, $berita->fresh()->video);
+        $this->assertFileExists(public_path($lama));
+    }
+
+    public function test_hapus_berita_menghapus_file_video()
+    {
+        $this->post($this->url(), array_merge($this->dataValid(), ['video' => $this->videoPalsu()]));
+        $berita = NewsArticle::first();
+        $path = $berita->video;
+
+        $this->delete($this->url() . '/' . $berita->id)->assertRedirect($this->url());
+
+        $this->assertFileDoesNotExist(public_path($path));
+    }
+
+    public function test_form_menampilkan_kolom_video_dan_overlay_progres()
+    {
+        $this->get($this->url() . '/create')->assertOk()
+            ->assertSee('name="video"', false)
+            ->assertSee('overlayUnggah', false);
+    }
+
+    public function test_daftar_menandai_berita_yang_punya_video()
+    {
+        $this->bikin(['judul' => 'BeritaBerVideo', 'video' => 'uploads/berita-video/x.mp4']);
+
+        $this->get($this->url())->assertOk()->assertSee('Berita ini punya video');
     }
 }

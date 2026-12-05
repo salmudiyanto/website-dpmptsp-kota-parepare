@@ -22,6 +22,7 @@ class NewsArticle extends Model
         'ringkasan',
         'konten',
         'gambar',
+        'video',
         'penulis',
         'is_featured',
         'views_count',
@@ -45,6 +46,17 @@ class NewsArticle extends Model
     public static function rapikanSpasi($html)
     {
         return str_replace(['&nbsp;', " "], ' ', (string) $html);
+    }
+
+    /** Ukuran maksimal video per berita, dalam KB (50 MB) */
+    const MAKS_VIDEO_KB = 51200;
+
+    /** Alamat video berita (satu video per berita), atau null bila tidak ada */
+    public function getVideoUrlAttribute()
+    {
+        $video = trim((string) $this->video);
+
+        return $video === '' ? null : asset(ltrim($video, '/'));
     }
 
     /** Jumlah maksimal gambar per berita */
