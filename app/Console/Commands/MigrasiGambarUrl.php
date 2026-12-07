@@ -79,6 +79,10 @@ class MigrasiGambarUrl extends Command
                 if ($item instanceof NewsArticle) {
                     NewsImage::where('news_article_id', $item->id)->where('gambar', $gambar)->update(['gambar' => $hasil['path']]);
                 }
+                // Album galeri punya daftar foto sendiri; foto yang memakai URL lama harus mengikuti path baru
+                if ($item instanceof Gallery) {
+                    \App\Models\GalleryMedia::where('gallery_id', $item->id)->where('jenis', 'foto')->where('berkas', $gambar)->update(['berkas' => $hasil['path']]);
+                }
                 $this->line('OK: ' . $nama . ' -> ' . $hasil['path']);
                 $ringkasan['berhasil']++;
             }

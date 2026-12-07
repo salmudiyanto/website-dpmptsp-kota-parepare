@@ -18,7 +18,7 @@
   <meta property="og:url" content="{{ url()->current() }}">
   <meta property="og:title" content="@yield('title', 'DPMPTSP Kota Parepare')">
   <meta property="og:description" content="@yield('meta_description', 'Melayani Perizinan, Mendorong Investasi, Membangun Parepare')">
-  <meta property="og:image" content="{{ asset('images/bg.webp') }}">
+  <meta property="og:image" content="@yield('og_image', asset('images/bg.webp'))">
 
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

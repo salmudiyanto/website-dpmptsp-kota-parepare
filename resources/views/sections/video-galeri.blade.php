@@ -6,8 +6,10 @@
     array_filter(is_array($video) ? $video : [])
   );
   $adaVideo = !empty($video['youtube_id']);
-  $galeri = \App\Models\Gallery::active()->get();
-  $adaGaleri = $galeri->isNotEmpty();
+  $galeri = isset($albums)
+    ? $albums
+    : \App\Models\Gallery::active()->withCount(['fotoMedia', 'videoMedia'])->take(6)->get();
+  $adaGaleri = $galeri->count() > 0;
   $kolomVideo = $adaGaleri ? 'lg:col-span-5' : 'lg:col-span-12 max-w-3xl mx-auto w-full';
   $kolomGaleri = $adaVideo ? 'lg:col-span-7' : 'lg:col-span-12';
   $gridGaleri = $adaVideo ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4';
@@ -15,7 +17,7 @@
 
 @if($adaVideo || $adaGaleri)
 
-<!-- SECTION 10: VIDEO PROFIL & GALERI (Teknik Facade YouTube + Lightbox Galeri) -->
+<!-- SECTION 10: VIDEO PROFIL & GALERI (Teknik Facade YouTube + Album Galeri) -->
 <section id="video-galeri" class="py-16 sm:py-24 bg-slate-50 relative border-t border-slate-100">
   <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
     
@@ -73,30 +75,13 @@
       <!-- Galeri Foto (7 Kolom pada LG) -->
       <div data-reveal="fade-left" class="{{ $kolomGaleri }}">
         <div class="flex items-center justify-between mb-4">
-          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Dokumentasi Pelayanan Terpadu</span>
-          <a href="{{ url('/galeri') }}" class="text-xs font-bold text-blue-700 hover:underline">Lihat Semua Foto →</a>
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Album Dokumentasi Pelayanan Terpadu</span>
+          @unless(isset($albums))<a href="{{ url('/galeri') }}" class="text-xs font-bold text-blue-700 hover:underline">Lihat Semua Album →</a>@endunless
         </div>
 
         <div class="grid {{ $gridGaleri }} gap-3.5 sm:gap-4">
-          @foreach($galeri as $idx => $foto)
-            <div 
-              data-reveal="zoom-in"
-              data-reveal-delay="{{ $idx * 70 }}"
-              onclick="openLightbox('{{ $foto->gambar_url }}', '{{ addslashes($foto['judul']) }}')"
-              class="group relative aspect-square rounded-2xl overflow-hidden bg-slate-200 cursor-pointer shadow-sm hover:shadow-lg transition-all border border-slate-200"
-            >
-              <img 
-                src="{{ $foto->gambar_url }}" 
-                alt="{{ $foto['judul'] }}" 
-                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                loading="lazy"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
-                <span class="text-[11px] font-bold text-white line-clamp-2 leading-tight">
-                  {{ $foto['judul'] }}
-                </span>
-              </div>
-            </div>
+          @foreach($galeri as $idx => $album)
+            @include('partials.kartu-album', ['album' => $album, 'idx' => $idx])
           @endforeach
         </div>
       </div>
@@ -106,17 +91,6 @@
 
   </div>
 </section>
-
-<!-- Lightbox Modal untuk Galeri Foto -->
-<div id="imageLightboxModal" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4 backdrop-blur-sm" onclick="closeLightbox()">
-  <div class="relative max-w-4xl w-full" onclick="event.stopPropagation()">
-    <button onclick="closeLightbox()" aria-label="Tutup" class="absolute -top-10 right-0 text-white text-2xl font-bold hover:text-amber-400">
-      ✕
-    </button>
-    <img id="lightboxImg" src="" alt="Preview Foto" class="w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl">
-    <p id="lightboxCaption" class="mt-3 text-center text-white text-sm font-semibold"></p>
-  </div>
-</div>
 
 <script>
   function loadYouTubeVideo(videoId) {
@@ -132,26 +106,6 @@
         allowfullscreen
       ></iframe>
     `;
-  }
-
-  function openLightbox(src, caption) {
-    const modal = document.getElementById('imageLightboxModal');
-    const img = document.getElementById('lightboxImg');
-    const cap = document.getElementById('lightboxCaption');
-    if (modal && img) {
-      img.src = src;
-      cap.textContent = caption;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-  }
-
-  function closeLightbox() {
-    const modal = document.getElementById('imageLightboxModal');
-    if (modal) {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
   }
 </script>
 @endif

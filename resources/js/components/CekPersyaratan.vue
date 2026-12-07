@@ -22,23 +22,6 @@
           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
         />
       </div>
-
-      <!-- Category Filter Pills -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-        <button 
-          v-for="cat in categories" 
-          :key="cat"
-          @click="selectedCategory = cat"
-          :class="[
-            'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-200',
-            selectedCategory === cat 
-              ? 'bg-[#0B57D0] text-white shadow-sm' 
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-          ]"
-        >
-          {{ cat }}
-        </button>
-      </div>
     </div>
 
     <!-- Main 2-Column Content -->
@@ -208,30 +191,19 @@ export default {
   data() {
     return {
       searchQuery: '',
-      selectedCategory: 'Semua',
       selectedItem: null,
       checkedItems: {}
     }
   },
   computed: {
-    categories() {
-      const cats = ['Semua'];
-      this.items.forEach(item => {
-        const kategori = this.getKategori(item);
-        if (kategori && !cats.includes(kategori)) {
-          cats.push(kategori);
-        }
-      });
-      return cats;
-    },
     filteredItems() {
+      const kata = this.searchQuery.toLowerCase();
+      // Pencarian juga mencocokkan nama dinas (OPD), jadi tidak perlu tombol filter terpisah
       return this.items.filter(item => {
-        const matchesCat = this.selectedCategory === 'Semua' || this.getKategori(item) === this.selectedCategory;
-        const matchesQuery = this.searchQuery === '' || 
-          item.nama.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-          (item.singkatan || '').toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-          this.getKategori(item).toLowerCase().includes(this.searchQuery.toLowerCase());
-        return matchesCat && matchesQuery;
+        return kata === '' ||
+          item.nama.toLowerCase().includes(kata) ||
+          (item.singkatan || '').toLowerCase().includes(kata) ||
+          this.getKategori(item).toLowerCase().includes(kata);
       });
     },
     checkedCount() {

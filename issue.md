@@ -1,259 +1,218 @@
-﻿# Rencana Pengujian: Data Statis di Portal Publik
+﻿# Rencana Perubahan: Album Galeri Dokumentasi (Foto, Video, Caption, Halaman Detail)
 
-> Dokumen ini adalah rencana tingkat tinggi. Rencana sebelumnya (role editor, nomor WhatsApp, data contoh, dashboard) sudah selesai dan tersimpan di riwayat git.
->
-> Tugas ini **hanya menguji dan mencatat**. Jangan memperbaiki temuan apa pun. Perbaikan akan direncanakan terpisah berdasarkan hasil di bagian 8.
+> Dokumen ini adalah rencana tingkat tinggi. Rencana sebelumnya (video pada warta berita) tersimpan di riwayat git.
 
 ## 1. Tujuan
 
-1. Menemukan semua data statis yang masih tampil di portal publik.
-2. Mengelompokkan setiap temuan menjadi **Berat**, **Sedang**, atau **Ringan** berdasarkan urgensi perbaikannya.
-3. Mencatat hasilnya di bagian 8 dokumen ini, supaya bisa langsung dipakai untuk menyusun rencana perbaikan.
+1. Galeri dokumentasi berubah dari **satu foto per item** menjadi **album**: satu album (mis. satu kegiatan) berisi beberapa foto dan video.
+2. Video **diunggah sebagai file MP4**, bukan link.
+3. Setiap album punya **caption** (cerita atau keterangan kegiatan).
+4. Ada **halaman detail album** baru. Saat album di grid galeri diklik, pengunjung dibawa ke halaman ini, bukan lightbox.
 
-## 2. Definisi Data Statis
+## 2. Kondisi Saat Ini
 
-**Data statis** adalah semua teks, angka, gambar, tautan, atau daftar yang tampil di halaman publik tetapi **tidak diambil dari database**, sehingga admin tidak bisa mengubahnya lewat panel admin.
+- Tabel `galleries` (model `App\Models\Gallery`): satu baris = satu foto, dengan kolom `judul`, `kategori`, `gambar`, `tanggal_kegiatan`, `urutan`, `is_active`, `user_id`. Saat ini ada 3 data di database.
+- Admin: `App\Http\Controllers\Admin\GalleryController` dan view `resources/views/admin/galleries/` (index dan form). Hak akses: role editor, sekretariat (hanya milik sendiri), dan superadmin (lihat `routes/web.php`).
+- Publik:
+  - Section `resources/views/sections/video-galeri.blade.php` dipakai di beranda (`/home`) dan halaman `/galeri`. Section ini menampilkan video profil YouTube (dari Settings) dan grid foto galeri. Klik foto membuka **lightbox**.
+  - Halaman `resources/views/pages/galeri.blade.php` (route `galeri`) hanya meng-include section tersebut.
+- Fitur serupa yang **bisa dijadikan contoh**:
+  - Berita punya banyak foto (`news_images`, `NewsImageController`). Foto pertama menjadi sampul. Ada pengelola foto di halaman ubah (unggah banyak, atur urutan, hapus).
+  - Berita punya video MP4 dengan **layar progres upload** (`resources/views/admin/news/form.blade.php`). Penanganan file terlalu besar ada di `app/Exceptions/Handler.php`.
+  - Helper file: `App\Support\GambarUnggah` (`simpan`, `simpanBerkas`, `hapus`).
+- Perintah `php artisan` `MigrasiGambarUrl` (`app/Console/Commands/MigrasiGambarUrl.php`) juga membaca kolom `galleries.gambar`.
 
-Sumbernya bisa berupa:
-- teks, angka, atau tautan yang ditulis langsung di file Blade (`resources/views`);
-- data yang ditulis langsung di komponen Vue (`resources/js/components`);
-- data dari file config, terutama `config/landing.php` dan `config/about.php`;
-- nilai cadangan (fallback) yang tampil saat data database kosong;
-- gambar atau file yang ditanam langsung di folder `public` dan tidak bisa diganti dari admin.
+## 3. Keputusan yang Sudah Disepakati
 
-**Bukan data statis** (tidak perlu dicatat):
-- Label antarmuka umum, misalnya tulisan tombol "Kirim", "Selengkapnya", "Cari", placeholder form, dan pesan validasi.
-- Logo dan aset desain (ikon, ilustrasi dekoratif, warna).
-- Teks yang sudah berasal dari database, termasuk dari menu Settings admin.
-
-Jika ragu apakah sesuatu termasuk data statis, **catat saja** dan beri keterangan "ragu" di kolom catatan.
-
-## 3. Aturan Wajib
-
-1. **Jangan mengubah kode aplikasi** selama pengujian. Satu-satunya file yang diubah adalah `issue.md` ini.
-2. **Jangan mengosongkan database utama** (`db_dpmptsp_parepare`). Gunakan database terpisah untuk uji kondisi kosong (lihat bagian 4).
-3. Setiap temuan harus punya **bukti lokasi kode**, yaitu file dan, jika ada, key config atau nama variabel.
-4. Satu temuan = satu baris di tabel hasil. Jika data yang sama muncul di beberapa halaman, cukup satu baris dengan semua lokasi disebut.
-5. Pengelompokan wajib mengikuti kriteria di bagian 6, bukan selera pribadi.
-
-## 4. Persiapan
-
-1. Pastikan aplikasi berjalan di lokal (`php artisan serve`) dan aset sudah di-build.
-2. Siapkan **dua kondisi data**:
-   - **Kondisi A, database berisi:** database utama yang sudah di-seed.
-   - **Kondisi B, database kosong:** database terpisah (misalnya `db_dpmptsp_parepare_kosong`) yang hanya dimigrasi tanpa seeder. Ubah `DB_DATABASE` di `.env` saat menguji kondisi ini, lalu kembalikan setelah selesai.
-3. Pelajari daftar menu di panel admin. Ini penting untuk menilai apakah sebuah data **seharusnya** bisa diatur admin.
-
-## 5. Langkah Pengujian
-
-Kerjakan untuk **setiap halaman** di daftar bagian 5.1.
-
-1. **Telusuri kode.** Buka route dan view halaman tersebut, termasuk section, partial, dan komponen Vue yang dipakainya. Tandai setiap data yang tidak berasal dari database.
-2. **Cek di browser, kondisi A.** Buka halaman, lalu cocokkan apa yang tampil dengan hasil penelusuran kode. Coba ubah satu data lewat panel admin, lalu pastikan perubahan itu benar-benar tampil di halaman.
-3. **Cek di browser, kondisi B.** Buka halaman yang sama dengan database kosong. Apa pun yang **masih tampil** selain label antarmuka umum hampir pasti data statis atau data cadangan.
-4. **Catat** setiap temuan di tabel bagian 8 sesuai kelompoknya.
-5. Centang halaman di bagian 5.1 setelah selesai.
-
-### 5.1 Daftar Halaman yang Wajib Diuji
-
-**Bagian umum (tampil di semua halaman)**
-- [x] Header dan menu navigasi
-- [x] Footer
-- [x] Modal pengumuman
-- [x] Tombol Helpdesk WhatsApp melayang
-
-**Beranda (`/`), uji bagian hero dan setiap section:**
-- [x] Hero (bagian paling atas)
-- [x] Jalur Cepat
-- [x] Layanan Aplikasi
-- [x] Alur Perizinan
-- [x] Cek Persyaratan (komponen Vue)
-- [x] Unduhan
-- [x] Angka Kunci
-- [x] Mengapa Parepare
-- [x] Peluang Investasi
-- [x] Peta Potensi (komponen Vue)
-- [x] Video dan Galeri
-- [x] Berita
-- [x] FAQ
-- [x] Pengaduan dan Konsultasi
-- [x] Survei Kepuasan Masyarakat (SKM)
-- [x] Kontak
-- [x] Instansi Terkait
-
-**Halaman tersendiri**
-- [x] Tentang Kami (`/tentang-kami`)
-- [x] Layanan (`/layanan`)
-- [x] Alur Perizinan (`/alur-perizinan`)
-- [x] Cek Persyaratan (`/cek-persyaratan`)
-- [x] Unduhan (`/unduhan`)
-- [x] Investasi (`/investasi`) dan detail investasi (`/investasi/{slug}`)
-- [x] Berita (`/berita`) dan detail berita (`/berita/{slug}`)
-- [x] FAQ (`/faq`)
-- [x] Galeri (`/galeri`)
-- [x] Pengaduan (`/pengaduan`)
-- [x] Kontak (`/kontak`)
-
-**Endpoint data untuk komponen Vue**
-- [x] `/api/persyaratan`
-- [x] `/api/peta-potensi`
-
-## 6. Kriteria Pengelompokan
-
-Tentukan kelompok dengan menjawab pertanyaan di bawah **secara berurutan**. Berhenti di kelompok pertama yang cocok.
-
-### Berat: perbaiki segera
-Pilih **Berat** jika salah satu ini benar:
-- Data bisa **menyesatkan atau merugikan warga** jika salah, misalnya nomor telepon atau WhatsApp, email, alamat kantor, jam layanan, tautan ke aplikasi layanan, persyaratan izin, biaya, atau lama proses.
-- Data adalah **data contoh atau palsu** yang tampil ke publik, misalnya nama orang fiktif, angka karangan, berita contoh, tautan `#`, atau tautan mati.
-- Halaman **tetap menampilkan data cadangan** saat database kosong, sehingga warga tidak bisa membedakan data asli dan data contoh.
-- Data **sudah punya menu admin**, tetapi halaman tidak memakai data dari menu tersebut. Artinya admin mengubah data, tetapi halaman tidak berubah.
-
-### Sedang: perbaiki di tahap berikutnya
-Pilih **Sedang** jika tidak masuk Berat, dan salah satu ini benar:
-- Data benar, tetapi **cukup sering berubah** dan saat ini hanya bisa diubah oleh programmer, misalnya statistik, daftar mitra atau instansi, video profil, struktur organisasi, nama pejabat, atau daftar layanan.
-- Data bersifat **informasi resmi** yang suatu saat perlu diperbarui, misalnya dasar hukum, visi misi, tupoksi, dan fasilitas.
-
-### Ringan: perbaiki jika sempat
-Pilih **Ringan** jika tidak masuk dua kelompok di atas, misalnya:
-- Judul dan teks pengantar section.
-- Teks penjelasan umum yang jarang berubah.
-- Hal kosmetik, misalnya tahun hak cipta di footer.
-
-## 7. Format Pencatatan
-
-Setiap baris di tabel hasil berisi:
-
-| Kolom | Isi |
+| Hal | Keputusan |
 | :-- | :-- |
-| No | Nomor urut per kelompok, misalnya B1, S1, R1. |
-| Halaman / Bagian | Tempat data tampil, misalnya "Beranda, section Angka Kunci". |
-| Data yang Tampil | Contoh singkat datanya, misalnya "Jumlah investor: 1.250". |
-| Sumber di Kode | File dan key atau variabel, misalnya `config/landing.php` key `angka_kunci`. |
-| Tampil saat DB Kosong? | Ya atau Tidak. |
-| Sudah Ada Menu Admin? | Ya (sebut nama menunya) atau Tidak. |
-| Alasan Kelompok | Satu kalimat yang merujuk ke kriteria bagian 6. |
-| Catatan | Opsional, misalnya "ragu" atau saran singkat. |
+| Struktur | **Satu item galeri = satu album** berisi foto dan video |
+| Sumber video | **Upload file MP4**, maksimal **50 MB** per video |
+| Batas isi album | Maksimal **20 foto** dan **3 video** per album |
+| Sampul album | **Foto urutan pertama** otomatis menjadi sampul. Album **wajib punya minimal 1 foto** |
+| Caption | **Satu caption per album** (foto/video tidak punya keterangan sendiri) |
+| Klik di grid galeri | **Langsung ke halaman detail album**. Lightbox di grid dihapus |
+| Video profil YouTube di Settings | **Tidak berubah** (tetap seperti sekarang) |
 
----
+## 4. Keputusan Teknis (ditetapkan dalam rencana ini)
 
-## 8. Hasil Pengujian
-
-> Diisi oleh pelaksana. Tanggal pengujian: 22 November 2026 · Pelaksana: Claude Code (Claude Opus 5.5)
->
-> **Cara uji:** penelusuran kode seluruh halaman di bagian 5.1, lalu semua halaman dibuka di dua server lokal. Server pertama memakai database utama (kondisi A). Server kedua memakai database `db_dpmptsp_parepare_kosong` yang hanya dimigrasi (kondisi B). Database dipilih lewat variabel lingkungan, jadi `.env` tidak pernah diubah. Untuk meniru perubahan dari admin, beberapa setting diisi nilai uji **di database kosong** (bukan database utama), lalu halaman diperiksa ulang. Semua halaman terbuka dengan HTTP 200 di kedua kondisi. Detail berita dan detail investasi wajar 404 di kondisi B karena datanya tidak ada. Database uji sudah dihapus setelah selesai.
-
-### 8.1 Berat
-
-| No | Halaman / Bagian | Data yang Tampil | Sumber di Kode | Tampil saat DB Kosong? | Sudah Ada Menu Admin? | Alasan Kelompok | Catatan |
-| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| B1 | Footer (semua halaman), section Kontak (beranda, Pengaduan, Kontak) | Alamat "Jl. Veteran No. 28", telepon "(0421) 21102", email, jam layanan "08.00–15.30 WITA" | Teks cadangan di `partials/footer.blade.php`; `config/landing.php` key `instansi` di `sections/kontak.blade.php` | Ya | Ya (Settings: alamat, telepon, email, jam layanan) | Kontak warga tetap tampil dari data cadangan saat Settings kosong. | Saat Settings terisi, nilainya ikut berubah (terbukti uji). |
-| B2 | Section Kontak (beranda, Pengaduan, Kontak) | Tautan telepon `tel:042121102` | Ditulis langsung di `sections/kontak.blade.php` | Ya | Ya (Settings: telepon) | Menu admin ada, tetapi tautan tidak ikut berubah. | Uji: telepon diubah ke "(0421) 99999", teks berubah tetapi tautan tetap ke nomor lama. |
-| B3 | Tentang Kami (keterangan foto gedung), schema SEO di section Kontak | "Jl. Veteran No. 28, Mallusetasi, Kec. Ujung" dan kode pos 91111 | Ditulis langsung di `pages/tentang-kami.blade.php` dan blok JSON-LD `sections/kontak.blade.php` | Ya | Ya (Settings: alamat) | Alamat kantor tidak ikut Settings. | Uji: alamat diubah, Tentang Kami tetap menampilkan alamat lama. |
-| B4 | Section Kontak, Peta Potensi (beranda, Investasi), `/api/peta-potensi` | Koordinat kantor -4.0104, 119.6251 untuk peta, tautan Google Maps, schema SEO, dan pusat peta | Ditulis langsung di `sections/kontak.blade.php` dan `routes/web.php`; `config/landing.php` key `peta_potensi`; nilai bawaan di `PetaPotensi.vue` | Ya | Tidak (setting `instansi_koordinat` ada di database, tetapi tidak ada form dan tidak dipakai) | Lokasi kantor menyesatkan warga jika salah. | Uji: `instansi_koordinat` diubah, peta tidak berubah. Database seeder juga berisi proyek "Mall Pelayanan Publik (MPP) / Kantor DPMPTSP", sehingga titik kantor bisa muncul dua kali. |
-| B5 | Header (tombol Portal Izin), footer kolom Perizinan dan Investasi & Info, halaman Pengaduan | Tautan OSS, La-SIAP Online, SIMBG, SP4N-LAPOR!, SKM | Ditulis langsung di `partials/header.blade.php`, `partials/footer.blade.php`, `pages/pengaduan.blade.php` | Ya | Ya (Layanan Aplikasi untuk OSS, La-SIAP, SIMBG, LAPOR; Settings SKM untuk URL survei) | Tautan aplikasi layanan tidak ikut menu admin. | |
-| B6 | Beranda, section Angka Kunci | Badge "Tahun 2025 (Data Simulasi Kinerja)" | `config/landing.php` key `angka_kunci.periode` | Ya | Tidak | Data contoh tampil ke publik dengan kata "Simulasi". | Tampil di kondisi A dan B. |
-| B7 | Beranda, section SKM | Nilai IKM 88.65, predikat "A (Sangat Baik)", periode "Semester I – 2025", label "Sangat Baik (Kategori A)" | `config/landing.php` key `skm` dipakai per isian yang kosong; label kategori ditulis langsung di `sections/skm.blade.php` | Ya | Ya (Settings: SKM) | Data cadangan tampil saat kosong, dan label kategori tidak ikut nilai dari admin. | Uji: nilai IKM diisi 55.10, label tetap "Sangat Baik (Kategori A)", predikat dan periode tetap dari config. |
-| B8 | Beranda, section Jalur Cepat | Judul, deskripsi, tautan cepat (termasuk oss.go.id), dan tombol dua kartu | `config/landing.php` key `jalur_cepat` | Ya | Tidak (key `jalur_cepat_*` ada di database tanpa form) | Data cadangan tampil saat database kosong. | |
-| B9 | Beranda, section Pengaduan & Konsultasi | Judul, deskripsi, tautan SP4N-LAPOR!, teks tombol | `config/landing.php` key `pengaduan_konsultasi` | Ya | Tidak (key `pengaduan_data` dan `konsultasi_data` ada di database tanpa form) | Data cadangan tampil saat database kosong. | Tombol WhatsApp sudah benar, disembunyikan saat nomor kosong. |
-| B10 | Tentang Kami (seluruh bagian) | Latar belakang, dasar hukum, visi misi, tupoksi, pejabat lengkap dengan NIP, staf, fasilitas, prestasi (mis. "Capaian Realisasi Investasi Melampaui Target Daerah (132%)"), angka "2016", "120+", "24 Instansi" | `config/about.php` lewat `SiteSetting::getAboutData()`; nilai bawaan ditulis langsung di `pages/tentang-kami.blade.php` | Ya | Ya (Tentang Kami) | Data cadangan tampil saat database kosong. | Ragu: nama pejabat, NIP, dan prestasi perlu dicek keasliannya. Semua foto pejabat masih avatar contoh. |
-| B11 | Detail Berita (`/berita/{slug}`) | Dua paragraf isi yang sama di semua berita; penulis selalu "Humas DPMPTSP"; ringkasan cadangan | Ditulis langsung di `pages/berita-detail.blade.php` | Tidak (halaman 404) | Ya (Berita: kolom isi dan penulis) | Isi artikel dari admin tidak ditampilkan dan diganti teks contoh. | Paling berdampak: warga tidak pernah melihat isi berita yang asli. |
-| B12 | Detail Investasi (`/investasi/{slug}`) | Paragraf "Proyek ini dirancang guna mengoptimalkan konektivitas…" yang sama di semua proyek; "Skema Kerjasama: KPBU / Investasi Langsung"; tombol "Unduh Prospektus (PDF)" mengarah ke `#` | Ditulis langsung di `pages/investasi-detail.blade.php` | Tidak (halaman 404) | Ya (Peluang Investasi punya kolom deskripsi lengkap, skema kerja sama, dan file prospektus) | Data contoh dan tautan `#`, padahal kolom admin tersedia. | |
-| B13 | Beranda, hero | Judul "Melayani Perizinan, Mendorong Investasi, Membangun Parepare"; subjudul cadangan; badge hero tidak tampil | `welcome.blade.php` | Ya | Ya (Settings: Hero) | Isian admin diabaikan. | Judul dari Settings diganti teks tetap jika isinya kosong **atau sama dengan nilai bawaan seeder**. Uji: badge hero diisi, tidak muncul di halaman. |
-| B14 | Halaman Alur Perizinan | Tabel standar waktu OSS RBA: "Instan (< 15 Menit)", "3 – 5 Hari Kerja", "5 – 14 Hari Kerja" | Ditulis langsung di `pages/alur-perizinan.blade.php` | Ya | Tidak | Lama proses menyesatkan warga jika salah. | |
-| B15 | Halaman Pengaduan dan Kontak | "Standar Respons Pelayanan: Maks. 1 x 24 Jam Kerja" | Ditulis langsung di `pages/pengaduan.blade.php` | Ya | Tidak | Janji waktu layanan menyesatkan warga jika salah. | |
-| B16 | Beranda dan halaman Alur Perizinan | Subjudul "Panduan 5 langkah mudah…" | Ditulis langsung di `sections/alur-perizinan.blade.php` | Ya | Ya (Alur Perizinan) | Jumlah langkah diatur admin, tetapi angka "5" tetap. | Di kondisi B tertulis "5 langkah" padahal datanya kosong. |
-
-### 8.2 Sedang
-
-| No | Halaman / Bagian | Data yang Tampil | Sumber di Kode | Tampil saat DB Kosong? | Sudah Ada Menu Admin? | Alasan Kelompok | Catatan |
-| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| S1 | Footer (semua halaman) | Tautan Instagram, Facebook, YouTube | Ditulis langsung di `partials/footer.blade.php` | Ya | Tidak (setting `instansi_sosmed` ada di database tanpa form dan tidak dipakai) | Bisa berubah, tetapi hanya bisa diubah programmer. | Uji: `instansi_sosmed` diubah, footer tetap memakai tautan lama. |
-| S2 | Beranda, hero | Tombol pencarian populer: SIP Dokter, PBG Bangunan, Izin Reklame, Izin Klinik | Ditulis langsung di `welcome.blade.php` | Ya | Tidak | Daftar layanan bisa berubah dan hanya bisa diubah programmer. | Tombol tetap tampil walau jenis izin itu tidak ada di database. |
-| S3 | Halaman Cek Persyaratan | Tips validasi berkas, termasuk "ukuran maksimal 2 MB per file" | Ditulis langsung di `pages/cek-persyaratan.blade.php` | Ya | Tidak | Informasi prosedur resmi yang suatu saat perlu diperbarui. | Ragu: bisa jadi Berat jika batas 2 MB tidak sesuai aturan yang berlaku. |
-| S4 | Halaman Investasi | Paragraf "Fasilitas Insentif & Kepastian Berusaha" tentang keringanan pajak dan retribusi | Ditulis langsung di `pages/investasi.blade.php` | Ya | Tidak | Informasi kebijakan resmi yang perlu diperbarui. | |
-| S5 | Halaman Pengaduan dan Kontak | Alur tindak lanjut pengaduan 3 langkah dan penjelasan SP4N-LAPOR! | Ditulis langsung di `pages/pengaduan.blade.php` | Ya | Tidak | Informasi prosedur resmi. | |
-| S6 | Beranda dan Investasi, section Mengapa Parepare | Badge, judul, dan subjudul berisi klaim "ekosistem 5 pelabuhan" dan "IPRO" | `config/landing.php` key `mengapa_parepare` | Ya | Tidak | Informasi resmi yang berisi klaim faktual. | |
-
-### 8.3 Ringan
-
-| No | Halaman / Bagian | Data yang Tampil | Sumber di Kode | Tampil saat DB Kosong? | Sudah Ada Menu Admin? | Alasan Kelompok | Catatan |
-| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| R1 | Semua section beranda dan semua halaman | Badge, judul, dan subjudul section serta header halaman | Atribut `x-section-header` dan `x-page-header` di tiap view | Ya | Tidak | Judul dan teks pengantar section. | |
-| R2 | Semua halaman (tag `<head>`) | Judul tab, meta description, dan keywords (mis. halaman Investasi menyebut "BACUKIKI" dan "Mattirotasi") | `layouts/app.blade.php` dan `@section('title')`/`meta_description` di tiap halaman | Ya | Tidak | Teks umum yang jarang berubah. | Tidak terlihat di halaman, tetapi terbaca mesin pencari. |
-| R3 | Beranda, hero | Empat kartu fitur: Cepat & Mudah, Transparan, Terintegrasi, Dukung Investasi | Ditulis langsung di `welcome.blade.php` | Ya | Tidak | Teks penjelasan umum. | |
-| R4 | Preloader dan footer | Tagline "Melayani • Transparan • Terintegrasi", deskripsi instansi di footer, teks ajakan newsletter | `layouts/app.blade.php`, `partials/footer.blade.php` | Ya | Tidak (setting `instansi_deskripsi` ada di database tanpa form dan tidak dipakai) | Teks penjelasan umum. | Uji: `instansi_deskripsi` diubah, footer tidak berubah. |
-| R5 | Beberapa section | Label kecil "Terverifikasi Sistem Pelayanan" (Angka Kunci), "• Kepastian Investasi" (kartu faktor ke-5), "Saluran Aspirasi Resmi Nasional", "Bantuan Cepat Hari Kerja", keterangan peta "Mall Pelayanan Publik Parepare" | Ditulis langsung di section terkait | Sebagian (yang di Angka Kunci dan Mengapa Parepare hanya tampil jika ada data) | Tidak | Hal kosmetik dan label pendek. | Label "Terverifikasi Sistem Pelayanan" menempel di semua angka, termasuk angka hasil seeder. |
-| R6 | Beranda dan Layanan, section Layanan Aplikasi | Tombol filter kategori: Semua, Perizinan, Investasi, Pengaduan | Ditulis langsung di `sections/layanan-aplikasi.blade.php` | Tidak (disembunyikan saat kosong) | Tidak (daftar kategori ada di kode model) | Hal kosmetik. | Kategori "Konsultasi" dari model tidak punya tombol filter. Dicatat juga di `tests/TEMUAN.md`. |
-
-### 8.4 Ringkasan
-
-| Kelompok | Jumlah Temuan |
+| Hal | Keputusan |
 | :-- | :-- |
-| Berat | 16 |
-| Sedang | 6 |
-| Ringan | 6 |
+| Alamat halaman detail | `/galeri/{slug}`, slug dibuat otomatis dari judul dan harus unik |
+| Format caption | **Teks biasa** (textarea), paragraf dipisah baris kosong, maksimal 5.000 karakter. Ditampilkan dengan escape (bukan HTML) |
+| Penyimpanan media | Tabel baru untuk isi album (foto dan video), kolom `galleries.gambar` tetap dipakai sebagai salinan path sampul (pola yang sama dengan berita) |
+| Folder file | Foto: `public/uploads/galeri`. Video: `public/uploads/galeri-video` |
+| Data lama | Setiap foto galeri yang sudah ada otomatis menjadi **album berisi 1 foto** |
+| Daftar album di `/galeri` | **12 album per halaman** (pagination Laravel) |
+| Album nonaktif | Tidak tampil di grid; halaman detailnya **404** |
 
-**Catatan pelaksana:**
-- Bagian yang sudah bersih dari data statis: Layanan Aplikasi, Unduhan dan Regulasi, Angka Kunci (nilai), Peluang Investasi, Video dan Galeri, Berita (daftar), FAQ, Instansi Terkait, Modal Pengumuman, tombol WhatsApp melayang, komponen Cek Persyaratan, dan endpoint `/api/persyaratan`.
-- Database hasil seeder juga berisi banyak data contoh, misalnya gambar stok Unsplash dan angka simulasi. Data itu berasal dari database, jadi tidak dihitung sebagai data statis. Rinciannya ada di `tests/TEMUAN.md`.
+Jika pelaksana menemukan alasan kuat untuk menyimpang dari tabel ini, catat di `tests/TEMUAN.md` dan konfirmasi ke pemilik proyek terlebih dahulu.
+
+## 5. Aturan Wajib
+
+1. **Kompatibel PHP 7.3 dan Laravel 8** (lihat `rule.md`): tanpa arrow function `fn()`, typed property, `match`, named argument, atau `?->`.
+2. Halaman publik memakai **Blade (SSR)** untuk SEO, sesuai `rule.md`: semantic HTML, meta description, Open Graph (gambar = sampul album), dan JSON-LD.
+3. **Ikuti pola yang sudah ada** di fitur berita (pengelola foto, video dengan layar progres, helper `GambarUnggah`). Jangan membuat cara baru bila pola lama bisa dipakai.
+4. Batas 20 foto dan 3 video dicek **di server**, bukan hanya di form.
+5. File diberi **nama acak** buatan sistem. File **wajib dihapus** dari server saat media dihapus, diganti, atau albumnya dihapus.
+6. Data lama **tidak boleh hilang**: 3 foto galeri yang ada harus tetap tampil sebagai album setelah migrasi.
+7. Tidak menambah package composer atau npm baru.
+8. **Setiap perubahan disertai test.** Test hanya boleh dijalankan pada database berakhiran `_test`, dan **cadangkan folder `public/uploads` sebelum menjalankan test**. Pernah terjadi file unggahan asli terhapus oleh test.
+9. Kerjakan **satu bagian per commit** (bagian 6 sampai 11) agar mudah ditinjau.
+10. Masalah di luar rencana ini dicatat di `tests/TEMUAN.md`, jangan langsung diperbaiki.
+
+## 6. Struktur Data dan Migrasi Data Lama
+
+**Langkah:**
+1. Tambahkan ke tabel `galleries`:
+   - `slug` (unik): alamat halaman detail;
+   - `caption` (teks, boleh kosong).
+2. Buat tabel baru untuk isi album (mis. `gallery_media`, model `GalleryMedia`) dengan isi kurang lebih: album pemilik (relasi ke `galleries`, ikut terhapus bila album dihapus), jenis (`foto` atau `video`), path file, dan urutan.
+3. Di migration, untuk setiap baris `galleries` yang sudah ada:
+   - buat slug dari judul (pastikan unik, mis. tambahkan angka di belakang bila sama);
+   - salin `gambar` menjadi media **foto urutan 1**.
+4. Di model `Gallery`: tambahkan relasi ke isi album (foto dan video terpisah, masing-masing terurut), konstanta batas (`MAKS_FOTO = 20`, `MAKS_VIDEO = 3`), dan method untuk menyalin foto pertama ke kolom `gambar` (sampul), seperti `rapikanDanSinkronkanSampul()` di `NewsArticle`.
+5. Pastikan perintah `MigrasiGambarUrl` tetap berjalan (kolom `gambar` masih ada). Bila perlu, sesuaikan agar juga memperbarui media foto yang terkait.
+
+**Test:**
+- Migration berjalan dan bisa dibatalkan (`migrate:rollback`).
+- Data galeri lama menjadi album dengan 1 foto, slug terisi dan unik, sampul tidak berubah.
 
 ---
 
-## 9. Di Luar Cakupan
+## 7. Admin: Tambah dan Ubah Album
 
-- Halaman panel admin (`/admin/...`).
-- Perbaikan temuan. Tugas ini hanya menguji dan mengelompokkan.
-- Masalah lain yang bukan data statis, misalnya bug tampilan atau error. Jika menemukannya, catat singkat di `tests/TEMUAN.md`.
+Alurnya mengikuti berita: **buat album dulu, lalu kelola isinya di halaman ubah.**
 
-## 10. Kriteria Selesai
+**Langkah:**
+1. **Form tambah album:** judul, kategori (dropdown lama), tanggal kegiatan, caption (textarea), status aktif, urutan, dan **foto sampul (wajib)**. Foto ini menjadi foto urutan 1. Setelah disimpan, arahkan ke **halaman ubah album** agar admin bisa langsung menambah foto dan video lain.
+2. **Form ubah album:** kolom yang sama (kecuali foto sampul), ditambah:
+   - **Pengelola foto**: unggah banyak foto sekaligus (antrean satu per satu), atur urutan (naik/turun), hapus. Foto pertama ditandai "Sampul". Foto terakhir tidak bisa dihapus (album wajib punya minimal 1 foto). Tiru `NewsImageController` dan skrip pengelola gambar di form berita.
+   - **Pengelola video**: daftar video yang sudah ada (pratinjau kecil + tombol hapus) dan tombol tambah video. Upload video **satu per satu** dengan **layar progres** (persen, MB terkirim, perkiraan sisa waktu, tombol Batalkan) seperti di form berita. Tombol tambah nonaktif bila sudah 3 video.
+   - Penghitung "x / 20 foto" dan "x / 3 video".
+3. **Slug:** terisi otomatis dari judul saat tambah. Di form ubah, slug boleh diedit dan harus unik.
+4. **Validasi** (pesan dalam Bahasa Indonesia):
+   - foto: jpg, jpeg, png, webp, maksimal 2 MB;
+   - video: MP4, maksimal 50 MB;
+   - menolak penambahan bila album sudah berisi 20 foto atau 3 video;
+   - caption maksimal 5.000 karakter.
+5. **Hapus album:** hapus semua file foto dan video milik album.
+6. **Daftar album di admin:** tampilkan sampul kecil, judul, kategori, tanggal, jumlah foto dan video, dan status aktif. Ubah teks yang masih menyebut "foto" menjadi "album" (mis. "Album dokumentasi berhasil ditambahkan.").
+7. **Hak akses tidak berubah:** editor dan superadmin bisa mengelola semua album, sekretariat hanya album miliknya. Semua aksi media (unggah, urut, hapus) juga harus memeriksa hak ini.
+8. Untuk upload video, gunakan penanganan "file terlalu besar" yang sudah ada di `Handler.php`.
 
-- [x] Semua halaman di bagian 5.1 sudah dicentang.
-- [x] Setiap halaman sudah diuji dalam kondisi database berisi dan kosong.
-- [x] Setiap temuan punya sumber di kode dan alasan kelompok.
-- [x] Tabel ringkasan di bagian 8.4 sudah diisi.
-- [x] `.env` sudah dikembalikan ke database utama.
-- [x] Tidak ada perubahan kode aplikasi selain `issue.md`.
+**Test (feature):**
+- Tambah album dengan foto sampul: album dan foto urutan 1 tersimpan, slug terisi, lalu diarahkan ke halaman ubah.
+- Tambah album tanpa foto ditolak.
+- Unggah foto ke album: tersimpan. Foto ke-21 ditolak.
+- Unggah video MP4: tersimpan. Video ke-4 ditolak. File bukan MP4 atau di atas 50 MB ditolak.
+- Ubah urutan foto: foto pertama yang baru menjadi sampul (`galleries.gambar` ikut berubah).
+- Hapus foto atau video: file terhapus. Foto terakhir tidak bisa dihapus.
+- Hapus album: semua file foto dan video terhapus.
+- Sekretariat tidak bisa mengelola album milik user lain (termasuk unggah atau hapus media).
 
 ---
 
-## 11. Status Perbaikan
+## 8. Halaman Publik: Daftar Album
 
-> Dikerjakan 22 November 2026. Atas keputusan pemilik proyek, **S4, S6, R1, R2, dan R3 tidak diperbaiki**. Untuk R5, tindakannya hanya menghapus label "Terverifikasi Sistem Pelayanan" dan "• Kepastian Investasi".
->
-> Prinsip perbaikan: halaman publik hanya menampilkan data dari database. Data yang sebelumnya ditulis langsung kini bisa diatur di admin, dan bagian yang kosong disembunyikan atau menampilkan pesan kosong.
+**Langkah:**
+1. Section `video-galeri.blade.php` (beranda dan `/galeri`):
+   - grid menampilkan **album** (sampul, judul, tanggal, kategori, dan lencana jumlah, mis. "12 foto · 2 video");
+   - album yang punya video diberi ikon play kecil di sampulnya;
+   - klik kartu album membuka **halaman detail** (`/galeri/{slug}`). **Hapus lightbox lama** dari section ini;
+   - di beranda tetap dibatasi beberapa album terbaru, dengan tautan "Lihat Semua Album" ke `/galeri`.
+2. Halaman `/galeri`: tampilkan semua album aktif, **12 per halaman** dengan pagination. Video profil YouTube tetap tampil seperti sekarang.
+3. Urutan album: mengikuti kolom `urutan`, lalu tanggal kegiatan terbaru.
 
-| No | Status | Tindakan |
+**Test (feature):**
+- Album aktif tampil dengan tautan ke halaman detailnya. Album nonaktif tidak tampil.
+- Lencana jumlah foto dan video benar.
+- Pagination: album ke-13 ada di halaman 2.
+- Beranda tetap tampil normal, dengan atau tanpa album.
+
+---
+
+## 9. Halaman Publik: Detail Album
+
+**Langkah:**
+1. Route baru `galeri.detail` (`/galeri/{slug}`). Album tidak ada atau nonaktif menghasilkan **404**.
+2. Isi halaman (urutan dari atas):
+   1. breadcrumb (Beranda › Galeri › judul album);
+   2. judul, kategori, tanggal kegiatan;
+   3. **caption** (teks biasa, paragraf dan baris baru dipertahankan, aman dari HTML);
+   4. **video** (bila ada): pemutar `<video>` bawaan browser dengan `controls`, `preload="metadata"`, tidak autoplay, responsif, dan sampul album sebagai `poster`;
+   5. **grid foto**: klik foto membuka tampilan besar di halaman ini (boleh memakai pola lightbox di `berita-detail.blade.php`, dengan tombol sebelumnya/berikutnya);
+   6. **album lainnya** (mis. 3–4 album terbaru selain album ini) dan tombol kembali ke `/galeri`.
+3. SEO: `<title>` dan meta description dari judul dan potongan caption, Open Graph image = sampul album, dan JSON-LD (mis. `ImageGallery`).
+4. Tampilan rapi di HP: grid foto 2 kolom, video selebar layar.
+5. Pastikan skrip interaktif (lightbox) tetap berfungsi setelah Vue memasang `#app`. Taruh skrip di `@push('scripts')` dan jalankan setelah DOM siap. Lihat catatan di `sections/unduhan.blade.php`: Vue membuat ulang DOM di dalam `#app` sehingga event listener yang dipasang lebih awal akan hilang.
+
+**Test (feature):**
+- Detail album aktif tampil: judul, caption, semua foto, dan video.
+- Caption berisi `<script>` tampil sebagai teks biasa.
+- Album nonaktif atau slug salah menghasilkan 404.
+- Album tanpa video tidak menampilkan tag `<video>`.
+- Meta Open Graph memakai sampul album.
+
+---
+
+## 10. Batas Upload dan Dokumentasi
+
+**Langkah:**
+1. Pengaturan `php.ini` untuk video 50 MB sudah ada (lihat `README.md` bagian video berita, dan `docker/php.ini`). Pastikan juga berlaku untuk galeri, tanpa perubahan tambahan.
+2. Tambahkan `public/uploads/galeri-video/` ke `.gitignore`.
+3. Tambahkan ke `README.md`: ringkasan fitur album galeri, batas isi album, dan langkah setelah `git pull` (`php artisan migrate`).
+
+---
+
+## 11. Pengujian Manual
+
+Uji di lokal (Docker atau XAMPP), lalu di server production:
+- [ ] Setelah migrate, 3 foto galeri lama tampil sebagai 3 album dan detailnya bisa dibuka.
+- [ ] Buat album baru dengan foto sampul, lalu tambah 5 foto sekaligus dan 1 video sekitar 40 MB. Layar progres tampil selama upload.
+- [ ] Coba tambah foto ke-21 dan video ke-4: ditolak dengan pesan jelas.
+- [ ] Ubah urutan foto: sampul di grid ikut berubah.
+- [ ] Hapus video dan foto: file hilang dari folder upload.
+- [ ] Hapus album: semua file album terhapus.
+- [ ] Klik album di beranda dan di `/galeri`: membuka halaman detail, tidak muncul lightbox.
+- [ ] Di halaman detail: caption tampil rapi, video bisa diputar, foto bisa diperbesar dan digeser sebelumnya/berikutnya.
+- [ ] Buka di HP (Android dan iPhone): grid, video, dan tampilan besar foto berfungsi.
+- [ ] Login sebagai sekretariat: hanya bisa mengelola album milik sendiri.
+- [ ] Bagikan tautan album ke WhatsApp: pratinjau memakai sampul album.
+
+## 12. Hasil Pengujian
+
+> Diisi oleh pelaksana. Tanggal: ____ · Pelaksana: ____
+
+| Bagian | Hasil (Lolos / Gagal) | Catatan |
 | :-- | :-- | :-- |
-| B1 | Selesai | Footer dan section Kontak hanya memakai Settings. Isian kosong disembunyikan, dan section Kontak menampilkan "Belum ada data kontak." |
-| B2 | Selesai | Tautan `tel:` dibuat dari nomor telepon di Settings. |
-| B3 | Selesai | Keterangan foto gedung di Tentang Kami dan schema SEO memakai alamat dari Settings. |
-| B4 | Selesai | Koordinat kantor diambil dari Settings (isian baru Latitude/Longitude). Peta kantor, Google Maps, schema, titik kantor Peta Potensi, pusat peta, dan `/api/peta-potensi` ikut berubah. Tanpa koordinat, peta kantor diganti pesan. |
-| B5 | Selesai | Tombol Portal Izin di header dan tautan Perizinan/Pengaduan di footer diambil dari menu Layanan Aplikasi. Tautan SKM dari Settings SKM. Tautan SP4N-LAPOR! di halaman Pengaduan dari Settings Pengaduan. |
-| B6 | Selesai | Badge periode Angka Kunci memakai isian baru "Label Periode Angka Capaian" dan tersembunyi jika kosong. |
-| B7 | Selesai | SKM tanpa cadangan config. Label kategori dihitung otomatis dari nilai IKM (PermenPAN-RB No. 14 Tahun 2017). Form SKM ditambah judul, deskripsi, dan teks tombol. |
-| B8 | Selesai | Jalur Cepat tanpa cadangan config. Form admin baru untuk kedua kartu. Section tersembunyi jika kosong. |
-| B9 | Selesai | Pengaduan & Konsultasi tanpa cadangan config. Form admin baru, termasuk teks pesan awal WhatsApp. |
-| B10 | Selesai | Tentang Kami tanpa cadangan `config/about.php`. Setiap bagian menampilkan pesan kosong jika belum diisi. Nilai bawaan "2016", "120+", "24 Instansi" dihapus dari halaman dan form admin. **Keaslian nama pejabat, NIP, dan prestasi tetap perlu dicek oleh dinas.** |
-| B11 | Selesai | Detail berita menampilkan isi dan penulis dari database. Isi HTML disaring (hanya tag format dasar, tanpa skrip dan atribut event). |
-| B12 | Selesai | Detail investasi memakai deskripsi lengkap, skema kerja sama, dan file prospektus dari database. Form admin ditambah isian file prospektus. Tombol prospektus tersembunyi jika kosong. |
-| B13 | Selesai | Hero memakai judul dari Settings apa adanya (termasuk badge). Baris terakhir judul diberi aksen. Judul kosong memakai Tagline Utama. Isian judul di admin diubah menjadi textarea. |
-| B14 | Selesai | Tabel standar waktu OSS RBA diatur dari Settings (grup Informasi Perizinan). |
-| B15 | Selesai | Standar respons pengaduan diatur dari Settings (grup Pengaduan & Konsultasi). |
-| B16 | Selesai | Subjudul Alur Perizinan menghitung jumlah langkah dari database. |
-| S1 | Selesai | Ikon media sosial memakai isian baru URL Instagram/Facebook/YouTube dan hanya tampil jika diisi. |
-| S2 | Selesai | Tombol pencarian populer di hero diambil dari 4 jenis izin aktif. |
-| S3 | Selesai | Tips berkas diatur dari Settings (grup Informasi Perizinan). |
-| S4 | Tidak dikerjakan | Dikecualikan pemilik proyek. |
-| S5 | Selesai | Alur tindak lanjut pengaduan dan keterangan SP4N-LAPOR! diatur dari Settings. |
-| S6 | Tidak dikerjakan | Dikecualikan pemilik proyek. |
-| R1, R2, R3 | Tidak dikerjakan | Dikecualikan pemilik proyek. |
-| R4 | Selesai | Moto layar pembuka, deskripsi footer, dan teks ajakan newsletter diatur dari Settings. |
-| R5 | Selesai | Label "Terverifikasi Sistem Pelayanan" dan "• Kepastian Investasi" dihapus. Label lain di R5 tidak diubah. |
-| R6 | Selesai | Tombol filter Layanan Aplikasi dibuat dari kategori yang dipakai data, sehingga "Konsultasi" ikut muncul. |
+| 6. Struktur data dan migrasi | | |
+| 7. Admin: album, foto, video | | |
+| 8. Publik: daftar album | | |
+| 9. Publik: detail album | | |
+| 11. Pengujian manual (lokal) | | |
+| 11. Pengujian manual (production) | | |
+| PHPUnit dan Jest | | |
 
-**Catatan penerapan:**
-- Isi awal untuk setting baru (moto, newsletter, standar risiko, tips berkas, halaman pengaduan) ada di `database/seeders/PengaturanKontenSeeder.php`. Seeder ini hanya membuat key yang belum ada, jadi aman dijalankan di server: `php artisan db:seed --class=PengaturanKontenSeeder`.
-- Isi awal B14 dan B15 masih memakai teks lama (mis. "Maks. 1 x 24 Jam Kerja"). Dinas perlu memastikan nilainya benar lewat menu Settings.
-- Setelah deploy, periksa atau isi isian baru di Settings: koordinat kantor, URL media sosial, label periode Angka Capaian, dan teks pesan WhatsApp konsultasi.
-- Test baru: `tests/Feature/Publik/DataStatisTest.php`, tambahan di `tests/Feature/Admin/SettingTest.php`, `tests/Feature/Publik/PetaPotensiTest.php`, dan `tests/Frontend/PetaPotensi.spec.js`.
+---
+
+## 13. Di Luar Cakupan
+
+- Video dari link (YouTube dan sebagainya) di dalam album.
+- Keterangan atau caption per foto/video.
+- Kompresi atau konversi video otomatis di server.
+- Perubahan pada video profil YouTube di menu Settings.
+- Komentar, like, atau unduh massal album.
+- Mengubah fitur berita.
+
+## 14. Kriteria Selesai
+
+- [ ] Galeri berbentuk album: satu album berisi 1–20 foto dan 0–3 video MP4 (maks. 50 MB per video).
+- [ ] Foto urutan pertama otomatis menjadi sampul album.
+- [ ] Album punya caption, dan tampil aman (teks biasa) di halaman detail.
+- [ ] Klik album di beranda dan `/galeri` membuka halaman detail `/galeri/{slug}`. Lightbox lama di grid sudah dihapus.
+- [ ] Data galeri lama tetap tampil sebagai album berisi 1 foto.
+- [ ] File terhapus saat media atau album dihapus.
+- [ ] Hak akses sekretariat (hanya milik sendiri) berlaku untuk album dan isinya.
+- [ ] Halaman detail memenuhi aturan SEO di `rule.md`.
+- [ ] Semua test lama dan baru lolos. Kode tetap kompatibel PHP 7.3.

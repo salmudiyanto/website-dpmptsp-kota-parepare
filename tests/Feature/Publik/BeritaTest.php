@@ -70,4 +70,26 @@ class BeritaTest extends TestCase
     {
         $this->get('/berita/slug-tidak-ada-di-mana-pun')->assertNotFound();
     }
+
+    public function test_detail_berita_dengan_video_menampilkan_pemutar_setelah_isi_dan_sebelum_galeri()
+    {
+        $berita = NewsArticle::factory()->create(['slug' => 'berita-video', 'konten' => '<p>IsiBeritaXyz</p>', 'video' => 'uploads/berita-video/klip.mp4']);
+        $berita->gambarBerita()->create(['gambar' => 'uploads/berita/a.jpg', 'urutan' => 1]);
+        $berita->gambarBerita()->create(['gambar' => 'uploads/berita/b.jpg', 'urutan' => 2]);
+
+        $html = $this->get('/berita/berita-video')->assertOk()
+            ->assertSee('<video', false)
+            ->assertSee(asset('uploads/berita-video/klip.mp4'), false)
+            ->getContent();
+
+        $this->assertLessThan(strpos($html, '<video'), strpos($html, 'IsiBeritaXyz'));
+        $this->assertLessThan(strpos($html, 'galeriBerita'), strpos($html, '<video'));
+    }
+
+    public function test_detail_berita_tanpa_video_tidak_menampilkan_pemutar()
+    {
+        NewsArticle::factory()->create(['slug' => 'berita-tanpa-video']);
+
+        $this->get('/berita/berita-tanpa-video')->assertOk()->assertDontSee('<video', false);
+    }
 }

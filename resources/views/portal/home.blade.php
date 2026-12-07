@@ -90,7 +90,7 @@
                 </div>
                 <h3 class="card-title" style="color: #154360;">MPP Digital</h3>
                 <p class="card-text">Aplikasi Mal Pelayanan Publik Digital</p>
-                <a class="btn-circle" href="https://play.google.com/store/apps/details?id=com.mppdigital.app" style="color: #154360; border-color: #154360;"><i
+                <a class="btn-circle" href="https://next-gen.mppdigital.go.id/user/sign-in" style="color: #154360; border-color: #154360;"><i
                         class="fas fa-arrow-right"></i></a>
             </div>
             <!-- Card 5 -->
@@ -110,7 +110,7 @@
                 </div>
                 <h3 class="card-title" style="color: #cb4335;">Persyaratan Izin</h3>
                 <p class="card-text">Informasi lengkap persyaratan perizinan sesuai jenis layanan</p>
-                <a class="btn-circle" href="{{ route('alur-perizinan') }}"
+                <a class="btn-circle" href="{{ route('unduhan') }}"
                     style="color: #cb4335; border-color: #cb4335;"><i class="fas fa-arrow-right"></i></a>
             </div>
             <!-- Card 7 -->

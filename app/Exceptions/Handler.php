@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 
 class Handler extends ExceptionHandler
 {
@@ -32,6 +33,15 @@ class Handler extends ExceptionHandler
      */
     public function register()
     {
-        //
+        // Unggahan melebihi post_max_size: kembali ke form dengan pesan ramah (bukan halaman error)
+        $this->renderable(function (PostTooLargeException $e, $request) {
+            $pesan = 'Ukuran file terlalu besar. Video maksimal 50 MB. Jika sudah di bawah 50 MB, hubungi admin server untuk menaikkan batas upload (post_max_size).';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $pesan], 413);
+            }
+
+            return redirect()->back()->with('error', $pesan);
+        });
     }
 }

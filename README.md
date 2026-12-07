@@ -161,3 +161,28 @@ LACAK_ODBC_PASSWORD=
 LACAK_ODBC_ENCODING=Windows-1252
 ```
 User dan password boleh dikosongkan bila sudah tersimpan di DSN. Untuk mencoba di lokal, isi `LACAK_ODBC_DSN` dengan DSN 64-bit yang tersedia di mesin Anda (mis. `kpp2`). Setelah mengubah `.env` jalankan `php artisan config:clear`. Bila DSN kosong atau gagal tersambung, halaman menampilkan "Layanan pelacakan sedang tidak tersedia" dan detail kesalahannya hanya masuk ke log. Pencarian dibatasi 10 kali per menit per IP (`LACAK_MAKS_PER_MENIT`).
+
+## Video pada Warta Berita
+
+Admin bisa menambahkan **satu video MP4 (maksimal 50 MB)** pada setiap berita, di form tambah dan ubah berita. Video tampil di halaman detail berita setelah isi berita, sebelum foto lainnya. Sampul berita tetap gambar. File disimpan di `public/uploads/berita-video/` (tidak ikut git). Saat video diunggah, admin melihat layar progres (persen, kecepatan, perkiraan sisa waktu).
+
+Setelah `git pull`, jalankan `php artisan migrate`.
+
+**Pengaturan `php.ini` di server (wajib, bawaan XAMPP terlalu kecil)**
+```
+upload_max_filesize = 55M
+post_max_size = 60M
+max_execution_time = 300
+max_input_time = 300
+```
+`post_max_size` harus lebih besar dari `upload_max_filesize`. Restart Apache setelah mengubah `php.ini`. Bila terlalu kecil, admin melihat pesan "Ukuran file terlalu besar" saat menyimpan.
+
+## Album Galeri Dokumentasi (foto, video, caption)
+
+Galeri dokumentasi berbentuk **album**: satu album berisi **1–20 foto** dan **0–3 video MP4 (maks. 50 MB per video)**, dengan satu caption (teks biasa, maks. 5.000 karakter). Foto urutan pertama otomatis menjadi sampul. Klik album di beranda atau `/galeri` membuka halaman detail `/galeri/{slug}`.
+
+- Admin: menu **Galeri Dokumentasi**. Buat album dengan foto sampul, lalu tambah foto dan video lain di bagian **Isi Album** pada halaman ubah (langsung tersimpan; upload video menampilkan layar progres).
+- File disimpan di `public/uploads/galeri` (foto) dan `public/uploads/galeri-video` (video, tidak ikut git).
+- Pengaturan `php.ini` untuk video sama dengan video berita (lihat bagian "Video pada Warta Berita").
+
+Setelah `git pull`, jalankan `php artisan migrate`. Foto galeri lama otomatis menjadi album berisi 1 foto.

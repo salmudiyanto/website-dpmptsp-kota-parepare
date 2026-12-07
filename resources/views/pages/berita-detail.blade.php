@@ -49,6 +49,19 @@
         {!! $artikel->kontenAman() !!}
       </div>
 
+      @if(!empty($artikel->video_url))
+      <!-- Video berita (satu video, setelah isi berita) -->
+      <div class="mt-10" id="videoBerita">
+        <h2 class="text-base font-bold text-slate-900 mb-4">Video</h2>
+        <video controls preload="metadata" playsinline
+               @if(!empty($artikel->gambar_url)) poster="{{ $artikel->gambar_url }}" @endif
+               class="w-full max-h-[70vh] rounded-2xl border border-slate-200 bg-black shadow-md">
+          <source src="{{ $artikel->video_url }}" type="video/mp4">
+          Browser Anda tidak mendukung pemutaran video.
+        </video>
+      </div>
+      @endif
+
       @php
         // Gambar pertama adalah sampul (tampil di atas); gambar lain tampil di bawah isi berita
         $gambarTambahan = $artikel->gambarBerita->slice(1)->values();

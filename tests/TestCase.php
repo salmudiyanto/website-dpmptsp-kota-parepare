@@ -17,7 +17,7 @@ abstract class TestCase extends BaseTestCase
     protected $folderUnggahan = ['uploads', 'images/aplikasi'];
 
     /** @var array berkas yang sudah ada sebelum test, supaya tidak ikut terhapus */
-    private $berkasAwal = [];
+    private $berkasAwal = null;
 
     protected function setUp(): void
     {
@@ -27,9 +27,13 @@ abstract class TestCase extends BaseTestCase
 
     protected function tearDown(): void
     {
-        // Controller menyimpan file ke public_path(), bukan Storage, jadi bersihkan manual
-        foreach (array_diff($this->daftarBerkasUnggahan(), $this->berkasAwal) as $berkas) {
-            @unlink($berkas);
+        // Controller menyimpan file ke public_path(), bukan Storage, jadi bersihkan manual.
+        // Jika setUp() gagal sebelum daftar awal dicatat (mis. pengaman database test), JANGAN hapus apa pun:
+        // kalau tidak, semua file unggahan asli ikut terhapus.
+        if ($this->berkasAwal !== null) {
+            foreach (array_diff($this->daftarBerkasUnggahan(), $this->berkasAwal) as $berkas) {
+                @unlink($berkas);
+            }
         }
         // Folder yang dibuat test harus tetap bisa ditulis web server (www-data di container)
         foreach ($this->folderUnggahan as $folder) {

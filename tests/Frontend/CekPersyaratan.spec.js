@@ -65,24 +65,17 @@ describe('CekPersyaratan.vue', () => {
     expect(w.text()).toContain('Tidak ditemukan izin yang cocok');
   });
 
-  test('daftar kategori berisi Semua dan nama OPD unik', () => {
+  test('tidak ada tombol filter cepat per dinas; pencarian tetap bisa mencari nama dinas', async () => {
     const w = pasang(buatItems());
-    expect(w.vm.categories).toEqual(['Semua', 'Dinas Kesehatan', 'Dinas PUPR']);
-  });
+    const teksTombol = w.findAll('button').wrappers.map(b => b.text());
+    expect(teksTombol).not.toContain('Semua');
+    expect(teksTombol).not.toContain('Dinas Kesehatan');
+    expect(w.vm.categories).toBeUndefined();
+    expect(w.vm.selectedCategory).toBeUndefined();
 
-  test('filter per OPD hanya menampilkan izin dari OPD tersebut', async () => {
-    const w = pasang(buatItems());
-    w.vm.selectedCategory = 'Dinas PUPR';
+    w.vm.searchQuery = 'Dinas PUPR';
     await w.vm.$nextTick();
     expect(w.vm.filteredItems.map(i => i.id)).toEqual([2, 3]);
-  });
-
-  test('klik tombol kategori mengubah filter', async () => {
-    const w = pasang(buatItems());
-    const tombol = w.findAll('button').filter(b => b.text() === 'Dinas Kesehatan').at(0);
-    await tombol.trigger('click');
-    expect(w.vm.selectedCategory).toBe('Dinas Kesehatan');
-    expect(w.vm.filteredItems).toHaveLength(1);
   });
 
   test('getKategori memakai nama_opd, lalu kategori, lalu string kosong', () => {
