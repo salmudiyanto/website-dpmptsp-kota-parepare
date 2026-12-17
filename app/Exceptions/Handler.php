@@ -35,7 +35,7 @@ class Handler extends ExceptionHandler
     {
         // Unggahan melebihi post_max_size: kembali ke form dengan pesan ramah (bukan halaman error)
         $this->renderable(function (PostTooLargeException $e, $request) {
-            $pesan = 'Ukuran file terlalu besar. Video maksimal 50 MB. Jika sudah di bawah 50 MB, hubungi admin server untuk menaikkan batas upload (post_max_size).';
+            $pesan = 'Ukuran file terlalu besar. Batas: video 50 MB, file CSV 2 MB. Jika sudah di bawah batas, hubungi admin server untuk menaikkan batas upload (post_max_size).';
 
             if ($request->expectsJson()) {
                 return response()->json(['message' => $pesan], 413);

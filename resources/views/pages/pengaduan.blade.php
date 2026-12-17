@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Layanan Pengaduan & Aspirasi Masyarakat - DPMPTSP Kota Parepare')
-@section('meta_description', 'Sampaikan pengaduan, kritik, dan aspirasi pelayanan perizinan DPMPTSP Kota Parepare. Balasan resmi akan dikirimkan langsung melalui Email atau WhatsApp Anda.')
+@section('title', 'Layanan Pengaduan, Statistik & Tindak Lanjut - DPMPTSP Kota Parepare')
+@section('meta_description', 'Sampaikan pengaduan dan aspirasi pelayanan perizinan DPMPTSP Kota Parepare, serta pantau statistik dan status tindak lanjut pengaduan secara transparan.')
 
 @section('content')
 
@@ -13,6 +13,13 @@
 
   <div class="py-12 sm:py-16 bg-slate-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 space-y-16">
+
+      <!-- Navigasi cepat antar bagian halaman -->
+      <nav aria-label="Bagian halaman pengaduan" class="-mb-8 flex flex-wrap gap-2">
+        <a href="#form-pengaduan" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700 transition">Formulir Pengaduan</a>
+        <a href="#statistik-pengaduan" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700 transition">Statistik</a>
+        <a href="#tindak-lanjut" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700 transition">Tindak Lanjut</a>
+      </nav>
       
       <!-- SECTION UTAMA: FORMULIR PENGADUAN & PANDUAN RINGKAS -->
       <section id="form-pengaduan" class="relative">
@@ -293,6 +300,9 @@
 
         </div>
       </section>
+
+      <!-- SECTION: STATISTIK & TINDAK LANJUT PENGADUAN -->
+      @include('sections.tindak-lanjut-pengaduan')
 
       <!-- SECTION KEDUA: INFORMASI KANTOR, JAM PELAYANAN MPP & PETA LOKASI -->
       <section id="informasi-kantor" class="pt-8 border-t border-slate-200">

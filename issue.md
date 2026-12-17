@@ -1,218 +1,190 @@
-﻿# Rencana Perubahan: Album Galeri Dokumentasi (Foto, Video, Caption, Halaman Detail)
+﻿# Rencana Perubahan: Halaman Pengaduan (Statistik dan Tindak Lanjut Pengaduan)
 
-> Dokumen ini adalah rencana tingkat tinggi. Rencana sebelumnya (video pada warta berita) tersimpan di riwayat git.
+> Dokumen ini adalah rencana tingkat tinggi. Rencana sebelumnya (album galeri) tersimpan di riwayat git.
 
 ## 1. Tujuan
 
-1. Galeri dokumentasi berubah dari **satu foto per item** menjadi **album**: satu album (mis. satu kegiatan) berisi beberapa foto dan video.
-2. Video **diunggah sebagai file MP4**, bukan link.
-3. Setiap album punya **caption** (cerita atau keterangan kegiatan).
-4. Ada **halaman detail album** baru. Saat album di grid galeri diklik, pengunjung dibawa ke halaman ini, bukan lightbox.
+Halaman `/pengaduan` saat ini hanya berisi form aduan. Halaman ini dikembangkan agar juga menampilkan:
+
+1. **Statistik pengaduan**: jumlah pengaduan yang masuk dan jenis pengaduannya.
+2. **Status tindak lanjut**: proses, selesai, atau tidak dapat ditindaklanjuti.
+3. **Jumlah dan persentase penanganan** pengaduan.
+4. **Tabel tindak lanjut pengaduan** yang diisi admin satu per satu dari **semua kanal** (online maupun offline).
 
 ## 2. Kondisi Saat Ini
 
-- Tabel `galleries` (model `App\Models\Gallery`): satu baris = satu foto, dengan kolom `judul`, `kategori`, `gambar`, `tanggal_kegiatan`, `urutan`, `is_active`, `user_id`. Saat ini ada 3 data di database.
-- Admin: `App\Http\Controllers\Admin\GalleryController` dan view `resources/views/admin/galleries/` (index dan form). Hak akses: role editor, sekretariat (hanya milik sendiri), dan superadmin (lihat `routes/web.php`).
-- Publik:
-  - Section `resources/views/sections/video-galeri.blade.php` dipakai di beranda (`/home`) dan halaman `/galeri`. Section ini menampilkan video profil YouTube (dari Settings) dan grid foto galeri. Klik foto membuka **lightbox**.
-  - Halaman `resources/views/pages/galeri.blade.php` (route `galeri`) hanya meng-include section tersebut.
-- Fitur serupa yang **bisa dijadikan contoh**:
-  - Berita punya banyak foto (`news_images`, `NewsImageController`). Foto pertama menjadi sampul. Ada pengelola foto di halaman ubah (unggah banyak, atur urutan, hapus).
-  - Berita punya video MP4 dengan **layar progres upload** (`resources/views/admin/news/form.blade.php`). Penanganan file terlalu besar ada di `app/Exceptions/Handler.php`.
-  - Helper file: `App\Support\GambarUnggah` (`simpan`, `simpanBerkas`, `hapus`).
-- Perintah `php artisan` `MigrasiGambarUrl` (`app/Console/Commands/MigrasiGambarUrl.php`) juga membaca kolom `galleries.gambar`.
+- Form publik: `resources/views/pages/pengaduan.blade.php`, controller `App\Http\Controllers\ComplaintController` (route `pengaduan` dan `pengaduan.store`).
+- Aduan dari form disimpan di tabel `complaints` (model `App\Models\Complaint`) dengan status `menunggu` atau `dijawab`. Admin menjawab lewat `App\Http\Controllers\Admin\ComplaintController` (role `pengaduan` dan superadmin) dan jawaban dikirim ke email atau WhatsApp pengadu.
+- Menu admin "Pengaduan" ada di `resources/views/layouts/admin.blade.php`.
+- Komponen tampilan yang bisa dipakai ulang: `<x-page-header>`, `<x-section-header>`.
+- Fitur serupa yang bisa dijadikan contoh pola CRUD admin: Pusat Unduhan (`Download`) dan Pengumuman (`Announcement`) beserta view di `resources/views/admin/`.
 
 ## 3. Keputusan yang Sudah Disepakati
 
 | Hal | Keputusan |
 | :-- | :-- |
-| Struktur | **Satu item galeri = satu album** berisi foto dan video |
-| Sumber video | **Upload file MP4**, maksimal **50 MB** per video |
-| Batas isi album | Maksimal **20 foto** dan **3 video** per album |
-| Sampul album | **Foto urutan pertama** otomatis menjadi sampul. Album **wajib punya minimal 1 foto** |
-| Caption | **Satu caption per album** (foto/video tidak punya keterangan sendiri) |
-| Klik di grid galeri | **Langsung ke halaman detail album**. Lightbox di grid dihapus |
-| Video profil YouTube di Settings | **Tidak berubah** (tetap seperti sekarang) |
+| Sumber data | **Tabel baru yang terpisah** dari `complaints`. Diisi manual oleh admin dari semua kanal. |
+| Tabel `complaints` dan form publik | **Tidak diubah**. Aduan dari form web tetap dikelola di menu Pengaduan yang ada. Tidak ada sinkronisasi otomatis ke tabel baru. |
+| Privasi | **Nama lengkap tampil** di halaman publik. Kontak (email, WhatsApp) tidak disimpan di tabel baru. |
+| Status | Tiga nilai: **Proses**, **Selesai**, **Tidak dapat ditindaklanjuti**. |
+| Isian jenis izin, jenis pengaduan, instansi, kanal | **Teks bebas** yang diisi admin (bukan master data). |
+| Cara input | Admin mengisi **satu per satu** lewat form admin, atau **mengunggah file CSV** untuk banyak data sekaligus (bagian 7). |
 
-## 4. Keputusan Teknis (ditetapkan dalam rencana ini)
+### Asumsi yang perlu dikonfirmasi pemilik proyek sebelum dikerjakan
 
-| Hal | Keputusan |
+Jawaban pemilik proyek belum menjelaskan hal berikut. Rencana ini memakai nilai bawaan di kolom kanan. Ubah bagian ini jika tidak sesuai.
+
+| Hal | Nilai bawaan |
 | :-- | :-- |
-| Alamat halaman detail | `/galeri/{slug}`, slug dibuat otomatis dari judul dan harus unik |
-| Format caption | **Teks biasa** (textarea), paragraf dipisah baris kosong, maksimal 5.000 karakter. Ditampilkan dengan escape (bukan HTML) |
-| Penyimpanan media | Tabel baru untuk isi album (foto dan video), kolom `galleries.gambar` tetap dipakai sebagai salinan path sampul (pola yang sama dengan berita) |
-| Folder file | Foto: `public/uploads/galeri`. Video: `public/uploads/galeri-video` |
-| Data lama | Setiap foto galeri yang sudah ada otomatis menjadi **album berisi 1 foto** |
-| Daftar album di `/galeri` | **12 album per halaman** (pagination Laravel) |
-| Album nonaktif | Tidak tampil di grid; halaman detailnya **404** |
+| Kolom "progres" | **Sama dengan status** (tiga nilai di atas), tampil sebagai lencana berwarna. Bukan persentase 0-100. |
+| Definisi "persentase penanganan" | **Selesai / total pengaduan**. Persentase tiap status (proses, selesai, tidak dapat ditindaklanjuti) juga ditampilkan. |
+| Semua baris langsung tampil di publik | **Ya**, tanpa tanda "boleh dipublikasikan" per baris. Admin bertanggung jawab atas isi yang diketik karena nama lengkap dan isi aduan tampil. |
+| Rentang statistik | **Seluruh data**, dengan pilihan filter tahun. |
+| Impor CSV: jika ada baris yang salah | **Semua-atau-tidak-sama-sekali**: satu baris salah berarti tidak ada yang disimpan, dan admin diberi daftar baris yang salah. |
+| Impor CSV: data ganda | **Tidak dideteksi**. File yang sama diunggah dua kali akan menggandakan data. Admin diberi peringatan di halaman impor. |
+| Impor CSV: batas file | Maksimal **1.000 baris** dan **2 MB** per unggahan. |
 
-Jika pelaksana menemukan alasan kuat untuk menyimpang dari tabel ini, catat di `tests/TEMUAN.md` dan konfirmasi ke pemilik proyek terlebih dahulu.
+## 4. Aturan Wajib (Proyek Ini)
 
-## 5. Aturan Wajib
+- PHP **7.3 strict**: tanpa arrow function, typed property, `match`, named argument, `?->`.
+- Skrip di halaman publik wajib di `@push('scripts')` dan dijalankan **setelah Vue mount** (Vue 2 membuat ulang DOM di `#app` sehingga listener inline hilang). Contoh yang sudah benar: skrip paginasi/filter di `resources/views/sections/unduhan.blade.php` dan lightbox di `resources/views/pages/galeri-detail.blade.php`.
+- Kelas Tailwind baru butuh rebuild `public/css/app.css` (`npm run prod`). Hasil build ikut di-commit.
+- Halaman publik ditulis SSR dengan HTML semantik (heading berurutan, `<table>` dengan `<caption>`, `<th scope>`).
+- Isi pengaduan dan tindak lanjut adalah teks dari admin. Selalu ditampilkan dengan `{{ }}` (escape), dan baris baru lewat `nl2br(e(...))`.
+- **Test ditulis tetapi tidak dijalankan** kecuali pemilik proyek meminta. Jika dijalankan, hanya di database berakhiran `_test` setelah `public/uploads` dicadangkan.
 
-1. **Kompatibel PHP 7.3 dan Laravel 8** (lihat `rule.md`): tanpa arrow function `fn()`, typed property, `match`, named argument, atau `?->`.
-2. Halaman publik memakai **Blade (SSR)** untuk SEO, sesuai `rule.md`: semantic HTML, meta description, Open Graph (gambar = sampul album), dan JSON-LD.
-3. **Ikuti pola yang sudah ada** di fitur berita (pengelola foto, video dengan layar progres, helper `GambarUnggah`). Jangan membuat cara baru bila pola lama bisa dipakai.
-4. Batas 20 foto dan 3 video dicek **di server**, bukan hanya di form.
-5. File diberi **nama acak** buatan sistem. File **wajib dihapus** dari server saat media dihapus, diganti, atau albumnya dihapus.
-6. Data lama **tidak boleh hilang**: 3 foto galeri yang ada harus tetap tampil sebagai album setelah migrasi.
-7. Tidak menambah package composer atau npm baru.
-8. **Setiap perubahan disertai test.** Test hanya boleh dijalankan pada database berakhiran `_test`, dan **cadangkan folder `public/uploads` sebelum menjalankan test**. Pernah terjadi file unggahan asli terhapus oleh test.
-9. Kerjakan **satu bagian per commit** (bagian 6 sampai 11) agar mudah ditinjau.
-10. Masalah di luar rencana ini dicatat di `tests/TEMUAN.md`, jangan langsung diperbaiki.
+## 5. Struktur Data
 
-## 6. Struktur Data dan Migrasi Data Lama
+Satu migration baru membuat tabel (nama usulan `complaint_follow_ups`, model `ComplaintFollowUp`):
 
-**Langkah:**
-1. Tambahkan ke tabel `galleries`:
-   - `slug` (unik): alamat halaman detail;
-   - `caption` (teks, boleh kosong).
-2. Buat tabel baru untuk isi album (mis. `gallery_media`, model `GalleryMedia`) dengan isi kurang lebih: album pemilik (relasi ke `galleries`, ikut terhapus bila album dihapus), jenis (`foto` atau `video`), path file, dan urutan.
-3. Di migration, untuk setiap baris `galleries` yang sudah ada:
-   - buat slug dari judul (pastikan unik, mis. tambahkan angka di belakang bila sama);
-   - salin `gambar` menjadi media **foto urutan 1**.
-4. Di model `Gallery`: tambahkan relasi ke isi album (foto dan video terpisah, masing-masing terurut), konstanta batas (`MAKS_FOTO = 20`, `MAKS_VIDEO = 3`), dan method untuk menyalin foto pertama ke kolom `gambar` (sampul), seperti `rapikanDanSinkronkanSampul()` di `NewsArticle`.
-5. Pastikan perintah `MigrasiGambarUrl` tetap berjalan (kolom `gambar` masih ada). Bila perlu, sesuaikan agar juga memperbarui media foto yang terkait.
-
-**Test:**
-- Migration berjalan dan bisa dibatalkan (`migrate:rollback`).
-- Data galeri lama menjadi album dengan 1 foto, slug terisi dan unik, sampul tidak berubah.
-
----
-
-## 7. Admin: Tambah dan Ubah Album
-
-Alurnya mengikuti berita: **buat album dulu, lalu kelola isinya di halaman ubah.**
-
-**Langkah:**
-1. **Form tambah album:** judul, kategori (dropdown lama), tanggal kegiatan, caption (textarea), status aktif, urutan, dan **foto sampul (wajib)**. Foto ini menjadi foto urutan 1. Setelah disimpan, arahkan ke **halaman ubah album** agar admin bisa langsung menambah foto dan video lain.
-2. **Form ubah album:** kolom yang sama (kecuali foto sampul), ditambah:
-   - **Pengelola foto**: unggah banyak foto sekaligus (antrean satu per satu), atur urutan (naik/turun), hapus. Foto pertama ditandai "Sampul". Foto terakhir tidak bisa dihapus (album wajib punya minimal 1 foto). Tiru `NewsImageController` dan skrip pengelola gambar di form berita.
-   - **Pengelola video**: daftar video yang sudah ada (pratinjau kecil + tombol hapus) dan tombol tambah video. Upload video **satu per satu** dengan **layar progres** (persen, MB terkirim, perkiraan sisa waktu, tombol Batalkan) seperti di form berita. Tombol tambah nonaktif bila sudah 3 video.
-   - Penghitung "x / 20 foto" dan "x / 3 video".
-3. **Slug:** terisi otomatis dari judul saat tambah. Di form ubah, slug boleh diedit dan harus unik.
-4. **Validasi** (pesan dalam Bahasa Indonesia):
-   - foto: jpg, jpeg, png, webp, maksimal 2 MB;
-   - video: MP4, maksimal 50 MB;
-   - menolak penambahan bila album sudah berisi 20 foto atau 3 video;
-   - caption maksimal 5.000 karakter.
-5. **Hapus album:** hapus semua file foto dan video milik album.
-6. **Daftar album di admin:** tampilkan sampul kecil, judul, kategori, tanggal, jumlah foto dan video, dan status aktif. Ubah teks yang masih menyebut "foto" menjadi "album" (mis. "Album dokumentasi berhasil ditambahkan.").
-7. **Hak akses tidak berubah:** editor dan superadmin bisa mengelola semua album, sekretariat hanya album miliknya. Semua aksi media (unggah, urut, hapus) juga harus memeriksa hak ini.
-8. Untuk upload video, gunakan penanganan "file terlalu besar" yang sudah ada di `Handler.php`.
-
-**Test (feature):**
-- Tambah album dengan foto sampul: album dan foto urutan 1 tersimpan, slug terisi, lalu diarahkan ke halaman ubah.
-- Tambah album tanpa foto ditolak.
-- Unggah foto ke album: tersimpan. Foto ke-21 ditolak.
-- Unggah video MP4: tersimpan. Video ke-4 ditolak. File bukan MP4 atau di atas 50 MB ditolak.
-- Ubah urutan foto: foto pertama yang baru menjadi sampul (`galleries.gambar` ikut berubah).
-- Hapus foto atau video: file terhapus. Foto terakhir tidak bisa dihapus.
-- Hapus album: semua file foto dan video terhapus.
-- Sekretariat tidak bisa mengelola album milik user lain (termasuk unggah atau hapus media).
-
----
-
-## 8. Halaman Publik: Daftar Album
-
-**Langkah:**
-1. Section `video-galeri.blade.php` (beranda dan `/galeri`):
-   - grid menampilkan **album** (sampul, judul, tanggal, kategori, dan lencana jumlah, mis. "12 foto · 2 video");
-   - album yang punya video diberi ikon play kecil di sampulnya;
-   - klik kartu album membuka **halaman detail** (`/galeri/{slug}`). **Hapus lightbox lama** dari section ini;
-   - di beranda tetap dibatasi beberapa album terbaru, dengan tautan "Lihat Semua Album" ke `/galeri`.
-2. Halaman `/galeri`: tampilkan semua album aktif, **12 per halaman** dengan pagination. Video profil YouTube tetap tampil seperti sekarang.
-3. Urutan album: mengikuti kolom `urutan`, lalu tanggal kegiatan terbaru.
-
-**Test (feature):**
-- Album aktif tampil dengan tautan ke halaman detailnya. Album nonaktif tidak tampil.
-- Lencana jumlah foto dan video benar.
-- Pagination: album ke-13 ada di halaman 2.
-- Beranda tetap tampil normal, dengan atau tanpa album.
-
----
-
-## 9. Halaman Publik: Detail Album
-
-**Langkah:**
-1. Route baru `galeri.detail` (`/galeri/{slug}`). Album tidak ada atau nonaktif menghasilkan **404**.
-2. Isi halaman (urutan dari atas):
-   1. breadcrumb (Beranda › Galeri › judul album);
-   2. judul, kategori, tanggal kegiatan;
-   3. **caption** (teks biasa, paragraf dan baris baru dipertahankan, aman dari HTML);
-   4. **video** (bila ada): pemutar `<video>` bawaan browser dengan `controls`, `preload="metadata"`, tidak autoplay, responsif, dan sampul album sebagai `poster`;
-   5. **grid foto**: klik foto membuka tampilan besar di halaman ini (boleh memakai pola lightbox di `berita-detail.blade.php`, dengan tombol sebelumnya/berikutnya);
-   6. **album lainnya** (mis. 3–4 album terbaru selain album ini) dan tombol kembali ke `/galeri`.
-3. SEO: `<title>` dan meta description dari judul dan potongan caption, Open Graph image = sampul album, dan JSON-LD (mis. `ImageGallery`).
-4. Tampilan rapi di HP: grid foto 2 kolom, video selebar layar.
-5. Pastikan skrip interaktif (lightbox) tetap berfungsi setelah Vue memasang `#app`. Taruh skrip di `@push('scripts')` dan jalankan setelah DOM siap. Lihat catatan di `sections/unduhan.blade.php`: Vue membuat ulang DOM di dalam `#app` sehingga event listener yang dipasang lebih awal akan hilang.
-
-**Test (feature):**
-- Detail album aktif tampil: judul, caption, semua foto, dan video.
-- Caption berisi `<script>` tampil sebagai teks biasa.
-- Album nonaktif atau slug salah menghasilkan 404.
-- Album tanpa video tidak menampilkan tag `<video>`.
-- Meta Open Graph memakai sampul album.
-
----
-
-## 10. Batas Upload dan Dokumentasi
-
-**Langkah:**
-1. Pengaturan `php.ini` untuk video 50 MB sudah ada (lihat `README.md` bagian video berita, dan `docker/php.ini`). Pastikan juga berlaku untuk galeri, tanpa perubahan tambahan.
-2. Tambahkan `public/uploads/galeri-video/` ke `.gitignore`.
-3. Tambahkan ke `README.md`: ringkasan fitur album galeri, batas isi album, dan langkah setelah `git pull` (`php artisan migrate`).
-
----
-
-## 11. Pengujian Manual
-
-Uji di lokal (Docker atau XAMPP), lalu di server production:
-- [ ] Setelah migrate, 3 foto galeri lama tampil sebagai 3 album dan detailnya bisa dibuka.
-- [ ] Buat album baru dengan foto sampul, lalu tambah 5 foto sekaligus dan 1 video sekitar 40 MB. Layar progres tampil selama upload.
-- [ ] Coba tambah foto ke-21 dan video ke-4: ditolak dengan pesan jelas.
-- [ ] Ubah urutan foto: sampul di grid ikut berubah.
-- [ ] Hapus video dan foto: file hilang dari folder upload.
-- [ ] Hapus album: semua file album terhapus.
-- [ ] Klik album di beranda dan di `/galeri`: membuka halaman detail, tidak muncul lightbox.
-- [ ] Di halaman detail: caption tampil rapi, video bisa diputar, foto bisa diperbesar dan digeser sebelumnya/berikutnya.
-- [ ] Buka di HP (Android dan iPhone): grid, video, dan tampilan besar foto berfungsi.
-- [ ] Login sebagai sekretariat: hanya bisa mengelola album milik sendiri.
-- [ ] Bagikan tautan album ke WhatsApp: pratinjau memakai sampul album.
-
-## 12. Hasil Pengujian
-
-> Diisi oleh pelaksana. Tanggal: ____ · Pelaksana: ____
-
-| Bagian | Hasil (Lolos / Gagal) | Catatan |
+| Kolom | Tipe | Keterangan |
 | :-- | :-- | :-- |
-| 6. Struktur data dan migrasi | | |
-| 7. Admin: album, foto, video | | |
-| 8. Publik: daftar album | | |
-| 9. Publik: detail album | | |
-| 11. Pengujian manual (lokal) | | |
-| 11. Pengujian manual (production) | | |
-| PHPUnit dan Jest | | |
+| `id` | bigint | |
+| `tanggal_masuk` | date | wajib |
+| `nama` | string 150 | wajib |
+| `jenis_izin` | string 150 | wajib |
+| `jenis_pengaduan` | string 100 | wajib |
+| `isi_pengaduan` | text | wajib |
+| `tindak_lanjut` | text, nullable | balasan atau tindak lanjut |
+| `instansi` | string 150, nullable | instansi yang bertanggung jawab |
+| `kanal` | string 100 | wajib (mis. Website, WhatsApp, Telepon, Datang langsung) |
+| `tanggal_selesai` | date, nullable | |
+| `status` | string 30 | `proses` (bawaan), `selesai`, `tidak_dapat_ditindaklanjuti` |
+| `created_at`, `updated_at` | timestamp | |
 
----
+Aturan model:
+- Konstanta status dan label tampilannya didefinisikan di model (satu tempat saja).
+- Index pada `status` dan `tanggal_masuk` karena dipakai untuk statistik dan urutan.
+- Teks bebas dirapikan sebelum disimpan (`trim`, spasi ganda dibuang), dan saat dikelompokkan untuk statistik dibandingkan tanpa membedakan huruf besar kecil (agar "Pelayanan" dan "pelayanan" tidak jadi dua baris).
 
-## 13. Di Luar Cakupan
+## 6. Admin: Kelola Tindak Lanjut Pengaduan
 
-- Video dari link (YouTube dan sebagainya) di dalam album.
-- Keterangan atau caption per foto/video.
-- Kompresi atau konversi video otomatis di server.
-- Perubahan pada video profil YouTube di menu Settings.
-- Komentar, like, atau unduh massal album.
-- Mengubah fitur berita.
+1. Menu baru "Tindak Lanjut Pengaduan" di sidebar admin, tepat di bawah menu "Pengaduan". Hak akses sama: role `pengaduan` dan superadmin.
+2. Halaman daftar: tabel dengan pencarian (nama, isi pengaduan), filter status dan tahun, paginasi, tombol ubah dan hapus. Hapus memakai konfirmasi.
+3. Form tambah dan ubah berisi semua kolom di bagian 5. Isian teks bebas (jenis izin, jenis pengaduan, instansi, kanal) diberi **saran isian dari nilai yang pernah dipakai** (elemen `<datalist>`), agar penulisan konsisten tanpa membatasi admin.
+4. Validasi:
+   - Kolom wajib sesuai tabel di bagian 5; `tanggal_masuk` tidak boleh di masa depan.
+   - Status `selesai` mewajibkan `tindak_lanjut` dan `tanggal_selesai`.
+   - Status `tidak_dapat_ditindaklanjuti` mewajibkan `tindak_lanjut` (alasan). `tanggal_selesai` boleh diisi.
+   - `tanggal_selesai`, bila diisi, tidak boleh lebih awal dari `tanggal_masuk`.
+   - Status `proses` boleh tanpa `tindak_lanjut` dan tanpa `tanggal_selesai`.
+5. Pesan validasi dan pesan sukses dalam Bahasa Indonesia, mengikuti gaya form admin lain.
 
-## 14. Kriteria Selesai
+## 7. Admin: Impor Data dari CSV
 
-- [ ] Galeri berbentuk album: satu album berisi 1–20 foto dan 0–3 video MP4 (maks. 50 MB per video).
-- [ ] Foto urutan pertama otomatis menjadi sampul album.
-- [ ] Album punya caption, dan tampil aman (teks biasa) di halaman detail.
-- [ ] Klik album di beranda dan `/galeri` membuka halaman detail `/galeri/{slug}`. Lightbox lama di grid sudah dihapus.
-- [ ] Data galeri lama tetap tampil sebagai album berisi 1 foto.
-- [ ] File terhapus saat media atau album dihapus.
-- [ ] Hak akses sekretariat (hanya milik sendiri) berlaku untuk album dan isinya.
-- [ ] Halaman detail memenuhi aturan SEO di `rule.md`.
-- [ ] Semua test lama dan baru lolos. Kode tetap kompatibel PHP 7.3.
+Tujuan: admin dapat memasukkan banyak data lama (mis. rekap dari kanal offline) tanpa mengetik satu per satu.
+
+1. Di halaman daftar admin ada tombol **"Impor CSV"** yang membuka halaman/kotak impor berisi:
+   - Penjelasan singkat format, peringatan data ganda, dan batas file.
+   - Tombol **"Unduh Template CSV"**: file contoh berisi baris judul kolom dan satu baris contoh.
+   - Isian pilih file dan tombol **"Impor"** dengan animasi memproses (mengikuti pola tombol simpan di form berita/galeri).
+2. **Kolom CSV** (urutan dan nama judul kolom tetap, sama dengan template): `tanggal_masuk, nama, jenis_izin, jenis_pengaduan, isi_pengaduan, tindak_lanjut, instansi, kanal, tanggal_selesai, status`.
+3. **Toleransi format** agar mudah dibuat di Excel:
+   - Pemisah kolom koma atau titik koma (dideteksi otomatis dari baris judul). Encoding UTF-8, dengan atau tanpa BOM.
+   - Tanggal boleh `YYYY-MM-DD` atau `DD/MM/YYYY`. Kolom tanggal boleh kosong hanya untuk `tanggal_selesai`.
+   - `status` boleh ditulis tanpa membedakan huruf besar kecil: `proses`, `selesai`, `tidak dapat ditindaklanjuti` (juga `tidak_dapat_ditindaklanjuti`). Kosong dianggap `proses`.
+   - Baris yang seluruhnya kosong dilewati. Spasi di awal dan akhir dibuang.
+4. **Validasi tiap baris memakai aturan yang sama dengan form admin** (bagian 6). Gunakan satu sumber aturan, jangan menulis ulang dua versi. Pesan kesalahan menyebut **nomor baris** dan **nama kolom**, mis. "Baris 7: kolom tanggal_selesai tidak boleh lebih awal dari tanggal_masuk".
+5. **Penyimpanan semua-atau-tidak-sama-sekali**: semua baris divalidasi dulu. Jika ada satu kesalahan, tidak ada yang disimpan dan halaman menampilkan daftar kesalahan (maksimal 20 pertama, ditambah jumlah sisanya). Jika semua valid, simpan dalam satu transaksi database.
+6. Setelah berhasil, kembali ke daftar dengan pesan "N data berhasil diimpor".
+7. File CSV **tidak disimpan** di server; cukup dibaca saat itu juga. Bacalah file dengan `fgetcsv` (PHP bawaan), tanpa library baru.
+8. Akses hanya role `pengaduan` dan superadmin. Unduhan template juga dilindungi hak akses yang sama.
+9. File terlalu besar (melebihi batas PHP) ditangani pesan ramah seperti yang sudah ada di `app/Exceptions/Handler.php`, bukan halaman error.
+
+## 8. Halaman Publik `/pengaduan`
+
+Urutan section (form tetap di atas agar tidak mengganggu pengguna yang ingin mengadu), dengan tautan anchor di bagian atas halaman menuju "Formulir", "Statistik", dan "Tindak Lanjut":
+
+1. **Formulir pengaduan**: tidak berubah.
+2. **Statistik pengaduan** (data dihitung di controller, bukan di Blade):
+   - Kartu ringkas: total pengaduan masuk, jumlah dan persentase **Selesai**, **Proses**, **Tidak dapat ditindaklanjuti**.
+   - Bar persentase penanganan (selesai dari total), dibuat dengan CSS biasa tanpa library chart.
+   - Rincian **jenis pengaduan**: daftar jenis beserta jumlah dan persentase, diurutkan dari terbanyak.
+   - Filter tahun (tautan, bukan JavaScript) yang memengaruhi statistik dan tabel.
+   - Kondisi data kosong: tampilkan pesan "Belum ada data" tanpa error dan tanpa pembagian dengan nol.
+3. **Tabel tindak lanjut**:
+   - Kolom di tabel utama (diringkas agar tidak terlalu lebar): **Tanggal Masuk, Nama, Jenis Izin, Jenis Pengaduan, Status, tombol Detail**.
+   - Tombol **Detail** membuka kotak dialog (modal) berisi semua kolom: tanggal masuk, nama, jenis izin, jenis pengaduan, isi pengaduan, balasan/tindak lanjut, instansi yang bertanggung jawab, kanal, tanggal selesai, dan progres (status).
+   - Paginasi 10 baris per halaman, pencarian, dan filter status. Urutan: tanggal masuk terbaru dulu.
+   - Di layar ponsel, tabel boleh digulir ke samping di dalam wadahnya sendiri. Halaman tidak boleh bergeser ke samping.
+   - Modal wajib bisa ditutup dengan tombol, klik di luar kotak, dan tombol Esc, serta fokus dikembalikan ke tombol Detail.
+   - Data untuk modal diambil dari atribut `data-*` pada tombol (cukup satu modal yang diisi ulang), bukan satu modal per baris.
+
+SEO: judul dan meta description halaman diperbarui agar menyebut transparansi tindak lanjut pengaduan.
+
+## 9. Dokumentasi
+
+- Tambahkan bagian singkat di `README.md`: fungsi tabel tindak lanjut, siapa yang mengelola, bahwa tabel ini terpisah dari `complaints`, dan format impor CSV.
+- Buat berkas catatan perubahan database (pola seperti `perubahan-database.md` sebelumnya) berisi migration baru, agar bisa diterapkan ke database production.
+
+## 10. Pengujian
+
+Tulis test otomatis (jangan dijalankan kecuali diminta pemilik proyek) mengikuti pola test yang sudah ada (`tests/Feature/Admin/CrudAdminTestCase.php`, `tests/Feature/Admin/ComplaintAdminTest.php`):
+
+- Admin: akses hanya role `pengaduan` dan superadmin (role lain ditolak), tambah, ubah, hapus, aturan validasi status di bagian 6.
+- Impor CSV: file valid (pemisah koma dan titik koma, BOM, dua format tanggal) tersimpan semua; satu baris salah membuat **tidak ada** yang tersimpan dan pesan menyebut nomor baris; header salah ditolak; file kosong, melebihi 1.000 baris, atau bukan CSV ditolak; template dapat diunduh; role lain ditolak.
+- Publik: `/pengaduan` menampilkan statistik dan tabel; filter tahun dan status; kondisi data kosong; persentase benar.
+- Form aduan lama tetap berfungsi dan tidak menambah baris di tabel baru.
+
+### Uji manual oleh pemilik proyek
+
+1. Tambah 4-5 data dengan status berbeda dan jenis pengaduan berbeda lewat admin.
+2. Buka `/pengaduan`: angka kartu, persentase, rincian jenis, dan tabel sesuai data.
+3. Klik Detail pada beberapa baris: semua kolom tampil benar, modal bisa ditutup dengan tiga cara.
+4. Coba filter tahun, filter status, pencarian, dan paginasi.
+5. Unduh template CSV, isi beberapa baris di Excel (simpan sebagai CSV), lalu impor: semua baris masuk. Coba lagi dengan satu baris yang sengaja salah (mis. status ngawur): tidak ada yang masuk dan pesan menyebut nomor barisnya.
+6. Kirim satu aduan lewat form: tetap berhasil dan tidak muncul di tabel tindak lanjut.
+7. Buka di lebar ponsel (sekitar 400px): tidak ada geser ke samping pada halaman.
+
+## 11. Di Luar Cakupan
+
+- Impor langsung dari file Excel (.xlsx); hanya CSV. Deteksi data ganda, pratinjau sebelum impor, dan ekspor data ke CSV.
+- Sinkronisasi otomatis dari tabel `complaints` ke tabel baru.
+- Tanda "boleh dipublikasikan" per baris atau penyamaran nama (bisa jadi tahap berikutnya bila diperlukan).
+- Master data jenis pengaduan, kanal, dan instansi.
+- Grafik interaktif, ekspor laporan, dan notifikasi ke pengadu.
+
+## 12. Kriteria Selesai
+
+- [ ] Asumsi di bagian 3 sudah dikonfirmasi atau diubah oleh pemilik proyek.
+- [ ] Migration dan model tabel tindak lanjut ada, dan migration bisa di-`down()`.
+- [ ] Admin dapat menambah, mengubah, mencari, memfilter, dan menghapus data dengan validasi di bagian 6.
+- [ ] Impor CSV dan unduh template berfungsi sesuai bagian 7, termasuk kasus semua-atau-tidak-sama-sekali.
+- [ ] `/pengaduan` menampilkan statistik, rincian jenis, dan tabel dengan tombol Detail, termasuk saat data kosong.
+- [ ] Skrip modal berjalan setelah Vue mount (diuji di browser).
+- [ ] CSS di-rebuild bila ada kelas Tailwind baru.
+- [ ] README dan catatan perubahan database diperbarui.
+- [ ] Test ditulis dan lolos lint PHP 7.3.
+- [ ] Bagian "Hasil Pengujian" diisi setelah uji manual.
+
+## 13. Hasil Pengujian
+
+Pemeriksaan otomatis yang sudah dilakukan (tanpa menjalankan test):
+
+- Migration berjalan di database Docker; `php -l` bersih untuk semua file PHP baru/diubah.
+- `/pengaduan` membalas 200 saat data kosong dan saat filter tidak valid (`tahun=abc&status=zzz`); `/admin/follow-ups` mengalihkan ke login bila belum masuk.
+- Section publik dirender dengan data contoh: nama dirapikan, `<script>` di-escape, tombol Detail membawa data JSON.
+- View admin (daftar, form, impor) dirender tanpa error.
+- Parser CSV diuji langsung: titik koma + BOM + dua format tanggal + baris kosong (OK), pemisah koma (OK), baris salah (semua dibatalkan, pesan menyebut nomor baris), header salah, file kosong, bukan UTF-8.
+
+Belum diuji: alur klik di browser (modal Detail, filter, paginasi), unggah CSV sungguhan lewat form, dan test PHPUnit baru (`ComplaintFollowUpTest`, `TindakLanjutPengaduanTest`) yang sengaja belum dijalankan.

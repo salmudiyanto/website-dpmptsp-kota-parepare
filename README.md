@@ -186,3 +186,14 @@ Galeri dokumentasi berbentuk **album**: satu album berisi **1–20 foto** dan **
 - Pengaturan `php.ini` untuk video sama dengan video berita (lihat bagian "Video pada Warta Berita").
 
 Setelah `git pull`, jalankan `php artisan migrate`. Foto galeri lama otomatis menjadi album berisi 1 foto.
+
+## Statistik dan Tindak Lanjut Pengaduan
+
+Halaman `/pengaduan` selain form aduan menampilkan **statistik** (total, jumlah dan persentase per status, rincian jenis pengaduan, filter tahun) dan **tabel tindak lanjut** (paginasi 10 baris, cari, filter status, tombol Detail).
+
+- Data berasal dari tabel **`complaint_follow_ups`** (model `ComplaintFollowUp`), **terpisah** dari tabel `complaints` (aduan dari form website). Tidak ada sinkronisasi otomatis; isinya diisi admin dari semua kanal, online maupun offline.
+- Dikelola di menu admin **Tindak Lanjut Pengaduan** (role `pengaduan` dan superadmin): tambah, ubah, hapus satu per satu, atau **Impor CSV**.
+- Status: `proses`, `selesai`, `tidak_dapat_ditindaklanjuti`. Status `selesai` wajib punya balasan dan tanggal selesai; `tidak_dapat_ditindaklanjuti` wajib punya alasan pada balasan. Persentase penanganan = jumlah selesai / total.
+- Nama lengkap dan isi pengaduan **tampil di halaman publik**; kontak (email/WhatsApp) tidak disimpan di tabel ini.
+- **Impor CSV**: unduh template di halaman impor. Kolom: `tanggal_masuk, nama, jenis_izin, jenis_pengaduan, isi_pengaduan, tindak_lanjut, instansi, kanal, tanggal_selesai, status`. Pemisah koma atau titik koma, UTF-8, tanggal `YYYY-MM-DD` atau `DD/MM/YYYY`. Maksimal 1.000 baris dan 2 MB. Satu baris salah membatalkan seluruh impor (tidak ada data tersimpan) dan nomor barisnya ditampilkan. Data ganda tidak dideteksi.
+- Setelah deploy jalankan `php artisan migrate`.
