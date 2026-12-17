@@ -125,21 +125,38 @@ class ComplaintController extends Controller
 
             if (!empty($waUrl)) {
                 try {
-                    $response = Http::timeout(10)->post($waUrl, [
-                        'api_key' => $waApiKey,
-                        'phone' => $phone,
-                        'receiver' => $phone,
-                        'target' => $phone,
-                        'message' => $waMessage,
-                        'data' => [
-                            'message' => $waMessage,
-                        ]
-                    ]);
+                    $adalahFonnte = stripos((string) parse_url($waUrl, PHP_URL_HOST), 'fonnte.com') !== false;
 
-                    if ($response->successful()) {
-                        $deliveryNotes[] = 'WhatsApp Gateway berhasil mengirim pesan ke ' . $phone;
+                    if ($adalahFonnte) {
+                        // Fonnte: token dikirim lewat header Authorization (bukan di body), nomor di kolom target
+                        $response = Http::timeout(15)
+                            ->withHeaders(['Authorization' => (string) $waApiKey])
+                            ->asForm()
+                            ->post($waUrl, [
+                                'target' => $phone,
+                                'message' => $waMessage,
+                                'countryCode' => '62',
+                            ]);
                     } else {
+                        $response = Http::timeout(10)->post($waUrl, [
+                            'api_key' => $waApiKey,
+                            'phone' => $phone,
+                            'receiver' => $phone,
+                            'target' => $phone,
+                            'message' => $waMessage,
+                            'data' => [
+                                'message' => $waMessage,
+                            ]
+                        ]);
+                    }
+
+                    if (!$response->successful()) {
                         $deliveryNotes[] = 'WhatsApp Gateway merespons kode: ' . $response->status();
+                    } elseif ($adalahFonnte && $response->json('status') === false) {
+                        // Fonnte membalas HTTP 200 walau gagal; alasannya ada di kolom reason
+                        $deliveryNotes[] = 'WhatsApp (Fonnte) gagal: ' . ($response->json('reason') ?: 'alasan tidak diketahui');
+                    } else {
+                        $deliveryNotes[] = 'WhatsApp Gateway berhasil mengirim pesan ke ' . $phone;
                     }
                 } catch (\Throwable $e) {
                     $deliveryNotes[] = 'WhatsApp Gateway gagal dihubungi (' . $e->getMessage() . ')';

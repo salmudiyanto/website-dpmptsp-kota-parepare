@@ -141,4 +141,33 @@ class ComplaintAdminTest extends TestCase
         $this->post("/admin/complaints/{$c->id}/reply", ['jawaban' => 'Tidak boleh.'])->assertRedirect(route('admin.dashboard'));
         $this->assertSame('menunggu', $c->fresh()->status);
     }
+
+    public function test_balas_via_fonnte_memakai_header_authorization()
+    {
+        SiteSetting::factory()->create(['key' => 'wa_gateway_url', 'value' => 'https://api.fonnte.com/send']);
+        SiteSetting::factory()->create(['key' => 'wa_gateway_api_key', 'value' => 'tokenfonnte']);
+        Http::fake(['api.fonnte.com/*' => Http::response(['status' => true, 'detail' => 'success! message in queue'], 200)]);
+        $c = Complaint::factory()->create(['email' => null, 'whatsapp' => '081234567890']);
+
+        $this->post("/admin/complaints/{$c->id}/reply", ['jawaban' => 'Jawaban via Fonnte.'])->assertRedirect();
+
+        Http::assertSent(function ($request) {
+            return $request->hasHeader('Authorization', 'tokenfonnte')
+                && $request['target'] === '6281234567890'
+                && strpos($request['message'], 'Jawaban via Fonnte.') !== false;
+        });
+        $this->assertSame('dijawab', $c->fresh()->status);
+    }
+
+    public function test_fonnte_status_false_dicatat_sebagai_gagal()
+    {
+        SiteSetting::factory()->create(['key' => 'wa_gateway_url', 'value' => 'https://api.fonnte.com/send']);
+        SiteSetting::factory()->create(['key' => 'wa_gateway_api_key', 'value' => 'salah']);
+        Http::fake(['api.fonnte.com/*' => Http::response(['status' => false, 'reason' => 'invalid token'], 200)]);
+        $c = Complaint::factory()->create(['email' => null, 'whatsapp' => '081234567890']);
+
+        $this->post("/admin/complaints/{$c->id}/reply", ['jawaban' => 'Jawaban token salah.'])->assertRedirect();
+
+        $this->assertStringContainsString('invalid token', $c->fresh()->notifikasi_status);
+    }
 }
