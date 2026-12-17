@@ -33,6 +33,7 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
+use App\Http\Controllers\Admin\ComplaintFollowUpController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\ComplaintController;
 
@@ -208,6 +209,12 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::get('/complaints/{complaint}', [AdminComplaintController::class, 'show'])->name('complaints.show');
         Route::post('/complaints/{complaint}/reply', [AdminComplaintController::class, 'reply'])->name('complaints.reply');
         Route::delete('/complaints/{complaint}', [AdminComplaintController::class, 'destroy'])->name('complaints.destroy');
+
+        // Tindak lanjut pengaduan dari semua kanal (rute impor didahulukan sebelum resource)
+        Route::get('/follow-ups/impor', [ComplaintFollowUpController::class, 'importForm'])->name('follow-ups.import');
+        Route::post('/follow-ups/impor', [ComplaintFollowUpController::class, 'importStore'])->name('follow-ups.import.store');
+        Route::get('/follow-ups/template', [ComplaintFollowUpController::class, 'template'])->name('follow-ups.template');
+        Route::resource('follow-ups', ComplaintFollowUpController::class)->except(['show']);
     });
 
     // ==========================================

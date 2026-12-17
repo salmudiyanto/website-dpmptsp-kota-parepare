@@ -4,15 +4,44 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Complaint;
+use App\Models\ComplaintFollowUp;
 
 class ComplaintController extends Controller
 {
     /**
      * Menampilkan halaman formulir pengaduan masyarakat.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('pages.pengaduan');
+        $tahunTersedia = ComplaintFollowUp::tahunTersedia();
+
+        // Filter dari query string hanya diterima bila nilainya valid
+        $tahun = (int) $request->query('tahun');
+        $tahun = in_array($tahun, $tahunTersedia, true) ? $tahun : null;
+
+        $status = (string) $request->query('status');
+        $status = array_key_exists($status, ComplaintFollowUp::STATUS) ? $status : null;
+
+        $cari = mb_substr(trim((string) $request->query('cari')), 0, 100);
+
+        $tindakLanjut = ComplaintFollowUp::query()
+            ->tahun($tahun)
+            ->statusIs($status)
+            ->cari($cari)
+            ->terbaru()
+            ->paginate(10)
+            ->appends(array_filter(['tahun' => $tahun, 'status' => $status, 'cari' => $cari]))
+            ->fragment('tindak-lanjut');
+
+        return view('pages.pengaduan', [
+            'statistik' => ComplaintFollowUp::statistik($tahun),
+            'tindakLanjut' => $tindakLanjut,
+            'tahunTersedia' => $tahunTersedia,
+            'tahun' => $tahun,
+            'status' => $status,
+            'cari' => $cari,
+            'adaData' => ComplaintFollowUp::query()->exists(),
+        ]);
     }
 
     /**
