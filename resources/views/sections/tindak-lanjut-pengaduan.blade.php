@@ -50,6 +50,35 @@
       @endforeach
     </div>
 
+    @php
+      // Grafik batang: aduan masuk (total) dan jumlah per status. Tinggi batang relatif terhadap total.
+      $batang = [
+        ['label' => 'Aduan Masuk', 'jumlah' => $statistik['total'], 'warna' => 'bg-blue-500'],
+      ];
+      foreach ($statistik['status'] as $kode => $st) {
+        $batang[] = ['label' => $st['label'], 'jumlah' => $st['jumlah'], 'warna' => $warnaBar[$kode]];
+      }
+      $ringkasanGrafik = collect($batang)->map(function ($b) { return $b['label'] . ' ' . $b['jumlah']; })->implode(', ');
+    @endphp
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm mb-4 sm:mb-6">
+      <h3 class="text-sm font-bold text-slate-900">Grafik Jumlah Pengaduan</h3>
+      <p class="text-xs text-slate-500 mt-0.5">Perbandingan pengaduan masuk dengan statusnya{{ $tahun ? ' pada tahun ' . $tahun : '' }}.</p>
+      <div class="mt-5 grid grid-cols-4 gap-2 sm:gap-6" role="img" aria-label="Grafik batang jumlah pengaduan: {{ $ringkasanGrafik }}">
+        @foreach($batang as $b)
+          @php
+            $tinggi = $statistik['total'] > 0 ? ($b['jumlah'] > 0 ? max(round($b['jumlah'] / $statistik['total'] * 100, 1), 3) : 0) : 0;
+          @endphp
+          <div class="flex flex-col items-center min-w-0">
+            <span class="text-lg sm:text-2xl font-extrabold text-slate-900 mb-1">{{ number_format($b['jumlah'], 0, ',', '.') }}</span>
+            <div class="h-40 sm:h-52 w-full flex items-end justify-center border-b border-slate-200">
+              <div class="w-full max-w-[72px] rounded-t-lg {{ $b['warna'] }}" style="height: {{ $tinggi }}%"></div>
+            </div>
+            <span class="mt-2 text-[11px] sm:text-xs font-semibold text-slate-600 text-center leading-tight break-words">{{ $b['label'] }}</span>
+          </div>
+        @endforeach
+      </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
       <!-- Persentase penanganan -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">

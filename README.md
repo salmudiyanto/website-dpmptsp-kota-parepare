@@ -189,7 +189,7 @@ Setelah `git pull`, jalankan `php artisan migrate`. Foto galeri lama otomatis me
 
 ## Statistik dan Tindak Lanjut Pengaduan
 
-Halaman `/pengaduan` selain form aduan menampilkan **statistik** (total, jumlah dan persentase per status, rincian jenis pengaduan, filter tahun) dan **tabel tindak lanjut** (paginasi 10 baris, cari, filter status, tombol Detail).
+Halaman `/pengaduan` selain form aduan menampilkan **statistik** (total, **grafik batang** aduan masuk dan per status, jumlah dan persentase per status, rincian jenis pengaduan, filter tahun) dan **tabel tindak lanjut** (paginasi 10 baris, cari, filter status, tombol Detail).
 
 - Data berasal dari tabel **`complaint_follow_ups`** (model `ComplaintFollowUp`), **terpisah** dari tabel `complaints` (aduan dari form website). Tidak ada sinkronisasi otomatis; isinya diisi admin dari semua kanal, online maupun offline.
 - Dikelola di menu admin **Tindak Lanjut Pengaduan** (role `pengaduan` dan superadmin): tambah, ubah, hapus satu per satu, atau **Impor CSV**.
